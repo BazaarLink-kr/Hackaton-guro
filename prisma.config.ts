@@ -1,5 +1,8 @@
-import "dotenv/config";
+import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
+
+// Next.js와 동일하게 .env.local(vercel env pull 결과) → .env 순으로 로드
+config({ path: [".env.local", ".env"], quiet: true });
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -8,6 +11,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
+    // CLI(migrate/studio)는 직접 연결 URL 사용
     url: process.env["DATABASE_URL"],
   },
 });
