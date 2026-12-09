@@ -1,0 +1,98 @@
+import type { AssessmentInput, KeywordType } from "@/lib/domain/types";
+
+// ───────── 폼 상태: 모든 입력을 문자열로 보관하고 제출/미리보기 시 변환 ─────────
+
+export type KeywordRow = {
+  rowId: string;
+  keyword: string;
+  type: KeywordType;
+  monthlyVolume: string;
+  yoyChangePct: string;
+  source: string;
+  checkedAt: string;
+};
+
+export type FormState = {
+  productId: string | null;
+  product: {
+    name: string;
+    nameJa: string;
+    brand: string;
+    category: string;
+    keyFunctions: string;
+    keyIngredients: string;
+    targetAge: string;
+    targetNeeds: string;
+  };
+  korea: {
+    oliveYoungRank: string;
+    rankCategory: string;
+    reviewCount: string;
+    rating: string;
+    monthlySales: string;
+    salesHistoryNote: string;
+  };
+  keywords: KeywordRow[];
+  japan: { trendNote: string; buyerMeritNote: string };
+  sender: { company: string; name: string; title: string; email: string; phone: string; website: string };
+};
+
+export const newRow = (type: KeywordType = "INGREDIENT"): KeywordRow => ({
+  rowId: crypto.randomUUID(),
+  keyword: "",
+  type,
+  monthlyVolume: "",
+  yoyChangePct: "",
+  source: "",
+  checkedAt: "",
+});
+
+const s = (v: string | number | null | undefined) => (v === null || v === undefined ? "" : String(v));
+
+/** 저장된 입력값(재평가) 또는 기본값으로 초기 폼 상태 생성 */
+export function toFormState(init: Partial<AssessmentInput> | null): FormState {
+  const p = init?.product;
+  const k = init?.korea;
+  return {
+    productId: init?.productId ?? null,
+    product: {
+      name: s(p?.name),
+      nameJa: s(p?.nameJa),
+      brand: s(p?.brand),
+      category: s(p?.category),
+      keyFunctions: s(p?.keyFunctions),
+      keyIngredients: s(p?.keyIngredients),
+      targetAge: s(p?.targetAge),
+      targetNeeds: s(p?.targetNeeds),
+    },
+    korea: {
+      oliveYoungRank: s(k?.oliveYoungRank),
+      rankCategory: s(k?.rankCategory),
+      reviewCount: s(k?.reviewCount),
+      rating: s(k?.rating),
+      monthlySales: s(k?.monthlySales),
+      salesHistoryNote: s(k?.salesHistoryNote),
+    },
+    keywords: init?.keywords?.length
+      ? init.keywords.map((r) => ({
+          rowId: crypto.randomUUID(),
+          keyword: r.keyword,
+          type: r.type,
+          monthlyVolume: s(r.monthlyVolume),
+          yoyChangePct: s(r.yoyChangePct),
+          source: s(r.source),
+          checkedAt: s(r.checkedAt),
+        }))
+      : [newRow("PRODUCT_NAME"), newRow("INGREDIENT"), newRow("FUNCTION")],
+    japan: { trendNote: s(init?.japan?.trendNote), buyerMeritNote: s(init?.japan?.buyerMeritNote) },
+    sender: {
+      company: s(init?.sender?.company),
+      name: s(init?.sender?.name),
+      title: s(init?.sender?.title),
+      email: s(init?.sender?.email),
+      phone: s(init?.sender?.phone),
+      website: s(init?.sender?.website),
+    },
+  };
+}
+

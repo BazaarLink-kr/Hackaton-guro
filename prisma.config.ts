@@ -11,7 +11,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    // CLI(migrate/studio)는 직접 연결 URL 사용
-    url: process.env["DATABASE_URL"],
+    // CLI(migrate/studio)는 직접(세션) 연결 사용 — Supabase pgbouncer(6543)에서는 마이그레이션 불가
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });

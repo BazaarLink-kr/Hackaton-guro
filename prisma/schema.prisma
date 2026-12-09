@@ -1,4 +1,7 @@
 // Prisma schema — https://pris.ly/d/prisma-schema
+// 해외영업 Agent 1단계 MVP: 수요 스코어링 → 한/일 제안서 초안 → 저장/재조회
+// 향후 확장(2~7단계): ComplianceCheck, OutreachLog, Quote, Payment, ReorderCycle 등을
+// Product / Buyer / ProposalDraft 기준으로 연결
 
 generator client {
   provider = "prisma-client"
@@ -9,23 +12,150 @@ datasource db {
   provider = "postgresql"
 }
 
-// 예시 모델 — 해커톤 주제에 맞게 자유롭게 수정/삭제하세요.
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
-  posts     Post[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// ───────────────────────── 제품 ─────────────────────────
+
+/// 수출 대상 품목 마스터
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  nameJa         String?
+  brand          String?
+  category       String
+  keyFunctions   String // 핵심 기능 (쉼표/줄바꿈 구분)
+  keyIngredients String // 주요 성분 (쉼표/줄바꿈 구분)
+  targetAge      String? // 주 타겟 연령대
+  targetNeeds    String? // 타겟 니즈
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  assessments DemandAssessment[]
 }
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId  Int
+// ───────────────────────── 수요 평가 ─────────────────────────
+
+/// 특정 시점에 입력한 수요 수치 + 산출 점수 스냅샷 (가설·수치 변경 이력 보존)
+model DemandAssessment {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // 한국 내 실적 (모두 선택 입력 — 미입력은 누락 처리)
+  oliveYoungRank   Int? // 올리브영 랭킹 순위
+  rankCategory     String? // 랭킹 기준 카테고리 (예: 스킨케어 > 세럼)
+  reviewCount      Int?
+  rating           Float? // 0~5
+  monthlySales     Int? // 월 판매량(개)
+  salesHistoryNote String? // 주요 판매 이력 자유 입력
+
+  // 일본 시장
+  trendNote      String? // 일본 내 화제성·타겟 연결 메모
+  buyerMeritNote String? // 바이어 취급 메리트 메모
+
+  senderInfo Json // { company, name, title, email, phone, website }
+
+  score          Int // 0~100
+  scoreBreakdown Json // ScoreResult 스냅샷 (카테고리별 점수·근거·누락)
+
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+
+  keywords SearchKeyword[]
+  drafts   ProposalDraft[]
+
+  @@index([productId, createdAt])
+}
+
+enum KeywordType {
+  PRODUCT_NAME
+  INGREDIENT
+  FUNCTION
+}
+
+/// 일본 검색 키워드별 수요 수치 (향후 자동 수집 연동 시 source로 구분)
+model SearchKeyword {
+  id            String           @id @default(cuid())
+  assessmentId  String
+  assessment    DemandAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  keyword       String
+  type          KeywordType
+  monthlyVolume Int?
+  yoyChangePct  Float? // 전년 대비 증감률(%)
+  source        String? // 예: Google Keyword Planner
+  checkedAt     DateTime? // 조회 일자
+
+  @@index([assessmentId])
+}
+
+// ───────────────────────── 제안서 초안 ─────────────────────────
+
+enum DraftLanguage {
+  KO
+  JA
+}
+
+enum DraftStatus {
+  DRAFT
+  FINAL
+}
+
+/// 한/일 제안서 초안. 저장할 때마다 version이 증가하는 새 행으로 이력 보존
+model ProposalDraft {
+  id           String           @id @default(cuid())
+  assessmentId String
+  assessment   DemandAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  language     DraftLanguage
+  subject      String
+  body         String           @db.Text
+  status       DraftStatus      @default(DRAFT)
+  version      Int
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([assessmentId, language, version])
+}
+
+// ───────────────────────── 바이어 ─────────────────────────
+
+enum ChannelType {
+  WHOLESALE // 도매
+  IMPORT_VENDOR // 수입·유통 벤더
+  OFFLINE_RETAIL // 오프라인 리테일 (버라이어티·드럭스토어)
+  ONLINE_EC // 온라인/EC
+}
+
+enum BuyerPriority {
+  A
+  B
+  C
+}
+
+/// 바이어 세그먼트 — 이후 발송·회신·전환 데이터 검증의 기준 축
+model BuyerSegment {
+  id                 String        @id @default(cuid())
+  name               String        @unique
+  channelType        ChannelType
+  categoryPreference String?
+  priority           BuyerPriority
+  description        String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  buyers Buyer[]
+}
+
+model Buyer {
+  id            String       @id @default(cuid())
+  companyName   String       @unique
+  companyNameJa String?
+  segmentId     String
+  segment       BuyerSegment @relation(fields: [segmentId], references: [id])
+  contactName   String?
+  email         String?
+  website       String?
+  region        String?
+  source        String? // 확보 경로
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([segmentId])
 }

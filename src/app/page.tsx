@@ -1,82 +1,90 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
-import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { Card, DbNotice, LoadingText, ScoreBadge, fmtDate } from "@/components/ui";
+import { listAssessments } from "@/lib/assessments";
+import { isDatabaseConfigured } from "@/lib/prisma";
 
-// 이 프로젝트는 next.config.ts의 cacheComponents가 켜져 있습니다.
-// - 정적인 부분(헤더)은 빌드 시 미리 렌더링되고,
-// - DB 조회 부분은 <Suspense> 안에서 요청 시점에 스트리밍됩니다.
+// cacheComponents: 정적 헤더는 프리렌더, DB 조회 목록은 요청 시점에 스트리밍
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-16">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Hackathon Starter</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">
-          Next.js · TypeScript · Tailwind CSS · Prisma
-        </p>
-      </header>
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">수요 평가 · 제안서 초안</h1>
+          <p className="text-sm text-zinc-500">
+            객관적인 수요 수치를 근거로 일본 바이어 제안서(한/일) 초안을 만들고 이력을 관리합니다.
+          </p>
+        </div>
+        <Link
+          href="/assessments/new"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900"
+        >
+          + 새 평가
+        </Link>
+      </div>
 
-      <Suspense fallback={<p className="text-zinc-500">Loading...</p>}>
-        <UserList />
+      <Suspense fallback={<LoadingText />}>
+        <AssessmentList />
       </Suspense>
-    </main>
+    </>
   );
 }
 
-async function UserList() {
-  // better-sqlite3 같은 동기 드라이버는 빌드 시 쿼리가 실행되어 버리므로
-  // connection()으로 실제 요청이 들어올 때까지 대기시킵니다.
+async function AssessmentList() {
   await connection();
+  if (!isDatabaseConfigured) return <DbNotice />;
 
-  if (!isDatabaseConfigured) {
-    return (
-      <section className="rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700">
-        데이터베이스가 아직 연결되지 않았습니다. <code>DATABASE_URL</code> 환경변수를 설정하면
-        데이터가 표시됩니다.
-      </section>
-    );
-  }
-
-  const users = await prisma.user.findMany({
-    include: { posts: { orderBy: { createdAt: "desc" } } },
-    orderBy: { createdAt: "asc" },
-  });
+  const rows = await listAssessments();
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">Users ({users.length})</h2>
-      {users.length === 0 ? (
-        <p className="text-zinc-500">
-          데이터가 없습니다.{" "}
-          <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">npm run db:seed</code>{" "}
-          를 실행해 보세요.
+    <Card title={`최근 평가 (${rows.length})`}>
+      {rows.length === 0 ? (
+        <p className="text-sm text-zinc-500">
+          아직 평가가 없습니다.{" "}
+          <Link href="/assessments/new" className="underline">
+            첫 평가를 만들어 보세요.
+          </Link>
         </p>
       ) : (
-        <ul className="flex flex-col gap-4">
-          {users.map((user) => (
-            <li
-              key={user.id}
-              className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
-            >
-              <p className="font-medium">
-                {user.name ?? "(no name)"}{" "}
-                <span className="text-sm text-zinc-500">{user.email}</span>
-              </p>
-              <ul className="mt-2 list-disc pl-5 text-sm">
-                {user.posts.map((post) => (
-                  <li key={post.id}>
-                    {post.title}
-                    {!post.published && (
-                      <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs text-amber-800">
-                        draft
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-zinc-500">
+              <tr>
+                <th className="py-2 font-normal">제품</th>
+                <th className="py-2 font-normal">카테고리</th>
+                <th className="py-2 font-normal">수요 스코어</th>
+                <th className="py-2 text-right font-normal">키워드</th>
+                <th className="py-2 text-right font-normal">평가일</th>
+                <th className="py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-t border-zinc-100 dark:border-zinc-800">
+                  <td className="py-2.5">
+                    <Link href={`/assessments/${r.id}`} className="font-medium hover:underline">
+                      {r.product.name}
+                    </Link>
+                    {r.product.nameJa && <span className="ml-2 text-xs text-zinc-500">{r.product.nameJa}</span>}
+                  </td>
+                  <td className="text-zinc-500">{r.product.category}</td>
+                  <td>
+                    <ScoreBadge score={r.score} />
+                  </td>
+                  <td className="text-right tabular-nums">{r._count.keywords}</td>
+                  <td className="text-right text-zinc-500">{fmtDate(r.createdAt)}</td>
+                  <td className="text-right">
+                    <Link href={`/assessments/new?productId=${r.product.id}`} className="text-xs text-zinc-500 hover:underline">
+                      재평가
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </section>
+    </Card>
   );
 }

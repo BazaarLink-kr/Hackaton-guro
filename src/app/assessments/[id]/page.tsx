@@ -1,0 +1,122 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { DraftEditor, type DraftView } from "@/components/draft-editor";
+import { ScoreCard } from "@/components/score-card";
+import { Card, DbNotice, LoadingText, fmtDate } from "@/components/ui";
+import { draftsByLanguage, getAssessment, scoreOf, toInput } from "@/lib/assessments";
+import { aggregateKeywords } from "@/lib/domain/keywords";
+import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL } from "@/lib/domain/types";
+import { isDatabaseConfigured } from "@/lib/prisma";
+
+export default function AssessmentPage({ params }: PageProps<"/assessments/[id]">) {
+  return (
+    <Suspense fallback={<LoadingText />}>
+      <AssessmentDetail params={params} />
+    </Suspense>
+  );
+}
+
+const nf = new Intl.NumberFormat("ko-KR");
+
+async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">, "params">) {
+  await connection();
+  if (!isDatabaseConfigured) return <DbNotice />;
+
+  const { id } = await params;
+  const a = await getAssessment(id);
+  if (!a) notFound();
+
+  const score = scoreOf(a);
+  const input = toInput(a);
+  const kw = aggregateKeywords(input.keywords);
+  const drafts = draftsByLanguage(a);
+  const toView = (list: typeof a.drafts): DraftView[] =>
+    list.map((d) => ({
+      id: d.id,
+      version: d.version,
+      subject: d.subject,
+      body: d.body,
+      status: d.status,
+      createdAt: fmtDate(d.createdAt),
+    }));
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs text-zinc-500">
+            {a.product.category} · 평가일 {fmtDate(a.createdAt)}
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {a.product.name}
+            {a.product.nameJa && <span className="ml-2 text-base font-normal text-zinc-500">{a.product.nameJa}</span>}
+          </h1>
+        </div>
+        <Link
+          href={`/assessments/new?productId=${a.productId}`}
+          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+        >
+          수치 수정 후 재평가
+        </Link>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+        <div className="flex flex-col gap-6">
+          <Card title="수요 스코어">
+            <ScoreCard score={score} />
+          </Card>
+
+          <Card title="일본 검색 수요 합산">
+            {kw.count === 0 ? (
+              <p className="text-sm text-zinc-500">입력된 키워드가 없습니다.</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-zinc-500">
+                  <tr>
+                    <th className="py-1 font-normal">유형</th>
+                    <th className="py-1 text-right font-normal">키워드</th>
+                    <th className="py-1 text-right font-normal">월 검색량</th>
+                    <th className="py-1 text-right font-normal">전년비</th>
+                  </tr>
+                </thead>
+                <tbody className="tabular-nums">
+                  {KEYWORD_TYPES.map((t) => (
+                    <tr key={t} className="border-t border-zinc-100 dark:border-zinc-800">
+                      <td className="py-1.5">{KEYWORD_TYPE_LABEL[t].ko}</td>
+                      <td className="text-right">{kw.byType[t].count}</td>
+                      <td className="text-right">{kw.byType[t].withVolume ? nf.format(kw.byType[t].totalVolume) : "-"}</td>
+                      <td className="text-right">{kw.byType[t].avgYoy !== null ? `${kw.byType[t].avgYoy}%` : "-"}</td>
+                    </tr>
+                  ))}
+                  <tr className="border-t border-zinc-300 font-semibold dark:border-zinc-700">
+                    <td className="py-1.5">합계</td>
+                    <td className="text-right">{kw.count}</td>
+                    <td className="text-right">{nf.format(kw.totalVolume)}</td>
+                    <td className="text-right">{kw.avgYoy !== null ? `${kw.avgYoy}%` : "-"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            )}
+            {a.keywords.length > 0 && (
+              <ul className="mt-3 flex flex-col gap-1 text-xs text-zinc-500">
+                {a.keywords.map((k) => (
+                  <li key={k.id}>
+                    [{KEYWORD_TYPE_LABEL[k.type].ko}] {k.keyword} —{" "}
+                    {k.monthlyVolume !== null ? `${nf.format(k.monthlyVolume)}회` : "검색량 미입력"}
+                    {k.source && ` · ${k.source}`}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+
+        <Card title="제안서 초안">
+          <DraftEditor assessmentId={a.id} drafts={{ KO: toView(drafts.KO), JA: toView(drafts.JA) }} />
+        </Card>
+      </div>
+    </>
+  );
+}
