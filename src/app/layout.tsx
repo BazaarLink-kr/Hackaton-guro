@@ -21,7 +21,8 @@ export const metadata: Metadata = {
 const NAV = [
   { href: "/", label: "대시보드" },
   { href: "/assessments/new", label: "새 평가" },
-  { href: "/buyers", label: "바이어" },
+  { href: "/follow-ups", label: "추가 제안" },
+  { href: "/buyers", label: "바이어 관리" },
 ];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -30,10 +31,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
         <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
           <nav className="mx-auto flex w-full max-w-6xl items-center gap-6 px-6 py-3">
-            <Link href="/" className="font-semibold tracking-tight">
-              해외영업 Agent <span className="text-xs font-normal text-zinc-500">K-Beauty → JP</span>
+            <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+              BazaarLink
+              <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-white dark:bg-white dark:text-zinc-900">
+                K-Beauty JP Sales MVP
+              </span>
             </Link>
-            <div className="flex gap-4 text-sm text-zinc-600 dark:text-zinc-400">
+            <div className="ml-auto flex gap-5 text-sm text-zinc-600 dark:text-zinc-400">
               {NAV.map((n) => (
                 <Link key={n.href} href={n.href} className="hover:text-zinc-950 dark:hover:text-white">
                   {n.label}

@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import type { AssessmentInput, SenderInfo } from "@/lib/domain/types";
 import type { ScoreResult } from "@/lib/domain/scoring";
+import type { ChannelType, Priority } from "@/lib/domain/outreach";
+import type { OutreachRow } from "@/components/outreach-summary-table";
+import { fmtDate } from "@/components/ui";
 
 const assessmentInclude = {
   product: true,
@@ -24,8 +27,9 @@ export function listAssessments(take = 50) {
       id: true,
       score: true,
       createdAt: true,
-      product: { select: { id: true, name: true, nameJa: true, category: true } },
-      _count: { select: { keywords: true } },
+      scoreBreakdown: true,
+      product: { select: { id: true, name: true, nameJa: true, brand: true, category: true } },
+      _count: { select: { keywords: true, outreaches: true } },
     },
   });
 }
@@ -34,11 +38,62 @@ export function getProduct(id: string) {
   return prisma.product.findUnique({ where: { id } });
 }
 
-export function listBuyerSegments() {
+export function listSegments() {
   return prisma.buyerSegment.findMany({
-    orderBy: [{ priority: "asc" }, { channelType: "asc" }],
-    include: { buyers: { orderBy: { companyName: "asc" } } },
+    orderBy: [{ priority: "asc" }, { channelType: "asc" }, { name: "asc" }],
+    select: { id: true, name: true, channelType: true, priority: true },
   });
+}
+
+/** 세그먼트별 바이어 (채널·우선순위 필터) */
+export function listBuyerSegments(filter: { channel?: ChannelType; priority?: Priority } = {}) {
+  return prisma.buyerSegment.findMany({
+    where: { channelType: filter.channel, priority: filter.priority },
+    orderBy: [{ priority: "asc" }, { channelType: "asc" }, { name: "asc" }],
+    include: {
+      buyers: {
+        orderBy: { companyName: "asc" },
+        include: { _count: { select: { outreaches: true } } },
+      },
+    },
+  });
+}
+
+export function listBuyers() {
+  return prisma.buyer.findMany({
+    orderBy: [{ segment: { priority: "asc" } }, { companyName: "asc" }],
+    select: { id: true, companyName: true, segment: { select: { name: true, priority: true } } },
+  });
+}
+
+export function getBuyer(id: string) {
+  return prisma.buyer.findUnique({ where: { id }, include: { segment: true } });
+}
+
+// ───────── 제안 현황 ─────────
+
+const outreachInclude = {
+  buyer: { select: { id: true, companyName: true, segment: { select: { name: true, channelType: true, priority: true } } } },
+  assessment: { select: { id: true, productId: true, product: { select: { name: true } } } },
+} satisfies Prisma.OutreachLogInclude;
+
+export type OutreachRecord = Prisma.OutreachLogGetPayload<{ include: typeof outreachInclude }>;
+
+export function listOutreaches(where: Prisma.OutreachLogWhereInput = {}, take = 100) {
+  return prisma.outreachLog.findMany({ where, take, orderBy: { updatedAt: "desc" }, include: outreachInclude });
+}
+
+export function getOutreach(id: string) {
+  return prisma.outreachLog.findUnique({ where: { id }, include: outreachInclude });
+}
+
+/** 대시보드 KPI 원천 데이터 (전체 기준) */
+export async function kpiSource() {
+  const [scores, outreaches] = await Promise.all([
+    prisma.demandAssessment.findMany({ select: { score: true } }),
+    prisma.outreachLog.findMany({ select: { sendStatus: true, replyStatus: true, followUpStatus: true } }),
+  ]);
+  return { scores: scores.map((s) => s.score), outreaches };
 }
 
 export function scoreOf(record: { scoreBreakdown: Prisma.JsonValue }): ScoreResult {
@@ -86,4 +141,24 @@ export function draftsByLanguage(a: AssessmentRecord) {
   const ko = a.drafts.filter((d) => d.language === "KO");
   const ja = a.drafts.filter((d) => d.language === "JA");
   return { KO: ko, JA: ja };
+}
+
+/** 서버 레코드 → 클라이언트 테이블 행 (직렬화 가능한 값만) */
+export function toOutreachRow(o: OutreachRecord): OutreachRow {
+  return {
+    id: o.id,
+    buyerName: o.buyer.companyName,
+    segmentName: o.buyer.segment.name,
+    channelType: o.buyer.segment.channelType,
+    productName: o.assessment.product.name,
+    assessmentId: o.assessmentId,
+    subject: o.subject,
+    koVersion: o.koVersion,
+    jaVersion: o.jaVersion,
+    sendStatus: o.sendStatus,
+    sentAt: o.sentAt ? fmtDate(o.sentAt) : null,
+    replyStatus: o.replyStatus,
+    followUpStatus: o.followUpStatus,
+    isFollowUp: o.parentId !== null,
+  };
 }

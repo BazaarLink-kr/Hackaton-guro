@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { regenerateDraft, saveDraft } from "@/app/assessments/actions";
+import { CopyButton } from "@/components/copy-button";
 import { findHangulLines } from "@/lib/domain/proposal-ja";
 
 export type DraftView = {
@@ -70,15 +71,6 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
     setMsg(null);
   }
 
-  async function copy(text: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setMsg({ ok: true, text: `${label} 복사됨` });
-    } catch {
-      setMsg({ ok: false, text: "복사 실패 — 브라우저 권한을 확인하세요." });
-    }
-  }
-
   const run = (fn: () => Promise<{ ok: boolean; message?: string; errors?: string[] }>) =>
     startTransition(async () => {
       const r = await fn();
@@ -136,10 +128,12 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Btn primary onClick={() => copy(`${lang === "KO" ? "제목" : "件名"}：${subject}\n\n${body}`, "제목+본문")}>
-          원클릭 복사
-        </Btn>
-        <Btn onClick={() => copy(body, "본문")}>본문만 복사</Btn>
+        <CopyButton
+          primary
+          label="원클릭 복사"
+          text={`${lang === "KO" ? "제목" : "件名"}：${subject}\n\n${body}`}
+        />
+        <CopyButton label="본문만 복사" text={body} />
         <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
         <label className="flex items-center gap-1.5 text-sm">
           <input type="checkbox" checked={final} onChange={(e) => setFinal(e.target.checked)} />

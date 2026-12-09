@@ -1,0 +1,66 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { outreachCreateSchema, outreachUpdateSchema } from "@/lib/domain/outreach";
+import type { ActionResult } from "@/app/assessments/actions";
+
+const DB_ERROR: ActionResult = { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
+
+/** 현재 최신 초안 버전을 스냅샷으로 제안 기록 생성 (1단계: 실제 발송 없이 수동 기록) */
+export async function createOutreach(raw: unknown): Promise<ActionResult> {
+  if (!isDatabaseConfigured) return DB_ERROR;
+  const parsed = outreachCreateSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => i.message) };
+  const d = parsed.data;
+
+  const drafts = await prisma.proposalDraft.findMany({
+    where: { assessmentId: d.assessmentId },
+    orderBy: { version: "desc" },
+    select: { language: true, version: true, subject: true },
+  });
+  const ko = drafts.find((x) => x.language === "KO");
+  const ja = drafts.find((x) => x.language === "JA");
+  if (!ja && !ko) return { ok: false, errors: ["초안이 없는 평가입니다."] };
+
+  await prisma.outreachLog.create({
+    data: {
+      assessmentId: d.assessmentId,
+      buyerId: d.buyerId,
+      koVersion: ko?.version ?? null,
+      jaVersion: ja?.version ?? null,
+      subject: (ja ?? ko)!.subject,
+      sendStatus: d.sendStatus,
+      sentAt: d.sendStatus === "SENT" ? new Date() : null,
+      notes: d.notes,
+    },
+  });
+  revalidatePath("/");
+  revalidatePath(`/assessments/${d.assessmentId}`);
+  return { ok: true, message: "제안 기록이 추가되었습니다." };
+}
+
+/** 대시보드 Summary에서 발송·회신·추가 제안 상태 변경 */
+export async function updateOutreach(raw: unknown): Promise<ActionResult> {
+  if (!isDatabaseConfigured) return DB_ERROR;
+  const parsed = outreachUpdateSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, errors: ["잘못된 상태 값입니다."] };
+  const { id, ...data } = parsed.data;
+
+  const current = await prisma.outreachLog.findUnique({ where: { id }, select: { sentAt: true, assessmentId: true } });
+  if (!current) return { ok: false, errors: ["제안 기록을 찾을 수 없습니다."] };
+
+  await prisma.outreachLog.update({
+    where: { id },
+    data: {
+      ...data,
+      // 처음 '발송 기록됨'으로 바뀔 때 발송 시각 기록
+      ...(data.sendStatus === "SENT" && !current.sentAt ? { sentAt: new Date() } : {}),
+      ...(data.sendStatus === "DRAFT_READY" ? { sentAt: null } : {}),
+    },
+  });
+  revalidatePath("/");
+  revalidatePath("/follow-ups");
+  revalidatePath(`/assessments/${current.assessmentId}`);
+  return { ok: true, message: "상태 저장됨" };
+}

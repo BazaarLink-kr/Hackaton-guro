@@ -2,13 +2,21 @@
 
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { createAssessment } from "@/app/assessments/actions";
+
+/** 추가 제안 / 바이어 대상 제안으로 진입한 경우 */
+export type FormLink = {
+  buyerId: string;
+  buyerName: string;
+  parentOutreachId: string | null;
+  parentSubject: string | null;
+};
 import { ScoreCard } from "@/components/score-card";
 import { scoreAssessment } from "@/lib/domain/scoring";
-import { newRow, type FormState, type KeywordRow } from "@/lib/form-state";
+import { KeywordRows } from "@/components/keyword-rows";
+import { inputCls } from "@/components/input-styles";
+import type { FormState } from "@/lib/form-state";
 import {
   CATEGORY_OPTIONS,
-  KEYWORD_TYPES,
-  KEYWORD_TYPE_LABEL,
   assessmentSchema,
   type AssessmentFormInput,
 } from "@/lib/domain/types";
@@ -42,7 +50,7 @@ function toRaw(f: FormState): AssessmentFormInput {
 
 // ───────── 컴포넌트 ─────────
 
-export function AssessmentForm({ initial }: { initial: FormState }) {
+export function AssessmentForm({ initial, link = null }: { initial: FormState; link?: FormLink | null }) {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
@@ -60,16 +68,13 @@ export function AssessmentForm({ initial }: { initial: FormState }) {
   const setJapan = set("japan");
   const setSender = set("sender");
 
-  const setRow = (rowId: string, key: keyof KeywordRow, value: string) =>
-    setForm((f) => ({
-      ...f,
-      keywords: f.keywords.map((r) => (r.rowId === rowId ? { ...r, [key]: value } : r)),
-    }));
-
   function submit() {
     setErrors([]);
     startTransition(async () => {
-      const res = await createAssessment(toRaw(form));
+      const res = await createAssessment(
+        toRaw(form),
+        link ? { buyerId: link.buyerId, parentOutreachId: link.parentOutreachId } : {},
+      );
       // 성공 시 서버에서 redirect → 여기로 돌아오지 않음
       if (res && !res.ok) setErrors(res.errors);
     });
@@ -84,9 +89,22 @@ export function AssessmentForm({ initial }: { initial: FormState }) {
       }}
     >
       <div className="flex flex-col gap-6">
+        {link && (
+          <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-200">
+            <p className="font-medium">
+              {link.parentOutreachId ? "추가 제안" : "바이어 대상 제안"} — 대상 바이어: {link.buyerName}
+            </p>
+            {link.parentSubject && <p className="text-xs">원 제안: {link.parentSubject}</p>}
+            <p className="mt-1 text-xs">
+              저장하면 이 바이어 대상 제안 기록(초안 준비)이 함께 생성됩니다.
+              {link.parentOutreachId && " 원 제안의 추가 제안 상태는 '완료'로 바뀝니다."} 바이어 관점에 맞게 메모·메리트를
+              조정하세요.
+            </p>
+          </div>
+        )}
         {form.productId && (
           <p className="rounded-lg bg-sky-50 p-3 text-sm text-sky-800 dark:bg-sky-950 dark:text-sky-200">
-            기존 제품을 재평가합니다. 이전 입력값이 채워져 있으며, 저장 시 새 평가 이력이 추가됩니다.
+            기존 제품 데이터를 불러왔습니다. 이전 입력값이 채워져 있으며, 저장 시 새 평가·초안 이력이 추가됩니다.
           </p>
         )}
 
@@ -134,48 +152,7 @@ export function AssessmentForm({ initial }: { initial: FormState }) {
           title="3. 일본 검색 수요 (키워드별)"
           desc="제품명·성분·기능 기준으로 별도 집계한 월간 검색량을 키워드별로 입력하면 자동 합산됩니다."
         >
-          <div className="flex flex-col gap-2">
-            <div className="hidden grid-cols-[110px_1fr_110px_90px_1fr_130px_32px] gap-2 text-xs text-zinc-500 md:grid">
-              <span>유형</span>
-              <span>키워드 (일본어)</span>
-              <span>월 검색량</span>
-              <span>전년비 %</span>
-              <span>출처</span>
-              <span>조회일</span>
-              <span />
-            </div>
-            {form.keywords.map((r) => (
-              <div key={r.rowId} className="grid grid-cols-2 gap-2 md:grid-cols-[110px_1fr_110px_90px_1fr_130px_32px]">
-                <select className={inputCls} value={r.type} onChange={(e) => setRow(r.rowId, "type", e.target.value)}>
-                  {KEYWORD_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {KEYWORD_TYPE_LABEL[t].ko}
-                    </option>
-                  ))}
-                </select>
-                <input className={inputCls} placeholder="例: シカ 美容液" value={r.keyword} onChange={(e) => setRow(r.rowId, "keyword", e.target.value)} />
-                <input className={inputCls} inputMode="numeric" placeholder="12,000" value={r.monthlyVolume} onChange={(e) => setRow(r.rowId, "monthlyVolume", e.target.value)} />
-                <input className={inputCls} inputMode="decimal" placeholder="+35" value={r.yoyChangePct} onChange={(e) => setRow(r.rowId, "yoyChangePct", e.target.value)} />
-                <input className={inputCls} placeholder="Google Keyword Planner" value={r.source} onChange={(e) => setRow(r.rowId, "source", e.target.value)} />
-                <input className={inputCls} type="date" value={r.checkedAt} onChange={(e) => setRow(r.rowId, "checkedAt", e.target.value)} />
-                <button
-                  type="button"
-                  aria-label="행 삭제"
-                  className="rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-red-600 dark:hover:bg-zinc-800"
-                  onClick={() => setForm((f) => ({ ...f, keywords: f.keywords.filter((x) => x.rowId !== r.rowId) }))}
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              className="self-start rounded-md border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
-              onClick={() => setForm((f) => ({ ...f, keywords: [...f.keywords, newRow()] }))}
-            >
-              + 키워드 추가
-            </button>
-          </div>
+          <KeywordRows rows={form.keywords} onChange={(keywords) => setForm((f) => ({ ...f, keywords }))} />
         </Section>
 
         <Section title="4. 일본 내 화제성 · 바이어 취급 메리트">
@@ -226,8 +203,6 @@ export function AssessmentForm({ initial }: { initial: FormState }) {
 
 // ───────── 입력 요소 ─────────
 
-const inputCls =
-  "w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950 dark:focus:ring-zinc-800";
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
   return (

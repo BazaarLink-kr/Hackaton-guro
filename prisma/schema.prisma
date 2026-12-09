@@ -58,8 +58,9 @@ model DemandAssessment {
 
   createdAt DateTime @default(now())
 
-  keywords SearchKeyword[]
-  drafts   ProposalDraft[]
+  keywords   SearchKeyword[]
+  drafts     ProposalDraft[]
+  outreaches OutreachLog[]
 
   @@index([productId, createdAt])
 }
@@ -143,19 +144,68 @@ model BuyerSegment {
 }
 
 model Buyer {
-  id            String       @id @default(cuid())
-  companyName   String       @unique
+  id            String        @id @default(cuid())
+  companyName   String        @unique
   companyNameJa String?
   segmentId     String
-  segment       BuyerSegment @relation(fields: [segmentId], references: [id])
+  segment       BuyerSegment  @relation(fields: [segmentId], references: [id])
+  outreaches    OutreachLog[]
   contactName   String?
   email         String?
   website       String?
   region        String?
   source        String? // 확보 경로
   notes         String?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   @@index([segmentId])
+}
+
+// ───────────────────────── 제안 현황 (3·5단계 확장의 시작점) ─────────────────────────
+
+enum SendStatus {
+  DRAFT_READY // 초안 준비
+  SENT // 발송 기록됨 (1단계는 수동 기록)
+}
+
+enum ReplyStatus {
+  UNKNOWN // 미입력
+  NO_REPLY // 미회신
+  WAITING // 회신 대기
+  REPLIED // 회신 수신
+}
+
+enum FollowUpStatus {
+  NEEDED // 추가 제안 필요
+  DONE // 완료
+  ON_HOLD // 보류
+  NEEDS_INFO // 보완 필요
+}
+
+/// 어떤 바이어에게 어떤 평가·초안 버전으로 제안했는지, 회신·추가 제안 여부 기록
+model OutreachLog {
+  id             String           @id @default(cuid())
+  buyerId        String
+  buyer          Buyer            @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  assessmentId   String
+  assessment     DemandAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  koVersion      Int? // 기록 시점의 초안 버전 스냅샷
+  jaVersion      Int?
+  subject        String // 기록 시점의 일본어 제목
+  sendStatus     SendStatus       @default(DRAFT_READY)
+  sentAt         DateTime?
+  replyStatus    ReplyStatus      @default(UNKNOWN)
+  followUpStatus FollowUpStatus? // null = 미정
+  notes          String?
+  // 추가 제안 체인: 어떤 제안의 후속인지
+  parentId       String?
+  parent         OutreachLog?     @relation("FollowUp", fields: [parentId], references: [id], onDelete: SetNull)
+  followUps      OutreachLog[]    @relation("FollowUp")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([buyerId])
+  @@index([assessmentId])
+  @@index([followUpStatus])
 }

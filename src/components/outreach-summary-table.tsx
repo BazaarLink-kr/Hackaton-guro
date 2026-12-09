@@ -1,0 +1,258 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
+import { updateOutreach } from "@/app/outreach/actions";
+import {
+  CHANNEL_LABEL,
+  FOLLOW_UP_LABEL,
+  FOLLOW_UP_STATUSES,
+  REPLY_LABEL,
+  REPLY_STATUSES,
+  SEND_LABEL,
+  SEND_STATUSES,
+  type ChannelType,
+  type FollowUpStatus,
+  type ReplyStatus,
+  type SendStatus,
+} from "@/lib/domain/outreach";
+
+export type OutreachRow = {
+  id: string;
+  buyerName: string;
+  segmentName: string;
+  channelType: ChannelType;
+  productName: string;
+  assessmentId: string;
+  subject: string;
+  koVersion: number | null;
+  jaVersion: number | null;
+  sendStatus: SendStatus;
+  sentAt: string | null;
+  replyStatus: ReplyStatus;
+  followUpStatus: FollowUpStatus | null;
+  isFollowUp: boolean;
+};
+
+const REPLY_TONE: Record<ReplyStatus, string> = {
+  UNKNOWN: "text-zinc-500",
+  NO_REPLY: "text-red-600",
+  WAITING: "text-amber-600",
+  REPLIED: "text-emerald-600",
+};
+const FOLLOW_TONE: Record<FollowUpStatus | "NONE", string> = {
+  NONE: "text-zinc-500",
+  NEEDED: "text-violet-700 font-medium",
+  DONE: "text-emerald-600",
+  ON_HOLD: "text-zinc-500",
+  NEEDS_INFO: "text-amber-600",
+};
+
+type ReplyFilter = ReplyStatus | "ALL";
+type FollowFilter = FollowUpStatus | "NONE" | "ALL";
+
+/**
+ * 제안 상황 Summary: 대상 바이어, 초안 제목·버전, 발송 상태, 회신 여부, 추가 제안 필요 여부.
+ * 1단계는 실제 발송 없이 상태를 수동 기록한다.
+ */
+export function OutreachSummaryTable({
+  rows,
+  showFilters = true,
+  showProduct = true,
+}: {
+  rows: OutreachRow[];
+  showFilters?: boolean;
+  showProduct?: boolean;
+}) {
+  const [reply, setReply] = useState<ReplyFilter>("ALL");
+  const [follow, setFollow] = useState<FollowFilter>("ALL");
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const filtered = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          (reply === "ALL" || r.replyStatus === reply) &&
+          (follow === "ALL" || (r.followUpStatus ?? "NONE") === follow),
+      ),
+    [rows, reply, follow],
+  );
+
+  function update(id: string, patch: Record<string, string | null>) {
+    setPendingId(id);
+    setError(null);
+    startTransition(async () => {
+      const res = await updateOutreach({ id, ...patch });
+      if (!res.ok) setError(res.errors.join(" "));
+      setPendingId(null);
+    });
+  }
+
+  if (rows.length === 0) {
+    return (
+      <p className="text-sm text-zinc-500">
+        아직 제안 기록이 없습니다. 평가 상세 화면의 &lsquo;제안 기록&rsquo;에서 바이어를 선택해 기록하거나, 바이어 관리에서 제안을
+        작성하세요.
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {showFilters && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <FilterSelect
+            label="회신"
+            value={reply}
+            onChange={(v) => setReply(v as ReplyFilter)}
+            options={[["ALL", "전체"], ...REPLY_STATUSES.map((s) => [s, REPLY_LABEL[s]] as const)]}
+          />
+          <FilterSelect
+            label="추가 제안"
+            value={follow}
+            onChange={(v) => setFollow(v as FollowFilter)}
+            options={[
+              ["ALL", "전체"],
+              ...FOLLOW_UP_STATUSES.map((s) => [s, FOLLOW_UP_LABEL[s]] as const),
+              ["NONE", "미정"],
+            ]}
+          />
+          <span className="text-xs text-zinc-500">
+            {filtered.length} / {rows.length}건
+          </span>
+          {error && <span className="text-xs text-red-600">{error}</span>}
+        </div>
+      )}
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[900px] text-sm">
+          <thead className="text-left text-xs text-zinc-500">
+            <tr>
+              <th className="py-2 font-normal">대상 바이어</th>
+              <th className="py-2 font-normal">제안 (초안 제목 · 버전)</th>
+              <th className="py-2 font-normal">발송 상태</th>
+              <th className="py-2 font-normal">회신</th>
+              <th className="py-2 font-normal">추가 제안</th>
+              <th className="py-2" />
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((r) => (
+              <tr
+                key={r.id}
+                className={`border-t border-zinc-100 align-top dark:border-zinc-800 ${pendingId === r.id ? "opacity-50" : ""}`}
+              >
+                <td className="py-2.5 pr-3">
+                  <span className="font-medium">{r.buyerName}</span>
+                  <span className="block text-xs text-zinc-500">
+                    {r.segmentName} · {CHANNEL_LABEL[r.channelType]}
+                  </span>
+                </td>
+                <td className="py-2.5 pr-3">
+                  <Link href={`/assessments/${r.assessmentId}`} className="line-clamp-1 hover:underline">
+                    {r.isFollowUp && <span className="mr-1 text-xs text-violet-600">[추가]</span>}
+                    {r.subject}
+                  </Link>
+                  <span className="block text-xs text-zinc-500">
+                    {showProduct && `${r.productName} · `}KO {r.koVersion ? `v${r.koVersion}` : "—"} / JA{" "}
+                    {r.jaVersion ? `v${r.jaVersion}` : "—"}
+                  </span>
+                </td>
+                <td className="py-2.5 pr-3">
+                  <StatusSelect
+                    value={r.sendStatus}
+                    options={SEND_STATUSES.map((s) => [s, SEND_LABEL[s]] as const)}
+                    onChange={(v) => update(r.id, { sendStatus: v })}
+                    className={r.sendStatus === "SENT" ? "text-sky-700 dark:text-sky-400" : "text-zinc-500"}
+                  />
+                  {r.sentAt && <span className="block text-xs text-zinc-500">{r.sentAt}</span>}
+                </td>
+                <td className="py-2.5 pr-3">
+                  <StatusSelect
+                    value={r.replyStatus}
+                    options={REPLY_STATUSES.map((s) => [s, REPLY_LABEL[s]] as const)}
+                    onChange={(v) => update(r.id, { replyStatus: v })}
+                    className={REPLY_TONE[r.replyStatus]}
+                  />
+                </td>
+                <td className="py-2.5 pr-3">
+                  <StatusSelect
+                    value={r.followUpStatus ?? ""}
+                    options={[["", "미정"], ...FOLLOW_UP_STATUSES.map((s) => [s, FOLLOW_UP_LABEL[s]] as const)]}
+                    onChange={(v) => update(r.id, { followUpStatus: v || null })}
+                    className={FOLLOW_TONE[r.followUpStatus ?? "NONE"]}
+                  />
+                </td>
+                <td className="py-2.5 text-right">
+                  <Link
+                    href={`/assessments/new?parentId=${r.id}`}
+                    className="whitespace-nowrap rounded-md border border-violet-300 px-2 py-1 text-xs text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
+                  >
+                    추가 제안 작성
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function StatusSelect({
+  value,
+  options,
+  onChange,
+  className = "",
+}: {
+  value: string;
+  options: readonly (readonly [string, string])[];
+  onChange: (v: string) => void;
+  className?: string;
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className={`rounded-md border border-transparent bg-transparent py-0.5 text-sm hover:border-zinc-300 dark:hover:border-zinc-700 ${className}`}
+    >
+      {options.map(([v, l]) => (
+        <option key={v} value={v}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: readonly (readonly [string, string])[];
+}) {
+  return (
+    <label className="flex items-center gap-1.5">
+      <span className="text-zinc-500">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-md border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-950"
+      >
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

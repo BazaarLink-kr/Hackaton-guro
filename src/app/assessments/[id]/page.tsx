@@ -5,7 +5,17 @@ import { connection } from "next/server";
 import { DraftEditor, type DraftView } from "@/components/draft-editor";
 import { ScoreCard } from "@/components/score-card";
 import { Card, DbNotice, LoadingText, fmtDate } from "@/components/ui";
-import { draftsByLanguage, getAssessment, scoreOf, toInput } from "@/lib/assessments";
+import { OutreachRecorder } from "@/components/outreach-recorder";
+import { OutreachSummaryTable } from "@/components/outreach-summary-table";
+import {
+  draftsByLanguage,
+  getAssessment,
+  listBuyers,
+  listOutreaches,
+  scoreOf,
+  toInput,
+  toOutreachRow,
+} from "@/lib/assessments";
 import { aggregateKeywords } from "@/lib/domain/keywords";
 import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -32,6 +42,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
   const input = toInput(a);
   const kw = aggregateKeywords(input.keywords);
   const drafts = draftsByLanguage(a);
+  const [buyers, outreaches] = await Promise.all([listBuyers(), listOutreaches({ assessmentId: a.id })]);
   const toView = (list: typeof a.drafts): DraftView[] =>
     list.map((d) => ({
       id: d.id,
@@ -86,7 +97,9 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                     <tr key={t} className="border-t border-zinc-100 dark:border-zinc-800">
                       <td className="py-1.5">{KEYWORD_TYPE_LABEL[t].ko}</td>
                       <td className="text-right">{kw.byType[t].count}</td>
-                      <td className="text-right">{kw.byType[t].withVolume ? nf.format(kw.byType[t].totalVolume) : "-"}</td>
+                      <td className="text-right">
+                        {kw.byType[t].withVolume ? nf.format(kw.byType[t].totalVolume) : "-"}
+                      </td>
                       <td className="text-right">{kw.byType[t].avgYoy !== null ? `${kw.byType[t].avgYoy}%` : "-"}</td>
                     </tr>
                   ))}
@@ -113,9 +126,31 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
           </Card>
         </div>
 
-        <Card title="제안서 초안">
-          <DraftEditor assessmentId={a.id} drafts={{ KO: toView(drafts.KO), JA: toView(drafts.JA) }} />
-        </Card>
+        <div className="flex flex-col gap-6">
+          <Card title="제안서 초안">
+            <DraftEditor assessmentId={a.id} drafts={{ KO: toView(drafts.KO), JA: toView(drafts.JA) }} />
+          </Card>
+
+          <Card
+            title={`제안 기록 (${outreaches.length})`}
+            actions={<span className="text-xs text-zinc-500">1단계: 메일은 직접 발송하고 상태만 기록합니다</span>}
+          >
+            <div className="flex flex-col gap-5">
+              <OutreachRecorder
+                assessmentId={a.id}
+                buyers={buyers.map((b) => ({
+                  id: b.id,
+                  companyName: b.companyName,
+                  segmentName: b.segment.name,
+                  priority: b.segment.priority,
+                }))}
+              />
+              {outreaches.length > 0 && (
+                <OutreachSummaryTable rows={outreaches.map(toOutreachRow)} showFilters={false} showProduct={false} />
+              )}
+            </div>
+          </Card>
+        </div>
       </div>
     </>
   );

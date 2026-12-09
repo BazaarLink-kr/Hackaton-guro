@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aggregateKeywords } from "./keywords";
+import { buyerSchema, computeKpi } from "./outreach";
 import { findHangulLines, generateJa } from "./proposal-ja";
 import { generateKo } from "./proposal-ko";
 import { scoreAssessment } from "./scoring";
@@ -138,5 +139,40 @@ describe("proposal templates", () => {
   it("일본어 초안의 한글 줄을 찾아낸다", () => {
     const { body } = generateJa(parse(full));
     expect(findHangulLines(body).some((l) => l.includes("올영 어워즈"))).toBe(true);
+  });
+});
+
+describe("computeKpi", () => {
+  it("평가 0건이면 평균 점수는 null (— 표시)", () => {
+    expect(computeKpi([], [])).toEqual({
+      assessmentCount: 0,
+      avgScore: null,
+      sentCount: 0,
+      repliedCount: 0,
+      awaitingCount: 0,
+      followUpNeededCount: 0,
+    });
+  });
+
+  it("발송·회신·추가 제안 건수를 집계한다", () => {
+    const k = computeKpi(
+      [80, 61],
+      [
+        { sendStatus: "SENT", replyStatus: "REPLIED", followUpStatus: "DONE" },
+        { sendStatus: "SENT", replyStatus: "NO_REPLY", followUpStatus: "NEEDED" },
+        { sendStatus: "SENT", replyStatus: "UNKNOWN", followUpStatus: null },
+        { sendStatus: "DRAFT_READY", replyStatus: "UNKNOWN", followUpStatus: "NEEDED" },
+      ],
+    );
+    expect(k).toMatchObject({ avgScore: 71, sentCount: 3, repliedCount: 1, awaitingCount: 2, followUpNeededCount: 2 });
+  });
+});
+
+describe("buyerSchema", () => {
+  it("필수값·이메일 형식을 검사하고 빈 값은 null", () => {
+    expect(buyerSchema.safeParse({ companyName: "", segmentId: "" }).success).toBe(false);
+    expect(buyerSchema.safeParse({ companyName: "A", segmentId: "s", email: "bad" }).success).toBe(false);
+    const ok = buyerSchema.parse({ companyName: " A社 ", segmentId: "s", email: "", region: "" });
+    expect(ok).toMatchObject({ companyName: "A社", email: null, region: null });
   });
 });
