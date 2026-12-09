@@ -1,4 +1,4 @@
-# 디자인 주문서 — BazaarLink · K-뷰티 일본 수출 AGENT (MVP)
+# 디자인 주문서 — BazaarLink · K-뷰티 일본 수출 AGENT (Guro 해커톤 ver.)
 
 이 문서는 현재 구현된 화면 디자인의 기준입니다. 새 화면을 만들거나 기존 화면을 고칠 때 이 문서의 토큰·컴포넌트·패턴을 그대로 따르세요.
 기능 범위와 데이터 원칙은 [spec.md](spec.md)를 따릅니다.
@@ -126,7 +126,7 @@
   w-60 (접기 시 w-16)   rounded-xl border shadow-sm, 바깥 여백 8px
 ```
 
-- **사이드바 (w-60):** 상단에 로고(`public/logo.png` — 보라색 원 + 지구본·상승 화살표, 32px 원형, `next/image` + "BazaarLink" + "K-뷰티 일본 수출 AGENT (MVP)"), 아래에 메뉴 4개. **메뉴는 모두 왼쪽 세로 정렬**합니다.
+- **사이드바 (w-60):** 상단에 로고(`public/logo.png` — 보라색 원 + 지구본·상승 화살표, 32px 원형, `next/image` + "BazaarLink" + 부제 2줄 "K-뷰티 일본 수출 AGENT"(zinc-500) / "Guro 해커톤 ver."(violet-600), 모두 `text-[11px]`), 아래에 메뉴 4개. **메뉴는 모두 왼쪽 세로 정렬**합니다.
   - 현재 메뉴: 흰 배경 + `border-zinc-200` + `shadow-sm` + `font-semibold`.
   - 나머지: `text-zinc-600`, hover 시 `bg-zinc-200/50`.
   - 아이콘: lucide `size-4`, `strokeWidth={1.75}` (House, SquarePen, MessageSquarePlus, Users).

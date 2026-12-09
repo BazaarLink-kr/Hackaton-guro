@@ -34,7 +34,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           {!compact && (
             <span className="flex flex-col leading-tight">
               <span className="font-semibold tracking-tight">BazaarLink</span>
-              <span className="text-[11px] tracking-tight whitespace-nowrap text-zinc-500">K-뷰티 일본 수출 AGENT (MVP)</span>
+              <span className="text-[11px] tracking-tight whitespace-nowrap text-zinc-500">K-뷰티 일본 수출 AGENT</span>
+              <span className="text-[11px] tracking-tight whitespace-nowrap text-violet-600 dark:text-violet-400">Guro 해커톤 ver.</span>
             </span>
           )}
         </Link>

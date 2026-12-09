@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BazaarLink — K-뷰티 일본 수출 AGENT (MVP)",
+  title: "BazaarLink — K-뷰티 일본 수출 AGENT (Guro 해커톤 ver.)",
   description: "수요 수치 기반 스코어링과 한/일 제안서 초안 생성, 바이어 제안 현황 관리",
 };
 
