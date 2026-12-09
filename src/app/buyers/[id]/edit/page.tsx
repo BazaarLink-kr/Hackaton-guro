@@ -11,7 +11,7 @@ type Props = PageProps<"/buyers/[id]/edit">;
 export default function EditBuyerPage({ params }: Props) {
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight">바이어 수정</h1>
+      <h1 className="text-[26px] font-medium tracking-tight">바이어 수정</h1>
       <Suspense fallback={<LoadingText />}>
         <Loader params={params} />
       </Suspense>

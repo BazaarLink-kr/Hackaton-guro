@@ -174,7 +174,7 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
 
       {/* 실시간 미리보기 + 제출 */}
       <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-2xl border border-zinc-200 bg-panel p-5 dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="mb-3 text-sm font-semibold text-zinc-500">실시간 수요 스코어</h2>
           {preview ? (
             <ScoreCard score={preview} compact />
@@ -206,7 +206,7 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+    <fieldset className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-panel p-5 dark:border-zinc-800 dark:bg-zinc-900">
       <legend className="sr-only">{title}</legend>
       <div>
         <h2 className="font-semibold">{title}</h2>

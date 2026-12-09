@@ -13,7 +13,7 @@ export default function FollowUpsPage({ searchParams }: Props) {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">추가 제안</h1>
+        <h1 className="text-[26px] font-medium tracking-tight">추가 제안</h1>
         <p className="text-sm text-zinc-500">
           기존 평가·초안을 바탕으로 후속 제안을 작성합니다. 작성 시 새 평가·초안 버전과 제안 기록이 함께 생성됩니다.
         </p>
@@ -107,7 +107,7 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
             </label>
             <button
               type="submit"
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900"
+              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               제안 작성 →
             </button>

@@ -8,7 +8,7 @@ import { isDatabaseConfigured } from "@/lib/prisma";
 export default function NewBuyerPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight">바이어 등록</h1>
+      <h1 className="text-[26px] font-medium tracking-tight">바이어 등록</h1>
       <Suspense fallback={<LoadingText />}>
         <Loader />
       </Suspense>

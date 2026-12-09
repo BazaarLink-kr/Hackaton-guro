@@ -1,12 +1,36 @@
 import type { ReactNode } from "react";
+import { Info } from "lucide-react";
 import { scoreGrade } from "@/lib/domain/scoring";
 
-export function Card({ title, children, actions }: { title?: ReactNode; children: ReactNode; actions?: ReactNode }) {
+export function Card({
+  title,
+  subtitle,
+  info,
+  children,
+  actions,
+  className = "",
+}: {
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  /** 제목 옆 (i) 아이콘 툴팁 */
+  info?: string;
+  children: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className={`rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800 ${className}`}>
       {(title || actions) && (
-        <div className="mb-4 flex items-center justify-between gap-4">
-          {title && <h2 className="text-base font-semibold">{title}</h2>}
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            {title && (
+              <h2 className="flex items-center gap-1.5 text-[15px] font-medium">
+                {title}
+                {info && <InfoTip text={info} />}
+              </h2>
+            )}
+            {subtitle && <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>}
+          </div>
           {actions}
         </div>
       )}
@@ -14,6 +38,33 @@ export function Card({ title, children, actions }: { title?: ReactNode; children
     </section>
   );
 }
+
+export function InfoTip({ text }: { text: string }) {
+  return (
+    <span title={text} aria-label={text} className="cursor-help text-zinc-400">
+      <Info className="size-3.5" strokeWidth={1.75} />
+    </span>
+  );
+}
+
+/** 페이지 제목 (대시보드 톤: 중간 굵기) */
+export function PageTitle({ title, desc, actions }: { title: string; desc?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-[26px] font-medium tracking-tight">{title}</h1>
+        {desc && <p className="mt-1 text-sm text-zinc-500">{desc}</p>}
+      </div>
+      {actions && <div className="flex gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+/** 검은 pill 버튼 스타일 (주요 액션) */
+export const pillPrimary =
+  "inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200";
+export const pillSecondary =
+  "inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800";
 
 export function DbNotice() {
   return (

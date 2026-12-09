@@ -60,7 +60,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
           <p className="text-xs text-zinc-500">
             {a.product.category} · 평가일 {fmtDate(a.createdAt)}
           </p>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-[26px] font-medium tracking-tight">
             {a.product.name}
             {a.product.nameJa && <span className="ml-2 text-base font-normal text-zinc-500">{a.product.nameJa}</span>}
           </h1>

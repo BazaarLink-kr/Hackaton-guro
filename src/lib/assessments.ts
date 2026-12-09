@@ -162,3 +162,21 @@ export function toOutreachRow(o: OutreachRecord): OutreachRow {
     isFollowUp: o.parentId !== null,
   };
 }
+
+/** KST 기준 YYYY-MM-DD */
+export const kstDate = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+
+/** 대시보드 기간 차트용: 최근 91일간 평가·제안 기록 생성일 (KST 날짜) */
+export async function activitySource() {
+  const now = new Date();
+  const since = new Date(now.getTime() - 91 * 86_400_000);
+  const [a, o] = await Promise.all([
+    prisma.demandAssessment.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true } }),
+    prisma.outreachLog.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true } }),
+  ]);
+  return {
+    today: kstDate(now),
+    assessmentDates: a.map((x) => kstDate(x.createdAt)),
+    outreachDates: o.map((x) => kstDate(x.createdAt)),
+  };
+}

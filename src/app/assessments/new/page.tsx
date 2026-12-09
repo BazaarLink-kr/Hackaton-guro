@@ -82,7 +82,7 @@ async function FormLoader({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <h1 className="text-[26px] font-medium tracking-tight">{title}</h1>
         <p className="text-sm text-zinc-500">
           수치 입력 → 수요 스코어링 → 한/일 제안서 초안 생성. 검증되지 않은 수치는 입력하지 마세요.
         </p>

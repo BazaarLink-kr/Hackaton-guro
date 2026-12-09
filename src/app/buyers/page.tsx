@@ -19,14 +19,14 @@ export default function BuyersPage({ searchParams }: Props) {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">바이어 관리</h1>
+          <h1 className="text-[26px] font-medium tracking-tight">바이어 관리</h1>
           <p className="text-sm text-zinc-500">
             세그먼트는 이후 발송·회신·전환 데이터를 검증하는 기준 축입니다. 바이어를 선택해 제안을 작성할 수 있습니다.
           </p>
         </div>
         <Link
           href="/buyers/new"
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900"
+          className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
           + 바이어 등록
         </Link>
