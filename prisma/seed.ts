@@ -91,7 +91,7 @@ async function main() {
               keywords: { create: input.keywords },
               drafts: {
                 create: [
-                  { language: "KO", version: 1, ...generateKo(input, score) },
+                  { language: "KO", version: 1, ...generateKo(input) },
                   { language: "JA", version: 1, ...generateJa(input) },
                 ],
               },

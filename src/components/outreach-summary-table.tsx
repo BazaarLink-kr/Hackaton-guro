@@ -30,6 +30,8 @@ export type OutreachRow = {
   sendStatus: SendStatus;
   sentAt: string | null;
   replyStatus: ReplyStatus;
+  /** IMAP으로 자동 기록된 회신 (없으면 null) */
+  reply: { at: string; from: string | null; subject: string | null; snippet: string | null } | null;
   followUpStatus: FollowUpStatus | null;
   isFollowUp: boolean;
 };
@@ -176,6 +178,16 @@ export function OutreachSummaryTable({
                     onChange={(v) => update(r.id, { replyStatus: v })}
                     className={REPLY_TONE[r.replyStatus]}
                   />
+                  {r.reply && r.replyStatus === "REPLIED" && (
+                    <details className="mt-0.5 max-w-[220px] text-xs text-zinc-500">
+                      <summary className="cursor-pointer whitespace-nowrap">{r.reply.at} 메일 수신</summary>
+                      <div className="mt-1 whitespace-pre-wrap rounded-md bg-zinc-50 p-2 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                        {r.reply.subject && <p className="mb-1 font-medium">{r.reply.subject}</p>}
+                        {r.reply.snippet || "(본문 미리보기 없음)"}
+                        {r.reply.from && <p className="mt-1 text-zinc-400">{r.reply.from}</p>}
+                      </div>
+                    </details>
+                  )}
                 </td>
                 <td className="py-2.5 pr-3">
                   <StatusSelect

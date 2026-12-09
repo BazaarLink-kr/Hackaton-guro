@@ -128,12 +128,33 @@ describe("proposal templates", () => {
     expect(body).not.toContain("【会社名】");
   });
 
-  it("한국어: 점수와 [보완 필요] 표시를 포함한다", () => {
-    const input = parse({ ...empty, product: { ...full.product } });
-    const { body } = generateKo(input, scoreAssessment(input));
-    expect(body).toContain("수요 스코어");
-    expect(body).toContain("[보완 필요: 랭킹]");
-    expect(body).not.toMatch(/undefined|null|NaN/);
+  it("한국어: 일본어 메일의 번역본 — 줄 구성이 같고 스코어 등 메일에 없는 내용은 없다", () => {
+    for (const raw of [full, { ...empty, product: { ...full.product } }]) {
+      const input = parse(raw);
+      const ja = generateJa(input).body.split("\n");
+      const ko = generateKo(input).body.split("\n");
+      expect(ko.length).toBe(ja.length);
+      expect(ko.join("\n")).not.toMatch(/스코어|보완 필요|undefined|null|NaN/);
+    }
+    const ko = generateKo(parse(full));
+    expect(ko.subject).toContain("【제안】");
+    expect(ko.body).toContain("리뷰 수: 10,000건");
+    expect(ko.body).toContain("관련 키워드 월간 검색 수: 합계 약 100,000회");
+  });
+
+  it("Yahoo 검색 결과 수는 월간 검색수가 아니라 검색 결과 건수로 표기", () => {
+    const input = parse({
+      ...full,
+      keywords: [
+        { keyword: "ナイアシンアミド", type: "INGREDIENT", monthlyVolume: 167, source: "Yahoo 검색", checkedAt: "2026-12-09" },
+      ],
+    });
+    const ja = generateJa(input).body;
+    expect(ja).toContain("Yahoo! JAPAN検索結果件数：合計 約167件");
+    expect(ja).not.toContain("月間検索数");
+    expect(ja).toContain("※出典：Yahoo! JAPAN検索（2026-12-09時点）");
+    expect(findHangulLines(ja).some((l) => l.includes("검색"))).toBe(false);
+    expect(generateKo(input).body).toContain("Yahoo! JAPAN 검색 결과 수: 합계 약 167건");
   });
 
   it("일본어 초안의 한글 줄을 찾아낸다", () => {

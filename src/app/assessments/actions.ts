@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { getAssessment, toInput, scoreOf } from "@/lib/assessments";
+import { getAssessment, toInput } from "@/lib/assessments";
 import { assessmentSchema, validateRequired, type AssessmentFormInput } from "@/lib/domain/types";
 import { scoreAssessment } from "@/lib/domain/scoring";
 import { generateKo } from "@/lib/domain/proposal-ko";
@@ -41,7 +41,7 @@ export async function createAssessment(raw: AssessmentFormInput, link: Assessmen
   if (required.length) return { ok: false, errors: required };
 
   const score = scoreAssessment(input);
-  const ko = generateKo(input, score);
+  const ko = generateKo(input);
   const ja = generateJa(input);
 
   let assessmentId: string;
@@ -142,7 +142,7 @@ export async function regenerateDraft(assessmentId: string, language: "KO" | "JA
   if (!a) return { ok: false, errors: ["평가를 찾을 수 없습니다."] };
 
   const input = toInput(a);
-  const text = language === "KO" ? generateKo(input, scoreOf(a)) : generateJa(input);
+  const text = language === "KO" ? generateKo(input) : generateJa(input);
   const version = await nextVersion(assessmentId, language);
   await prisma.proposalDraft.create({
     data: { assessmentId, language, version, status: "DRAFT", ...text },

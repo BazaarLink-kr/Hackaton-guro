@@ -203,6 +203,12 @@ model OutreachLog {
   replyStatus    ReplyStatus      @default(UNKNOWN)
   followUpStatus FollowUpStatus? // null = 미정
   notes          String?
+  // 회신 자동 기록 (IMAP 받은편지함 확인으로 채움, 첫 회신 1통)
+  repliedAt      DateTime?
+  replyFrom      String?
+  replySubject   String?
+  replySnippet   String? // 인용부 제외 앞부분 300자
+  replyMessageId String?
   // 신규 제안 체인: 어떤 제안의 후속인지
   parentId       String?
   parent         OutreachLog?     @relation("FollowUp", fields: [parentId], references: [id], onDelete: SetNull)
@@ -213,4 +219,5 @@ model OutreachLog {
   @@index([buyerId])
   @@index([assessmentId])
   @@index([followUpStatus])
+  @@index([replyMessageId])
 }

@@ -1,0 +1,48 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { MailCheck } from "lucide-react";
+import { checkReplies } from "@/app/outreach/reply-actions";
+
+/** Gmail 받은편지함(IMAP)에서 바이어 회신을 확인해 기록 */
+export function CheckRepliesButton() {
+  const [pending, startTransition] = useTransition();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const router = useRouter();
+
+  function run() {
+    setMsg(null);
+    startTransition(async () => {
+      const r = await checkReplies();
+      if (!r.ok) return setMsg({ ok: false, text: r.error });
+      if (r.pending === 0) return setMsg({ ok: true, text: "회신을 기다리는 발송 건이 없습니다." });
+      setMsg({
+        ok: true,
+        text: r.recorded.length
+          ? `회신 ${r.recorded.length}건 기록: ${r.recorded.map((x) => x.buyer).join(", ")}`
+          : `새 회신 없음 (대기 ${r.pending}건 확인)`,
+      });
+      if (r.recorded.length) router.refresh();
+    });
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      {msg && (
+        <span className={`max-w-[320px] truncate text-xs ${msg.ok ? "text-emerald-600" : "text-red-600"}`} title={msg.text}>
+          {msg.text}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={run}
+        disabled={pending}
+        className="inline-flex items-center gap-1.5 rounded-md border border-violet-300 px-2.5 py-1 text-sm font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
+      >
+        <MailCheck className="size-4" aria-hidden />
+        {pending ? "확인 중…" : "회신 확인"}
+      </button>
+    </div>
+  );
+}

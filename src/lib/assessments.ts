@@ -68,7 +68,7 @@ export function listBuyerSegments(filter: { channel?: ChannelType; priority?: Pr
 export function listBuyers() {
   return prisma.buyer.findMany({
     orderBy: [{ segment: { priority: "asc" } }, { companyName: "asc" }],
-    select: { id: true, companyName: true, segment: { select: { name: true, priority: true } } },
+    select: { id: true, companyName: true, email: true, segment: { select: { name: true, priority: true } } },
   });
 }
 
@@ -167,6 +167,9 @@ export function toOutreachRow(o: OutreachRecord): OutreachRow {
     sendStatus: o.sendStatus,
     sentAt: o.sentAt ? fmtDate(o.sentAt) : null,
     replyStatus: o.replyStatus,
+    reply: o.repliedAt
+      ? { at: fmtDate(o.repliedAt), from: o.replyFrom, subject: o.replySubject, snippet: o.replySnippet }
+      : null,
     followUpStatus: o.followUpStatus,
     isFollowUp: o.parentId !== null,
   };

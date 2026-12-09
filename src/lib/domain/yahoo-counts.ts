@@ -21,3 +21,7 @@ export function parseYahooCounts(html: string): YahooCounts {
 
 export const yahooSearchUrl = (keyword: string) =>
   `https://search.yahoo.co.jp/search?p=${encodeURIComponent(keyword)}`;
+
+/** Yahoo 조회로 채운 키워드의 출처 표기 (월간 검색량이 아닌 검색 결과 수임을 구분) */
+export const YAHOO_SOURCE = "Yahoo 검색";
+export const isYahooSource = (source: string | null | undefined) => source === YAHOO_SOURCE;

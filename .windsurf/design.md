@@ -151,7 +151,7 @@
 | `SkuScoreDrawer` / `RecentAssessments` / `RecentAssessmentsPopup` | `sku-score-drawer.tsx` | 최근 평가 표 + SKU 클릭 시 오른쪽 드로어(max-w-md, 배경 `bg-black/30`, Esc로 닫기). Popup은 트리거(숫자·"전체 보기")를 감싸 표를 가운데 모달로 띄움 |
 | `ActivityCharts` | `activity-charts.tsx` | 기간 세그먼트(7D/30D/90D) + 일별 막대 차트 + 상위 SKU |
 | `OutreachSummaryTable` | `outreach-summary-table.tsx` | 제안 현황 표. 상태는 셀 안 select로 바로 변경, 회신·신규 제안 필터 |
-| `OutreachRecorder` | `outreach-recorder.tsx` | 평가 상세에서 바이어 선택 → 제안 기록 추가 |
+| `OutreachRecorder` | `outreach-recorder.tsx` | 평가 상세에서 바이어 선택 → [Gmail로 작성]/[메일 앱으로 작성] → [발송 완료로 기록] 또는 제안 기록 추가 |
 | `DraftEditor` | `draft-editor.tsx` | 일본어/한국어 탭, 제목·본문 편집, 버전 선택, 저장·재생성 |
 | `CopyButton` | `copy-button.tsx` | 클립보드 복사 + "✓ 복사됨" 2초 피드백 |
 | `KeywordRows` | `keyword-rows.tsx` | 검색 키워드 행 추가·삭제 + 행별 [Yahoo! JAPAN 조회] |
@@ -175,7 +175,7 @@
 2. **Summary 탭:**
    - KPI 스트립: 수요 평가(평균 점수) · 제안 발송 · 회신 완료(미회신 N건) · 신규 제안 필요(대상이 있으면 violet 링크).
    - **수요 평가 숫자를 누르면 최근 평가 팝업 레이어**(가운데 모달, max-w-4xl, 배경 `bg-black/30`, Esc·✕·바깥 클릭으로 닫힘)가 열립니다. 숫자에는 점선 밑줄로 클릭 가능함을 표시합니다. 팝업 표에서 제품(SKU)을 누르면 그 위로 스코어 드로어가 열리고, Esc는 드로어 → 팝업 순으로 닫습니다. 열: 제품 · 브랜드/카테고리 · 총점+막대 · 누락 배지 · 평가 일시.
-   - 제안 상황 Summary 표.
+   - 제안 상황 Summary 표. 카드 오른쪽 위 [회신 확인](violet 외곽선 + MailCheck 아이콘, 결과 문구는 왼쪽에 emerald/red). 자동 기록된 회신은 회신 칸 아래 접이식 "MM/DD 메일 수신"(제목·본문 앞부분·보낸 주소).
 3. **기간별 탭:** "최근 N일" + 7D/30D/90D
    - 왼쪽 큰 카드: 수요 평가(일별 평가 건수, 기간 합계를 히어로 숫자로).
    - 오른쪽 위: 상위 SKU(점수순 5개, 얇은 바이올렛 막대).
@@ -185,12 +185,14 @@
 - 2열: 왼쪽 입력 섹션 카드 5개(제품 정보 · 한국 실적 · 일본 검색 키워드 · 화제성/메리트 · 발신자), 오른쪽 sticky 실시간 점수 미리보기 + 제출 버튼.
 - 진입 경로별 상단 안내: 재평가(sky) · 바이어 대상/신규 제안(violet).
 - **제품 페이지에서 불러오기** (1. 제품 정보 맨 위, 점선 violet 박스): URL 입력 + [불러오기](violet). 서버가 페이지를 읽어 **규칙 기반**(외부 API·비용 없음)으로 제품명·브랜드(구조화 데이터·메타)·카테고리(제품명 키워드)·주요 성분/핵심 기능(사전 → 일본어 용어)·타겟 연령(본문에 명시된 경우)을 폼에 채웁니다(저장은 사용자가). 주의사항·사용법·시험 대상·다른 제품 비교 문장과 이미지 설명은 근거에서 제외. 일본어 제품명·타겟 니즈는 직접 입력. 결과: 채운 항목(emerald) · 비워 둔 항목(zinc) · 경고(amber) · 접이식 "추출 근거 보기"(원문 인용, 일본어 용어 변환 배지). 바깥 폼 안이므로 `<form>` 대신 div + Enter 처리.
-- **Yahoo! JAPAN 조회** (3. 일본 검색 키워드, 각 행 아래): violet 외곽선 소형 버튼. 서버가 search.yahoo.co.jp를 검색해 웹 검색결과 수("約N件")·Yahoo!ショッピング 상품 수·조회 시각을 행에 기록(`SearchKeyword.yahooWebHits/yahooShoppingHits/yahooCheckedAt`). **월간 검색량이 아닌 참고 지표**라 월 검색량 칸·스코어·제안서에는 반영하지 않음. 키워드를 바꾸면 값 초기화. "새 탭에서 보기" 링크 제공.
+- **Yahoo! JAPAN 조회** (3. 일본 검색 키워드, 각 행 아래): violet 외곽선 소형 버튼. 서버가 search.yahoo.co.jp를 검색해 웹 검색결과 수("約N件")를 **검색량 칸에 자동 기입**(출처 `Yahoo 검색`, 전년비 빈 값, 조회일 = 조회 날짜)하고, 쇼핑 상품 수·조회 시각은 참고로 함께 기록(`SearchKeyword.yahooWebHits/yahooShoppingHits/yahooCheckedAt`). 일본어 제안서에서는 월간 검색수가 아니라 "Yahoo! JAPAN検索結果件数 約N件"으로 따로 표기. 키워드를 바꾸면 Yahoo 값과 Yahoo로 채운 검색량 초기화. "새 탭에서 보기" 링크 제공.
 - 필수 항목은 라벨에 `*`. 일본어 초안에 그대로 들어가는 입력란은 힌트로 "일본어 입력 권장"을 안내합니다.
 
 ### 5.3 평가 상세 `/assessments/[id]`
 - 상단: 카테고리 · 평가일(작게) → 제품명(+일본어명) → 오른쪽 [수치 수정 후 재평가].
-- 2열: 왼쪽 ScoreCard + 키워드 합산 표, 오른쪽 DraftEditor + 제안 기록 카드.
+- 2열: 왼쪽 ScoreCard + 키워드 합산 표, 오른쪽 DraftEditor + 제안 기록 카드. (`lg:grid-cols-[340px_minmax(0,1fr)]` — 긴 내용이 가로로 넘치지 않게)
+- 한국어 초안 = 일본어 발송본의 **줄 단위 번역**(같은 로직으로 생성). 스코어·보완 항목은 넣지 않고 스코어 카드에서 확인. 직접 입력한 문구(성분·기능·메모)는 원문 그대로.
+- 메일 작성 패널(제안 기록 카드, 바이어 선택 시 점선 violet 박스): 저장된 최신 일본어 초안 + 바이어 이메일로 Gmail 작성 창(`mail.google.com/mail/?view=cm`) 또는 `mailto:`(Thunderbird·Outlook 등 기본 메일 앱)를 엶. 발송은 메일러에서 사용자가 직접. 남은 【】 플레이스홀더는 amber 경고. 연 뒤 [발송했어요 → 발송 완료로 기록].
 - 일본어 초안에 한글 줄이 있으면 amber 경고를 접이식(details)으로 보여줍니다.
 
 ### 5.4 신규 제안 `/follow-ups`

@@ -73,7 +73,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
         </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
           <Card title="수요 스코어">
             <ScoreCard score={score} />
@@ -121,7 +121,8 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                     {k.source && ` · ${k.source}`}
                     {k.yahooCheckedAt && (
                       <span className="text-zinc-400">
-                        {" "}· Yahoo! JAPAN 웹 {k.yahooWebHits !== null ? `約${nf.format(k.yahooWebHits)}件` : "-"} / 쇼핑{" "}
+                        {" "}
+                        · Yahoo! JAPAN 웹 {k.yahooWebHits !== null ? `約${nf.format(k.yahooWebHits)}件` : "-"} / 쇼핑{" "}
                         {k.yahooShoppingHits !== null ? `${nf.format(k.yahooShoppingHits)}件` : "-"} (
                         {k.yahooCheckedAt.toISOString().slice(0, 10)} 조회, 참고)
                       </span>
@@ -140,7 +141,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
 
           <Card
             title={`제안 기록 (${outreaches.length})`}
-            actions={<span className="text-xs text-zinc-500">1단계: 메일은 직접 발송하고 상태만 기록합니다</span>}
+            actions={<span className="text-xs text-zinc-500">Gmail·메일 앱에서 발송 후 기록</span>}
           >
             <div className="flex flex-col gap-5">
               <OutreachRecorder
@@ -150,7 +151,17 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                   companyName: b.companyName,
                   segmentName: b.segment.name,
                   priority: b.segment.priority,
+                  email: b.email,
                 }))}
+                jaDraft={
+                  drafts.JA[0]
+                    ? {
+                        version: drafts.JA[0].version,
+                        subject: drafts.JA[0].subject,
+                        body: drafts.JA[0].body,
+                      }
+                    : null
+                }
               />
               {outreaches.length > 0 && (
                 <OutreachSummaryTable rows={outreaches.map(toOutreachRow)} showFilters={false} showProduct={false} />

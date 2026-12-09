@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ActivityCharts, type TopSku } from "@/components/activity-charts";
 import { OutreachSummaryTable } from "@/components/outreach-summary-table";
+import { CheckRepliesButton } from "@/components/check-replies-button";
 import { RecentAssessmentsPopup, type SkuItem } from "@/components/sku-score-drawer";
 import { Card, DbNotice, InfoTip, LoadingText, fmtDate } from "@/components/ui";
 import { activitySource, kpiSource, listAssessments, listOutreaches, scoreOf, toOutreachRow } from "@/lib/assessments";
@@ -117,11 +118,14 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
       <Card
         title="제안 상황 Summary"
         subtitle="누구에게 어떤 제안이 나갔는지, 회신·신규 제안 여부"
-        info="1단계는 실제 발송 없이 상태를 수동으로 기록합니다. 표에서 바로 상태를 바꿀 수 있습니다."
+        info="표에서 바로 상태를 바꿀 수 있습니다. [회신 확인]은 Gmail 받은편지함에서 바이어 이메일로 온 회신을 찾아 '회신 수신'으로 기록합니다(매일 1회 자동 확인)."
         actions={
-          <Link href="/buyers" className="text-sm font-medium hover:underline">
-            바이어 관리
-          </Link>
+          <div className="flex items-center gap-3">
+            <CheckRepliesButton />
+            <Link href="/buyers" className="text-sm font-medium hover:underline">
+              바이어 관리
+            </Link>
+          </div>
         }
       >
         <OutreachSummaryTable rows={outreaches.map(toOutreachRow)} />
