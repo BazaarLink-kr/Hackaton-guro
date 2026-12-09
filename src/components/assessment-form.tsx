@@ -13,6 +13,7 @@ export type FormLink = {
 import { ScoreCard } from "@/components/score-card";
 import { scoreAssessment } from "@/lib/domain/scoring";
 import { KeywordRows } from "@/components/keyword-rows";
+import { ProductUrlImport } from "@/components/product-url-import";
 import { inputCls } from "@/components/input-styles";
 import type { FormState } from "@/lib/form-state";
 import {
@@ -42,6 +43,9 @@ function toRaw(f: FormState): AssessmentFormInput {
       yoyChangePct: num(r.yoyChangePct),
       source: r.source,
       checkedAt: r.checkedAt,
+      yahooWebHits: num(r.yahooWebHits),
+      yahooShoppingHits: num(r.yahooShoppingHits),
+      yahooCheckedAt: r.yahooCheckedAt,
     })),
     japan: f.japan,
     sender: f.sender,
@@ -109,6 +113,7 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
         )}
 
         <Section title="1. 제품 정보" desc="* 필수">
+          <ProductUrlImport onApply={(values) => setForm((f) => ({ ...f, product: { ...f.product, ...values } }))} />
           <Grid>
             <Field label="제품명 *" value={form.product.name} onChange={setProduct("name")} />
             <Field label="일본어 제품명" value={form.product.nameJa} onChange={setProduct("nameJa")} hint="일본어 제안서에 사용" />

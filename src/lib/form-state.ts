@@ -10,6 +10,9 @@ export type KeywordRow = {
   yoyChangePct: string;
   source: string;
   checkedAt: string;
+  yahooWebHits: string;
+  yahooShoppingHits: string;
+  yahooCheckedAt: string;
 };
 
 export type FormState = {
@@ -45,6 +48,9 @@ export const newRow = (type: KeywordType = "INGREDIENT"): KeywordRow => ({
   yoyChangePct: "",
   source: "",
   checkedAt: "",
+  yahooWebHits: "",
+  yahooShoppingHits: "",
+  yahooCheckedAt: "",
 });
 
 const s = (v: string | number | null | undefined) => (v === null || v === undefined ? "" : String(v));
@@ -82,6 +88,9 @@ export function toFormState(init: Partial<AssessmentInput> | null): FormState {
           yoyChangePct: s(r.yoyChangePct),
           source: s(r.source),
           checkedAt: s(r.checkedAt),
+          yahooWebHits: s(r.yahooWebHits),
+          yahooShoppingHits: s(r.yahooShoppingHits),
+          yahooCheckedAt: s(r.yahooCheckedAt),
         }))
       : [newRow("PRODUCT_NAME"), newRow("INGREDIENT"), newRow("FUNCTION")],
     japan: { trendNote: s(init?.japan?.trendNote), buyerMeritNote: s(init?.japan?.buyerMeritNote) },

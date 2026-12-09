@@ -50,6 +50,13 @@ export const keywordSchema = z.object({
     .nullish()
     .or(z.literal(""))
     .transform((v) => (v ? v : null)),
+  yahooWebHits: int(Number.MAX_SAFE_INTEGER),
+  yahooShoppingHits: int(Number.MAX_SAFE_INTEGER),
+  yahooCheckedAt: z.iso
+    .datetime()
+    .nullish()
+    .or(z.literal(""))
+    .transform((v) => (v ? v : null)),
 });
 
 export const senderSchema = z.object({

@@ -71,7 +71,7 @@ describe("aggregateKeywords", () => {
 
   it("검색량이 없는 키워드는 합계에서 제외한다", () => {
     const s = aggregateKeywords([
-      { keyword: "a", type: "INGREDIENT", monthlyVolume: null, yoyChangePct: null, source: null, checkedAt: null },
+      { keyword: "a", type: "INGREDIENT", monthlyVolume: null, yoyChangePct: null, source: null, checkedAt: null, yahooWebHits: null, yahooShoppingHits: null, yahooCheckedAt: null },
     ]);
     expect(s).toMatchObject({ count: 1, withVolume: 0, totalVolume: 0, avgYoy: null, typesCovered: 0 });
   });

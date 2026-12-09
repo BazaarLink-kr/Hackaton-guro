@@ -154,7 +154,7 @@
 | `OutreachRecorder` | `outreach-recorder.tsx` | 평가 상세에서 바이어 선택 → 제안 기록 추가 |
 | `DraftEditor` | `draft-editor.tsx` | 일본어/한국어 탭, 제목·본문 편집, 버전 선택, 저장·재생성 |
 | `CopyButton` | `copy-button.tsx` | 클립보드 복사 + "✓ 복사됨" 2초 피드백 |
-| `KeywordRows` | `keyword-rows.tsx` | 검색 키워드 행 추가·삭제 |
+| `KeywordRows` | `keyword-rows.tsx` | 검색 키워드 행 추가·삭제 + 행별 [Yahoo! JAPAN 조회] |
 | `AssessmentForm` / `BuyerForm` | 각 파일 | 입력 폼. 입력 스타일은 `input-styles.ts`의 `inputCls` 공용 |
 
 ### 4.1 자주 쓰는 패턴
@@ -184,6 +184,8 @@
 ### 5.2 제품 수요 검증 `/assessments/new`
 - 2열: 왼쪽 입력 섹션 카드 5개(제품 정보 · 한국 실적 · 일본 검색 키워드 · 화제성/메리트 · 발신자), 오른쪽 sticky 실시간 점수 미리보기 + 제출 버튼.
 - 진입 경로별 상단 안내: 재평가(sky) · 바이어 대상/신규 제안(violet).
+- **제품 페이지에서 불러오기** (1. 제품 정보 맨 위, 점선 violet 박스): URL 입력 + [불러오기](violet). 서버가 페이지를 읽어 **규칙 기반**(외부 API·비용 없음)으로 제품명·브랜드(구조화 데이터·메타)·카테고리(제품명 키워드)·주요 성분/핵심 기능(사전 → 일본어 용어)·타겟 연령(본문에 명시된 경우)을 폼에 채웁니다(저장은 사용자가). 주의사항·사용법·시험 대상·다른 제품 비교 문장과 이미지 설명은 근거에서 제외. 일본어 제품명·타겟 니즈는 직접 입력. 결과: 채운 항목(emerald) · 비워 둔 항목(zinc) · 경고(amber) · 접이식 "추출 근거 보기"(원문 인용, 일본어 용어 변환 배지). 바깥 폼 안이므로 `<form>` 대신 div + Enter 처리.
+- **Yahoo! JAPAN 조회** (3. 일본 검색 키워드, 각 행 아래): violet 외곽선 소형 버튼. 서버가 search.yahoo.co.jp를 검색해 웹 검색결과 수("約N件")·Yahoo!ショッピング 상품 수·조회 시각을 행에 기록(`SearchKeyword.yahooWebHits/yahooShoppingHits/yahooCheckedAt`). **월간 검색량이 아닌 참고 지표**라 월 검색량 칸·스코어·제안서에는 반영하지 않음. 키워드를 바꾸면 값 초기화. "새 탭에서 보기" 링크 제공.
 - 필수 항목은 라벨에 `*`. 일본어 초안에 그대로 들어가는 입력란은 힌트로 "일본어 입력 권장"을 안내합니다.
 
 ### 5.3 평가 상세 `/assessments/[id]`

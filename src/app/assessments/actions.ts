@@ -64,6 +64,7 @@ export async function createAssessment(raw: AssessmentFormInput, link: Assessmen
             create: input.keywords.map((k) => ({
               ...k,
               checkedAt: k.checkedAt ? new Date(k.checkedAt) : null,
+              yahooCheckedAt: k.yahooCheckedAt ? new Date(k.yahooCheckedAt) : null,
             })),
           },
           drafts: {

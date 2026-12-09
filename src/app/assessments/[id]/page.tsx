@@ -119,6 +119,13 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                     [{KEYWORD_TYPE_LABEL[k.type].ko}] {k.keyword} —{" "}
                     {k.monthlyVolume !== null ? `${nf.format(k.monthlyVolume)}회` : "검색량 미입력"}
                     {k.source && ` · ${k.source}`}
+                    {k.yahooCheckedAt && (
+                      <span className="text-zinc-400">
+                        {" "}· Yahoo! JAPAN 웹 {k.yahooWebHits !== null ? `約${nf.format(k.yahooWebHits)}件` : "-"} / 쇼핑{" "}
+                        {k.yahooShoppingHits !== null ? `${nf.format(k.yahooShoppingHits)}件` : "-"} (
+                        {k.yahooCheckedAt.toISOString().slice(0, 10)} 조회, 참고)
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -83,6 +83,11 @@ model SearchKeyword {
   source        String? // 예: Google Keyword Planner
   checkedAt     DateTime? // 조회 일자
 
+  // Yahoo! JAPAN 자동 조회 참고 지표 (월간 검색량 아님 → 스코어 미반영)
+  yahooWebHits      Int? // 웹 검색결과 수 "約N件"
+  yahooShoppingHits Int? // Yahoo!ショッピング 상품 수
+  yahooCheckedAt    DateTime?
+
   @@index([assessmentId])
 }
 
