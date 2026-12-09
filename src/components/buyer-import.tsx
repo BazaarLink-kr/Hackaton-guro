@@ -55,7 +55,7 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
   return (
     <div className="flex flex-col gap-5">
       <section className="rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800">
-        <h2 className="text-[15px] font-medium">1. 템플릿 준비</h2>
+        <h2 className="text-base font-semibold">1. 템플릿 준비</h2>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           첫 행은 헤더입니다. <b className="font-medium">회사명</b>과 <b className="font-medium">세그먼트</b>는 필수이며, 세그먼트는
           아래 이름 중 하나와 정확히 같아야 합니다. 최대 {BUYER_IMPORT_LIMIT}행, UTF-8 또는 Excel(CSV) 한글 인코딩을 지원합니다.
@@ -74,7 +74,7 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
       </section>
 
       <section className="rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800">
-        <h2 className="text-[15px] font-medium">2. 파일 업로드</h2>
+        <h2 className="text-base font-semibold">2. 파일 업로드</h2>
         <label className="mt-3 flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-zinc-300 px-6 py-8 text-center text-sm hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900">
           <span className="font-medium">{fileName ?? "CSV 파일 선택"}</span>
           <span className="text-xs text-zinc-500">클릭해서 .csv 파일을 고르세요</span>
@@ -102,7 +102,7 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
       {parsed?.ok && (
         <section className="rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[15px] font-medium">3. 미리보기 및 등록</h2>
+            <h2 className="text-base font-semibold">3. 미리보기 및 등록</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               전체 {rows.length} · 신규 {fresh} · 기존 회사 {existing} · <span className={invalid ? "text-red-600" : ""}>오류 {invalid}</span>
             </p>
@@ -127,14 +127,14 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
 
           <div className="mt-4 max-h-[420px] overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 bg-zinc-50 text-xs text-zinc-500 dark:bg-zinc-900">
+              <thead className="sticky top-0 bg-zinc-50 text-xs font-semibold text-zinc-600 dark:text-zinc-300 dark:bg-zinc-900">
                 <tr>
-                  <th className="px-3 py-2 font-medium">행</th>
-                  <th className="px-3 py-2 font-medium">회사명</th>
-                  <th className="px-3 py-2 font-medium">세그먼트</th>
-                  <th className="px-3 py-2 font-medium">담당자</th>
-                  <th className="px-3 py-2 font-medium">이메일</th>
-                  <th className="px-3 py-2 font-medium">상태</th>
+                  <th className="px-3 py-2">행</th>
+                  <th className="px-3 py-2">회사명</th>
+                  <th className="px-3 py-2">세그먼트</th>
+                  <th className="px-3 py-2">담당자</th>
+                  <th className="px-3 py-2">이메일</th>
+                  <th className="px-3 py-2">상태</th>
                 </tr>
               </thead>
               <tbody>

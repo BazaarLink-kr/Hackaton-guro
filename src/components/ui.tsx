@@ -24,7 +24,7 @@ export function Card({
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             {title && (
-              <h2 className="flex items-center gap-1.5 text-[15px] font-medium">
+              <h2 className="flex items-center gap-1.5 text-base font-semibold">
                 {title}
                 {info && <InfoTip text={info} />}
               </h2>
@@ -52,7 +52,7 @@ export function PageTitle({ title, desc, actions }: { title: string; desc?: Reac
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[26px] font-medium tracking-tight">{title}</h1>
+        <h1 className="text-[28px] font-bold tracking-tight">{title}</h1>
         {desc && <p className="mt-1 text-sm text-zinc-500">{desc}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}

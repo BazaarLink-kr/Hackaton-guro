@@ -14,7 +14,7 @@ export default function BuyerImportPage() {
         desc="템플릿에 맞춘 CSV 파일로 여러 바이어를 한 번에 등록합니다. 등록 전에 행별 검증 결과를 확인할 수 있습니다."
         actions={
           <Link href="/buyers/new" className={pillSecondary}>
-            한 건씩 등록
+            수동 바이어 등록
           </Link>
         }
       />

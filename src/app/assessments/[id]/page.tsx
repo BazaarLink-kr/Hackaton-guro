@@ -60,7 +60,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
           <p className="text-xs text-zinc-500">
             {a.product.category} · 평가일 {fmtDate(a.createdAt)}
           </p>
-          <h1 className="text-[26px] font-medium tracking-tight">
+          <h1 className="text-[28px] font-bold tracking-tight">
             {a.product.name}
             {a.product.nameJa && <span className="ml-2 text-base font-normal text-zinc-500">{a.product.nameJa}</span>}
           </h1>
@@ -84,12 +84,12 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
               <p className="text-sm text-zinc-500">입력된 키워드가 없습니다.</p>
             ) : (
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-zinc-500">
+                <thead className="text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   <tr>
-                    <th className="py-1 font-normal">유형</th>
-                    <th className="py-1 text-right font-normal">키워드</th>
-                    <th className="py-1 text-right font-normal">월 검색량</th>
-                    <th className="py-1 text-right font-normal">전년비</th>
+                    <th className="py-1">유형</th>
+                    <th className="py-1 text-right">키워드</th>
+                    <th className="py-1 text-right">월 검색량</th>
+                    <th className="py-1 text-right">전년비</th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">

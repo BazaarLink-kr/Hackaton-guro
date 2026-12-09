@@ -3,41 +3,25 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ActivityCharts, type TopSku } from "@/components/activity-charts";
 import { OutreachSummaryTable } from "@/components/outreach-summary-table";
-import { RecentAssessments, type SkuItem } from "@/components/sku-score-drawer";
-import { Card, InfoTip, LoadingText, PageTitle, fmtDate, pillPrimary, pillSecondary } from "@/components/ui";
+import { RecentAssessmentsPopup, type SkuItem } from "@/components/sku-score-drawer";
+import { Card, DbNotice, InfoTip, LoadingText, fmtDate } from "@/components/ui";
 import { activitySource, kpiSource, listAssessments, listOutreaches, scoreOf, toOutreachRow } from "@/lib/assessments";
 import { computeKpi, type DashboardKpi } from "@/lib/domain/outreach";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
-// cacheComponents: 제목·버튼은 프리렌더, DB 조회 영역은 요청 시점에 스트리밍
 type Tab = "summary" | "period";
 
+// cacheComponents: 탭·버튼은 프리렌더, DB 조회 영역은 요청 시점에 스트리밍
 export default function Home({ searchParams }: PageProps<"/">) {
   const tab = searchParams.then((sp): Tab => (sp.tab === "period" ? "period" : "summary"));
   return (
     <>
-      <Suspense fallback={<BannerFrame />}>
-        <NextStepBanner />
-      </Suspense>
-
-      <PageTitle
-        title="홈"
-        desc="SKU별 수요 스코어와 바이어 제안 현황을 확인하고 신규 제안·바이어 관리로 이어갑니다."
-        actions={
-          <>
-            <Link href="/follow-ups" className={pillSecondary}>
-              신규 제안
-            </Link>
-            <Link href="/assessments/new" className={pillPrimary}>
-              + 제품 수요 검증
-            </Link>
-          </>
-        }
-      />
-
-      <Suspense fallback={<HomeTabs active="summary" />}>
-        <ActiveTabs tab={tab} />
-      </Suspense>
+      <h1 className="sr-only">홈</h1>
+      <div className="border-b border-zinc-200 dark:border-zinc-800">
+        <Suspense fallback={<HomeTabs active="summary" />}>
+          <ActiveTabs tab={tab} />
+        </Suspense>
+      </div>
 
       <Suspense fallback={<LoadingText />}>
         <HomeBody tab={tab} />
@@ -59,7 +43,7 @@ async function ActiveTabs({ tab }: { tab: Promise<Tab> }) {
 
 function HomeTabs({ active }: { active: Tab }) {
   return (
-    <nav aria-label="홈 보기 전환" className="-mt-2 flex gap-6 border-b border-zinc-200 dark:border-zinc-800">
+    <nav aria-label="홈 보기 전환" className="-mb-px flex gap-7">
       {TABS.map((t) => {
         const on = t.key === active;
         return (
@@ -69,7 +53,7 @@ function HomeTabs({ active }: { active: Tab }) {
             scroll={false}
             aria-current={on ? "page" : undefined}
             className={
-              "-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors " +
+              "block border-b-2 pb-3 text-lg font-semibold tracking-tight transition-colors " +
               (on
                 ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
                 : "border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200")
@@ -83,82 +67,18 @@ function HomeTabs({ active }: { active: Tab }) {
   );
 }
 
-// ───────── 상단 배너: 현재 상태에 맞는 다음 행동 1개 ─────────
-
-function BannerFrame({ children }: { children?: React.ReactNode }) {
-  return (
-    <div className="bg-plus-grid -mx-5 -mt-8 flex min-h-44 items-center justify-center border-b border-zinc-200 px-5 py-7 md:-mx-8 dark:border-zinc-800">
-      {children}
-    </div>
-  );
-}
-
-async function NextStepBanner() {
-  await connection();
-
-  let step: { title: string; desc: string; href?: string; cta?: string };
-  if (!isDatabaseConfigured) {
-    step = {
-      title: "데이터베이스를 연결하세요",
-      desc: "DATABASE_URL · DIRECT_URL 환경변수를 설정하면 평가 저장과 제안 현황 관리가 활성화됩니다.",
-    };
-  } else {
-    const { scores, outreaches } = await kpiSource();
-    const kpi = computeKpi(scores, outreaches);
-    if (kpi.assessmentCount === 0) {
-      step = {
-        title: "첫 제품 수요 검증을 시작하세요",
-        desc: "제품 정보·한국 실적·일본 검색 키워드를 입력하면 점수와 한/일 제안서 초안이 생성됩니다.",
-        href: "/assessments/new",
-        cta: "시작하기",
-      };
-    } else if (kpi.followUpNeededCount > 0) {
-      step = {
-        title: `신규 제안이 필요한 제안 ${kpi.followUpNeededCount}건`,
-        desc: "회신 상황에 맞춰 바이어 관점의 후속 제안을 작성하세요.",
-        href: "/follow-ups",
-        cta: "확인하기",
-      };
-    } else if (outreaches.length === 0) {
-      step = {
-        title: "첫 제안을 기록하세요",
-        desc: "평가 상세에서 바이어를 선택해 제안을 기록하면 회신·신규 제안 여부를 추적할 수 있습니다.",
-        href: "/buyers",
-        cta: "바이어 보기",
-      };
-    } else {
-      step = {
-        title: "새 SKU의 수요를 평가해 보세요",
-        desc: "검증된 수치로 평가할수록 바이어 세그먼트별 반응을 비교하기 쉬워집니다.",
-        href: "/assessments/new",
-        cta: "제품 수요 검증",
-      };
-    }
-  }
-
-  return (
-    <BannerFrame>
-      <div className="flex w-full max-w-xl flex-wrap items-center justify-between gap-5 rounded-2xl border border-zinc-200 bg-panel px-7 py-6 shadow-sm dark:border-zinc-800">
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium">{step.title}</p>
-          <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{step.desc}</p>
-        </div>
-        {step.href && (
-          <Link href={step.href} className={pillPrimary}>
-            {step.cta}
-          </Link>
-        )}
-      </div>
-    </BannerFrame>
-  );
-}
-
 // ───────── 본문 ─────────
 
 async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
   const tab = await tabPromise;
   await connection();
-  if (!isDatabaseConfigured) return <KpiStrip kpi={computeKpi([], [])} totalOutreach={0} />;
+  if (!isDatabaseConfigured)
+    return (
+      <>
+        <DbNotice />
+        <KpiStrip kpi={computeKpi([], [])} totalOutreach={0} />
+      </>
+    );
 
   const [src, assessments, outreaches, activity] = await Promise.all([
     kpiSource(),
@@ -188,26 +108,11 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
     .slice(0, 5)
     .map((i) => ({ assessmentId: i.id, name: i.name, score: i.score.total, missing: i.score.missing.length }));
 
-  if (tab === "period") return <ActivityCharts {...activity} topSkus={topSkus} />;
+  if (tab === "period") return <ActivityCharts {...activity} topSkus={topSkus} recent={items} />;
 
   return (
     <>
-      <KpiStrip kpi={kpi} totalOutreach={src.outreaches.length} />
-
-      <div id="recent" className="scroll-mt-6">
-        <Card title="최근 평가" subtitle="제품명을 클릭하면 스코어 상세가 열립니다" info="최근 50건, 최신순">
-          {items.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-8 text-sm text-zinc-500">
-              <p>아직 평가가 없습니다.</p>
-              <Link href="/assessments/new" className={pillPrimary}>
-                첫 제품 수요 검증 시작
-              </Link>
-            </div>
-          ) : (
-            <RecentAssessments items={items} />
-          )}
-        </Card>
-      </div>
+      <KpiStrip kpi={kpi} totalOutreach={src.outreaches.length} recent={items} />
 
       <Card
         title="제안 상황 Summary"
@@ -226,13 +131,13 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
 }
 
 /** KPI: 하나의 카드 안에서 칸을 나눈 스트립 */
-function KpiStrip({ kpi, totalOutreach }: { kpi: DashboardKpi; totalOutreach: number }) {
+function KpiStrip({ kpi, totalOutreach, recent }: { kpi: DashboardKpi; totalOutreach: number; recent?: SkuItem[] }) {
   const cells = [
     {
       label: "수요 평가",
-      sub: "누적 평가 건수",
-      info: "재평가를 포함한 전체 평가 수",
-      value: kpi.assessmentCount,
+      sub: recent ? "숫자를 누르면 최근 평가" : "누적 평가 건수",
+      info: "재평가를 포함한 전체 평가 수. 숫자를 누르면 최근 평가 목록이 팝업으로 열립니다.",
+      value: recent ? <RecentAssessmentsPopup items={recent}>{kpi.assessmentCount}</RecentAssessmentsPopup> : kpi.assessmentCount,
       foot: `평균 ${kpi.avgScore ?? "—"}점`,
     },
     {
@@ -268,11 +173,11 @@ function KpiStrip({ kpi, totalOutreach }: { kpi: DashboardKpi; totalOutreach: nu
             i % 2 === 1 ? "sm:border-l" : ""
           } ${i >= 2 ? "sm:border-t lg:border-t-0" : ""} ${i > 0 ? "lg:border-l" : ""} border-zinc-200 dark:border-zinc-800`}
         >
-          <p className="flex items-center gap-1.5 text-[15px] font-medium">
+          <p className="flex items-center gap-1.5 text-base font-semibold">
             {c.label} <InfoTip text={c.info} />
           </p>
           <p className="mt-0.5 text-xs text-zinc-500">{c.sub}</p>
-          <p className="mt-5 text-2xl font-medium">{c.value}</p>
+          <div className="mt-4 text-3xl font-bold">{c.value}</div>
           {c.href ? (
             <Link href={c.href} className="mt-2 inline-block text-xs text-violet-700 hover:underline dark:text-violet-300">
               {c.foot} →

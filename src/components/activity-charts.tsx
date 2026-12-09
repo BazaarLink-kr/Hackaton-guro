@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Table2, ChartColumn } from "lucide-react";
 import { InfoTip } from "@/components/ui";
+import { RecentAssessmentsPopup, type SkuItem } from "@/components/sku-score-drawer";
 
 const PERIODS = [
   { key: "7D", days: 7, label: "최근 7일" },
@@ -39,11 +40,13 @@ export function ActivityCharts({
   assessmentDates,
   outreachDates,
   topSkus,
+  recent,
 }: {
   today: string;
   assessmentDates: string[];
   outreachDates: string[];
   topSkus: TopSku[];
+  recent: SkuItem[];
 }) {
   const [period, setPeriod] = useState<PeriodKey>("30D");
   const p = PERIODS.find((x) => x.key === period)!;
@@ -56,7 +59,7 @@ export function ActivityCharts({
     <section className="flex flex-col gap-4">
       {/* 필터는 차트 위 한 줄 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-medium tracking-tight">{p.label}</h2>
+        <h2 className="text-xl font-bold tracking-tight">{p.label}</h2>
         <div role="radiogroup" aria-label="기간" className="flex rounded-full bg-zinc-100 p-1 text-sm dark:bg-zinc-800">
           {PERIODS.map((x) => (
             <button
@@ -91,7 +94,7 @@ export function ActivityCharts({
 
         <div className="flex flex-col gap-4">
           <section className="rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800">
-            <h3 className="flex items-center gap-1.5 text-[15px] font-medium">
+            <h3 className="flex items-center gap-1.5 text-base font-semibold">
               상위 SKU <InfoTip text="최근 평가 기준 수요 스코어가 높은 제품" />
             </h3>
             <p className="mt-0.5 text-sm text-zinc-500">수요 스코어 기준</p>
@@ -104,7 +107,7 @@ export function ActivityCharts({
                     <Link href={`/assessments/${s.assessmentId}`} className="group flex flex-col gap-1.5">
                       <span className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="truncate group-hover:underline">{s.name}</span>
-                        <span className="shrink-0 font-medium tabular-nums">{s.score}</span>
+                        <span className="shrink-0 font-semibold tabular-nums">{s.score}</span>
                       </span>
                       {/* 얇은 막대: 100점 대비 비율 */}
                       <span className="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -118,9 +121,9 @@ export function ActivityCharts({
                 ))}
               </ol>
             )}
-            <a href="#recent" className="mt-5 inline-block text-sm font-medium hover:underline">
+            <RecentAssessmentsPopup items={recent} triggerClassName="mt-5 inline-block text-sm font-medium hover:underline">
               전체 보기
-            </a>
+            </RecentAssessmentsPopup>
           </section>
 
           <ChartCard
@@ -165,7 +168,7 @@ function ChartCard({
     <section className="flex flex-col rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-1.5 text-[15px] font-medium">
+          <h3 className="flex items-center gap-1.5 text-base font-semibold">
             {title} <InfoTip text={info} />
           </h3>
           <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>
@@ -180,7 +183,7 @@ function ChartCard({
           {asTable ? <ChartColumn className="size-4" strokeWidth={1.75} /> : <Table2 className="size-4" strokeWidth={1.75} />}
         </button>
       </div>
-      <p className={`mt-5 font-medium tracking-tight ${hero ? "text-5xl" : "text-3xl"}`}>{figure}</p>
+      <p className={`mt-5 font-bold tracking-tight ${hero ? "text-5xl" : "text-3xl"}`}>{figure}</p>
       <div className="mt-auto pt-8">
         {asTable ? (
           <DataTable points={points} unit={unit} label={title} />
@@ -306,10 +309,10 @@ function DataTable({ points, unit, label }: { points: Point[]; unit: string; lab
     <div className="max-h-64 overflow-y-auto">
       <table className="w-full text-sm">
         <caption className="sr-only">{label} 일별 데이터</caption>
-        <thead className="sticky top-0 bg-panel text-left text-xs text-zinc-500">
+        <thead className="sticky top-0 bg-panel text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
           <tr>
-            <th className="py-1.5 font-normal">날짜</th>
-            <th className="py-1.5 text-right font-normal">{label}</th>
+            <th className="py-1.5">날짜</th>
+            <th className="py-1.5 text-right">{label}</th>
           </tr>
         </thead>
         <tbody className="tabular-nums">

@@ -19,28 +19,28 @@ export default function BuyersPage({ searchParams }: Props) {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-medium tracking-tight">바이어 관리</h1>
+          <h1 className="text-[28px] font-bold tracking-tight">바이어 관리</h1>
           <p className="text-sm text-zinc-500">
-            세그먼트는 이후 발송·회신·전환 데이터를 검증하는 기준 축입니다. 바이어를 선택해 제안을 작성할 수 있습니다.
+            등록된 바이어를 세그먼트 우선순위순으로 보여줍니다. 바이어별로 제안을 작성하거나 정보를 수정할 수 있습니다.
           </p>
         </div>
         <div className="flex gap-2">
+          <Link href="/buyers/new" className={pillPrimary}>
+            + 수동 바이어 등록
+          </Link>
           <Link href="/buyers/import" className={pillSecondary}>
             CSV 일괄 등록
-          </Link>
-          <Link href="/buyers/new" className={pillPrimary}>
-            + 바이어 등록
           </Link>
         </div>
       </div>
       <Suspense fallback={<LoadingText />}>
-        <SegmentList searchParams={searchParams} />
+        <BuyerList searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function SegmentList({ searchParams }: Pick<Props, "searchParams">) {
+async function BuyerList({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
 
@@ -48,7 +48,8 @@ async function SegmentList({ searchParams }: Pick<Props, "searchParams">) {
   const channel = CHANNEL_TYPES.find((c) => c === sp.channel) as ChannelType | undefined;
   const priority = PRIORITIES.find((p) => p === sp.priority) as Priority | undefined;
   const segments = await listBuyerSegments({ channel, priority });
-  const buyerCount = segments.reduce((n, s) => n + s.buyers.length, 0);
+  // 세그먼트 순서(우선순위 → 채널 → 이름) 그대로 펼쳐서 한 목록으로
+  const buyers = segments.flatMap((s) => s.buyers.map((b) => ({ ...b, segment: s })));
 
   const href = (next: { channel?: string; priority?: string }) => {
     const q = new URLSearchParams();
@@ -83,86 +84,94 @@ async function SegmentList({ searchParams }: Pick<Props, "searchParams">) {
             </Chip>
           ))}
           <span className="ml-2 text-xs text-zinc-500">
-            세그먼트 {segments.length} · 바이어 {buyerCount}
+            바이어 {buyers.length}명 · 세그먼트 {segments.length}
           </span>
         </FilterRow>
       </div>
 
-      {segments.length === 0 ? (
+      {buyers.length === 0 ? (
         <Card>
-          <p className="text-sm text-zinc-500">
-            조건에 맞는 세그먼트가 없습니다. 세그먼트가 하나도 없다면 <code>npm run db:seed</code>로 기본 세그먼트를 추가하세요.
-          </p>
+          <div className="flex flex-col items-center gap-3 py-6 text-sm text-zinc-500">
+            <p>{channel || priority ? "조건에 맞는 바이어가 없습니다." : "아직 등록된 바이어가 없습니다."}</p>
+            <div className="flex gap-2">
+              <Link href="/buyers/new" className={pillPrimary}>
+                + 수동 바이어 등록
+              </Link>
+              <Link href="/buyers/import" className={pillSecondary}>
+                CSV 일괄 등록
+              </Link>
+            </div>
+          </div>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {segments.map((s) => (
-            <Card
-              key={s.id}
-              title={
-                <span className="flex items-center gap-2">
-                  <span className={`rounded px-1.5 text-xs font-bold ${PRIORITY_CLS[s.priority]}`}>{s.priority}</span>
-                  {s.name}
-                </span>
-              }
-              actions={<span className="text-xs text-zinc-500">{CHANNEL_LABEL[s.channelType]}</span>}
-            >
-              {s.description && <p className="mb-1 text-sm text-zinc-600 dark:text-zinc-400">{s.description}</p>}
-              {s.categoryPreference && <p className="mb-3 text-xs text-zinc-500">선호: {s.categoryPreference}</p>}
-              {s.buyers.length === 0 ? (
-                <p className="text-xs text-zinc-400">바이어 없음</p>
-              ) : (
-                <ul className="flex flex-col gap-2">
-                  {s.buyers.map((b) => (
-                    <li key={b.id} className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-800/50">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-medium">{b.companyName}</span>
-                          {b.companyNameJa && <span className="ml-2 text-xs text-zinc-500">{b.companyNameJa}</span>}
-                        </div>
-                        <span className="shrink-0 text-xs text-zinc-500">제안 {b._count.outreaches}건</span>
-                      </div>
-                      <dl className="mt-1.5 grid grid-cols-[56px_1fr] gap-x-2 gap-y-0.5 text-xs">
-                        <Info label="담당자" value={b.contactName} />
-                        <Info label="이메일" value={b.email} />
-                        <Info label="웹사이트" value={b.website} />
-                        <Info label="지역" value={b.region} />
-                        <Info label="출처" value={b.source} />
-                        {b.notes && <Info label="메모" value={b.notes} />}
-                      </dl>
-                      <div className="mt-2 flex gap-2 text-xs">
-                        <Link
-                          href={`/assessments/new?buyerId=${b.id}`}
-                          className="rounded-md border border-violet-300 px-2 py-1 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
-                        >
-                          이 바이어에게 제안 작성
-                        </Link>
-                        <Link
-                          href={`/buyers/${b.id}/edit`}
-                          className="rounded-md border border-zinc-300 px-2 py-1 hover:bg-white dark:border-zinc-700 dark:hover:bg-zinc-900"
-                        >
-                          수정
-                        </Link>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          ))}
+        <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-panel dark:border-zinc-800">
+          <table className="w-full min-w-[960px] text-left text-sm">
+            <thead className="border-b border-zinc-200 text-xs font-semibold text-zinc-600 dark:text-zinc-300 dark:border-zinc-800">
+              <tr>
+                <th className="px-4 py-3">회사명</th>
+                <th className="px-4 py-3">세그먼트</th>
+                <th className="px-4 py-3">담당자</th>
+                <th className="px-4 py-3">이메일</th>
+                <th className="px-4 py-3">지역</th>
+                <th className="px-4 py-3">출처</th>
+                <th className="px-4 py-3 text-right">제안</th>
+                <th className="px-4 py-3 text-right">
+                  <span className="sr-only">작업</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {buyers.map((b) => (
+                <tr key={b.id} className="border-t border-zinc-100 align-top first:border-t-0 dark:border-zinc-800">
+                  <td className="px-4 py-3">
+                    <span className="font-semibold">{b.companyName}</span>
+                    {b.companyNameJa && <span className="block text-xs text-zinc-500">{b.companyNameJa}</span>}
+                    {b.website && /^https?:\/\//i.test(b.website) && (
+                      <a href={b.website} target="_blank" rel="noreferrer" className="block max-w-56 truncate text-xs text-sky-700 hover:underline dark:text-sky-400">
+                        {b.website}
+                      </a>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="flex items-center gap-1.5">
+                      <span className={`rounded px-1.5 text-xs font-bold ${PRIORITY_CLS[b.segment.priority]}`}>{b.segment.priority}</span>
+                      {b.segment.name}
+                    </span>
+                    <span className="text-xs text-zinc-500">{CHANNEL_LABEL[b.segment.channelType]}</span>
+                  </td>
+                  <Cell value={b.contactName} />
+                  <Cell value={b.email} />
+                  <Cell value={b.region} />
+                  <Cell value={b.source} />
+                  <td className="px-4 py-3 text-right tabular-nums">{b._count.outreaches}건</td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-1.5 text-xs whitespace-nowrap">
+                      <Link
+                        href={`/assessments/new?buyerId=${b.id}`}
+                        className="rounded-md border border-violet-300 px-2 py-1 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
+                      >
+                        제안 작성
+                      </Link>
+                      <Link
+                        href={`/buyers/${b.id}/edit`}
+                        className="rounded-md border border-zinc-300 px-2 py-1 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                      >
+                        수정
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </>
   );
 }
 
-function Info({ label, value }: { label: string; value: string | null }) {
-  return (
-    <>
-      <dt className="text-zinc-500">{label}</dt>
-      <dd className={value ? "" : "text-zinc-400"}>{value ?? "미입력"}</dd>
-    </>
-  );
+function Cell({ value }: { value: string | null }) {
+  return <td className={`px-4 py-3 ${value ? "" : "text-zinc-400"}`}>{value ?? "—"}</td>;
 }
 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {

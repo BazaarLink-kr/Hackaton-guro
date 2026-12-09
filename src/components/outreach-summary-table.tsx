@@ -128,13 +128,13 @@ export function OutreachSummaryTable({
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
-          <thead className="text-left text-xs text-zinc-500">
+          <thead className="text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
             <tr>
-              <th className="py-2 font-normal">대상 바이어</th>
-              <th className="py-2 font-normal">제안 (초안 제목 · 버전)</th>
-              <th className="py-2 font-normal">발송 상태</th>
-              <th className="py-2 font-normal">회신</th>
-              <th className="py-2 font-normal">신규 제안</th>
+              <th className="py-2">대상 바이어</th>
+              <th className="py-2">제안 (초안 제목 · 버전)</th>
+              <th className="py-2">발송 상태</th>
+              <th className="py-2">회신</th>
+              <th className="py-2">신규 제안</th>
               <th className="py-2" />
             </tr>
           </thead>
@@ -145,7 +145,7 @@ export function OutreachSummaryTable({
                 className={`border-t border-zinc-100 align-top dark:border-zinc-800 ${pendingId === r.id ? "opacity-50" : ""}`}
               >
                 <td className="py-2.5 pr-3">
-                  <span className="font-medium">{r.buyerName}</span>
+                  <span className="font-semibold">{r.buyerName}</span>
                   <span className="block text-xs text-zinc-500">
                     {r.segmentName} · {CHANNEL_LABEL[r.channelType]}
                   </span>

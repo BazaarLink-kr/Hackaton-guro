@@ -11,7 +11,7 @@ export function ScoreCard({ score, compact = false }: { score: ScoreResult; comp
       <div className="flex items-end gap-3">
         <span className="text-5xl font-bold tabular-nums">{score.total}</span>
         <span className="pb-1.5 text-zinc-500">/ 100</span>
-        <span className="pb-1.5 text-sm font-medium">{grade.label}</span>
+        <span className="pb-1.5 text-sm font-semibold">{grade.label}</span>
       </div>
 
       <ul className="flex flex-col gap-3">
@@ -39,7 +39,7 @@ export function ScoreCard({ score, compact = false }: { score: ScoreResult; comp
 
       {score.missing.length > 0 && (
         <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <p className="mb-1 font-medium">보완 필요 ({score.missing.length})</p>
+          <p className="mb-1 font-semibold">보완 필요 ({score.missing.length})</p>
           <p>{score.missing.join(" · ")}</p>
         </div>
       )}

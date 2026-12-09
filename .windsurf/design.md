@@ -1,4 +1,4 @@
-# 디자인 주문서 — BazaarLink · K-Beauty JP Sales MVP
+# 디자인 주문서 — BazaarLink · K-뷰티 일본 수출 AGENT (MVP)
 
 이 문서는 현재 구현된 화면 디자인의 기준입니다. 새 화면을 만들거나 기존 화면을 고칠 때 이 문서의 토큰·컴포넌트·패턴을 그대로 따르세요.
 기능 범위와 데이터 원칙은 [spec.md](spec.md)를 따릅니다.
@@ -13,7 +13,7 @@
 
 1. **수치가 주인공.** 카드마다 제목 → 한 줄 설명 → 큰 숫자 → 보조 설명 순서로 읽히게 합니다.
 2. **데이터를 지어내지 않는다.** 값이 없으면 `0`, `—`, `미입력`, `보완 필요` 중 하나로 표시하고 임의 숫자를 넣지 않습니다. 예시 데이터는 이름 앞에 `[예시]`를 붙입니다.
-3. **다음 행동을 하나만 제안.** 홈 상단 배너와 빈 상태(Empty State)는 지금 할 일 한 가지와 버튼 하나만 보여줍니다.
+3. **다음 행동을 하나만 제안.** 빈 상태(Empty State)는 지금 할 일 한 가지와 버튼 하나만 보여줍니다.
 4. **색은 의미가 있을 때만.** 기본은 무채색(zinc)이고, 색은 점수 등급·상태·차트·강조 액션에만 씁니다.
 5. **실제 발송은 없다(1단계).** 발송·회신 상태는 "수동 기록"임을 화면에서 분명히 합니다.
 
@@ -33,7 +33,6 @@
 | 테두리 | `border-zinc-200` | zinc-200 | `dark:border-zinc-800` |
 | 보조 텍스트 | `text-zinc-500` | zinc-500 | zinc-500 |
 | 약한 텍스트·아이콘 | `text-zinc-400` | zinc-400 | zinc-400 |
-| 배너 패턴 배경 | `.bg-plus-grid` | `#f4f4f5` + `#d4d4d8` 십자(18px 간격) | `#131316` + `#33333a` |
 
 ### 2.2 색상 — 의미 색
 
@@ -43,7 +42,7 @@
 | 점수 중간 (40~69점, "보완 후 제안") | amber (`amber-100/800`, `amber-500`) | 〃 |
 | 점수 낮음 (40점 미만, "근거 부족") | zinc (`zinc-200/700`, `zinc-400`) | 〃 |
 | 보완 필요·경고 | amber 배경 박스 (`bg-amber-50 text-amber-800`) | 누락 항목, 일본어 초안 한글 경고, DB 미연결 |
-| 신규 제안 (후속 액션) | violet (`border-violet-300 text-violet-700`) | "신규 제안 작성" 버튼, 신규 제안 KPI 링크, 신규 제안 진입 배너 |
+| 신규 제안 (후속 액션) | violet (`border-violet-300 text-violet-700`) | "신규 제안 작성" 버튼, 신규 제안 KPI 링크, 신규 제안 진입 안내 |
 | 정보·안내 | sky (`bg-sky-50 text-sky-800`) | 재평가·필터 컨텍스트 안내, SKU 링크 |
 | 성공 메시지 | `text-emerald-600` | 저장 완료 등 |
 | 오류 | `text-red-600`, `bg-red-50 text-red-700` | 검증 오류 |
@@ -68,18 +67,26 @@
 
 폰트: Geist → Pretendard → Apple SD Gothic Neo → Malgun Gothic → system-ui (`--font-sans`).
 
+**원칙: 주요 항목(제목·KPI·숫자·표 헤더·항목 이름·현재 메뉴)은 굵게(semibold/bold)·한 단계 크게, 설명·보조 정보는 regular·작게** 해서 한눈에 위계가 보이게 합니다.
+
 | 용도 | 클래스 |
 | --- | --- |
-| 페이지 제목 | `text-[26px] font-medium tracking-tight` (`PageTitle`) |
-| 섹션 제목 (예: "최근 30일") | `text-xl font-medium tracking-tight` |
-| 카드 제목 | `text-[15px] font-medium` |
+| 페이지 제목 | `text-[28px] font-bold tracking-tight` (`PageTitle`) |
+| 섹션 제목 (예: "최근 30일") | `text-xl font-bold tracking-tight` |
+| 홈 탭 (Summary/기간별) | `text-lg font-semibold` |
+| 카드 제목·KPI 라벨·팝업 제목 | `text-base font-semibold` |
+| 표 헤더 | `text-xs font-semibold text-zinc-600` (dark `zinc-300`) |
+| 표 안 주요 이름 (제품·회사·바이어) | `font-semibold` |
+| 좌측 메뉴 | `text-[15px]`, 현재 메뉴 `font-semibold` |
 | 카드 부제·설명 | `text-sm text-zinc-500` |
 | 본문·표 | `text-sm` |
 | 캡션·축 라벨·보조 수치 | `text-xs` / `text-[11px] text-zinc-500` |
-| 히어로 숫자 (화면당 1개) | `text-5xl font-medium tracking-tight` |
-| 보조 큰 숫자 (차트 카드) | `text-3xl font-medium` |
-| KPI 숫자 | `text-2xl font-medium` |
+| 히어로 숫자 (화면당 1개) | `text-5xl font-bold tracking-tight` |
+| 보조 큰 숫자 (차트 카드) | `text-3xl font-bold` |
+| KPI 숫자 | `text-3xl font-bold` |
 | 점수 카드 총점 | `text-5xl font-bold` |
+
+팝업·드로어는 `createPortal`로 `body`에 렌더링해 트리거(굵은 KPI 숫자 등)의 글꼴 스타일을 물려받지 않게 합니다.
 
 큰 단독 숫자는 기본 비례 숫자를 쓰고, 표·축처럼 세로 정렬이 필요한 숫자에만 `tabular-nums`를 씁니다.
 
@@ -87,7 +94,7 @@
 
 | 요소 | 값 |
 | --- | --- |
-| 카드·KPI 묶음·배너 카드 | `rounded-2xl` (16px), 그림자 없음 (배너 카드만 `shadow-sm`) |
+| 카드·KPI 묶음 | `rounded-2xl` (16px), 그림자 없음 (팝업 레이어만 `shadow-xl`) |
 | 메인 패널 | `rounded-xl` + `shadow-sm` |
 | 사이드바 메뉴 항목 | `rounded-lg` |
 | 버튼(pill)·세그먼트 컨트롤·필터 칩 | `rounded-full` |
@@ -105,26 +112,28 @@
 구현: `src/components/app-shell.tsx`, `src/app/layout.tsx`
 
 ```
-┌────────────┬───────────────────────────────────────────────┐
-│ ⚡ BazaarLink│ [⊟] │ 페이지 이름                    ← 상단 바 h-14 │
-│ K-Beauty…  ├───────────────────────────────────────────────┤
-│            │                                               │
-│ ⌂ 홈        │   (페이지 본문, 흰 패널, px-8 py-8)             │
-│ ✎ 제품 수요 검증 │                                               │
-│ ⊕ 신규 제안 │                                               │
-│ 👥 바이어 관리│                                               │
-└────────────┴───────────────────────────────────────────────┘
-  w-60, bg-background         rounded-xl border shadow-sm, 바깥 여백 8px
+┌──────────────┬─────────────────────────────────────┐
+│ ◉ BazaarLink │                                     │
+│ K-뷰티 일본…  │  페이지 제목 (h1)                    │
+│              │  (페이지 본문, 흰 패널, px-8 py-8)   │
+│ ⌂ 홈         │                                     │
+│ ✎ 제품 수요 검증│                                     │
+│ ⊕ 신규 제안   │                                     │
+│ 👥 바이어 관리 │                                     │
+│ ──────────── │                                     │
+│ « 접기        │                                     │
+└──────────────┴─────────────────────────────────────┘
+  w-60 (접기 시 w-16)   rounded-xl border shadow-sm, 바깥 여백 8px
 ```
 
-- **사이드바 (w-60):** 상단에 로고(바이올렛 원 + 번개 아이콘, "BazaarLink" + "K-Beauty JP Sales MVP"), 아래에 메뉴 4개. **메뉴는 모두 왼쪽 세로 정렬**합니다.
-  - 현재 메뉴: 흰 배경 + `border-zinc-200` + `shadow-sm` + `font-medium`.
+- **사이드바 (w-60):** 상단에 로고(`public/logo.png` — 보라색 원 + 지구본·상승 화살표, 32px 원형, `next/image` + "BazaarLink" + "K-뷰티 일본 수출 AGENT (MVP)"), 아래에 메뉴 4개. **메뉴는 모두 왼쪽 세로 정렬**합니다.
+  - 현재 메뉴: 흰 배경 + `border-zinc-200` + `shadow-sm` + `font-semibold`.
   - 나머지: `text-zinc-600`, hover 시 `bg-zinc-200/50`.
   - 아이콘: lucide `size-4`, `strokeWidth={1.75}` (House, SquarePen, MessageSquarePlus, Users).
-- **상단 바:** 사이드바 토글 버튼(PanelLeft) · 세로 구분선 · 현재 페이지 이름(`text-[15px] font-medium`).
-  - 데스크톱(≥768px): 토글로 사이드바 접기/펼치기.
-  - 모바일: 사이드바가 숨겨지고 토글로 왼쪽 드로어를 엽니다.
-- **메뉴 추가 시:** `NAV` 배열에 `href / label / icon / match`를 추가하고 `pageTitle()`에 상단 바 이름을 추가합니다.
+- **상단 바 없음:** 메뉴 이름은 각 페이지 제목(h1)과 겹치므로 메인 패널 위에 페이지 이름·토글 바를 두지 않습니다.
+- **접기:** 사이드바 하단(구분선 위 `mt-auto`)에 **[« 접기]** 하나만 둡니다. 누르면 아이콘만 남는 w-16 레일(메뉴 아이콘에 `title`·`aria-label`로 이름)이 되고, 버튼은 [»](펼치기)로 바뀝니다. 사이드바를 완전히 숨기는 "닫기"는 없습니다.
+- **모바일(<768px):** 패널 맨 위에 햄버거(Menu) 버튼만 있는 h-12 줄 → 왼쪽 드로어. 드로어는 바깥 클릭·메뉴 이동 시 닫힙니다.
+- **메뉴 추가 시:** `NAV` 배열에 `href / label / icon / match`를 추가합니다.
 
 ---
 
@@ -139,7 +148,7 @@
 | `ScoreBadge` | `ui.tsx` | 점수 + 등급 라벨 pill (emerald/amber/zinc) |
 | `DbNotice` | `ui.tsx` | DB 미연결 안내 (amber 점선 박스) |
 | `ScoreCard` | `score-card.tsx` | 총점 · 카테고리별 막대 · 근거(reasons) · 보완 필요(missing) |
-| `SkuScoreDrawer` / `RecentAssessments` | `sku-score-drawer.tsx` | 최근 평가 표 + SKU 클릭 시 오른쪽 드로어(max-w-md, 배경 `bg-black/30`, Esc로 닫기) |
+| `SkuScoreDrawer` / `RecentAssessments` / `RecentAssessmentsPopup` | `sku-score-drawer.tsx` | 최근 평가 표 + SKU 클릭 시 오른쪽 드로어(max-w-md, 배경 `bg-black/30`, Esc로 닫기). Popup은 트리거(숫자·"전체 보기")를 감싸 표를 가운데 모달로 띄움 |
 | `ActivityCharts` | `activity-charts.tsx` | 기간 세그먼트(7D/30D/90D) + 일별 막대 차트 + 상위 SKU |
 | `OutreachSummaryTable` | `outreach-summary-table.tsx` | 제안 현황 표. 상태는 셀 안 select로 바로 변경, 회신·신규 제안 필터 |
 | `OutreachRecorder` | `outreach-recorder.tsx` | 평가 상세에서 바이어 선택 → 제안 기록 추가 |
@@ -150,11 +159,10 @@
 
 ### 4.1 자주 쓰는 패턴
 
-- **KPI 스트립:** 카드 하나(`rounded-2xl border`)를 칸으로 나누고 칸 사이에 세로선을 둡니다. 칸 구성: 제목 + ⓘ → 부제(`text-xs`) → 숫자(`text-2xl`) → 보조 설명(`text-xs`). 반응형 1 → 2(sm) → 4(lg)열.
+- **KPI 스트립:** 카드 하나(`rounded-2xl border`)를 칸으로 나누고 칸 사이에 세로선을 둡니다. 칸 구성: 제목 + ⓘ → 부제(`text-xs`) → 숫자(`text-3xl font-bold`) → 보조 설명(`text-xs`). 반응형 1 → 2(sm) → 4(lg)열.
 - **세그먼트 컨트롤:** `rounded-full bg-zinc-100 p-1` 안에 버튼, 선택된 항목은 흰 배경 + `shadow-sm`. `role="radiogroup"`을 씁니다.
 - **필터 칩 (바이어 관리):** URL 쿼리(`?channel=&priority=`)로 동작하는 링크 칩. 선택 = 검은 pill, 미선택 = 테두리 pill.
-- **상단 배너 (홈 전용):** `.bg-plus-grid` 띠를 패널 가장자리까지(`-mx-5 md:-mx-8 -mt-8`) 깔고, 가운데에 흰 카드(max-w-xl) + 제목 + 설명 + 검은 pill 버튼 1개.
-- **표:** 헤더 `text-xs text-zinc-500 font-normal`, 행 구분 `border-t border-zinc-100`, 넓은 표는 `overflow-x-auto`.
+- **표:** 헤더 `text-xs font-semibold text-zinc-600`(thead에 지정), 행 구분 `border-t border-zinc-100`, 넓은 표는 `overflow-x-auto`.
 - **안내 박스:** 정보 = sky, 경고·보완 = amber, 신규 제안 컨텍스트 = violet. 모두 `rounded-lg p-3 text-sm`.
 
 ---
@@ -163,14 +171,12 @@
 
 ### 5.1 홈 `/`
 위에서 아래 순서:
-1. **다음 단계 배너:** 상태에 따라 한 가지만 보여줍니다. DB 미연결 → 평가 0건 → 신규 제안 필요 N건 → 제안 기록 0건 → 기본 순으로 판단합니다.
-2. **PageTitle** "홈" + 버튼 [신규 제안(보조)] [+ 제품 수요 검증(주요)].
-3. **밑줄 탭** [Summary | 기간별]: 활성 탭은 글자 진하게 + 2px 밑줄, 비활성은 `zinc-500`. URL `/`(Summary)·`/?tab=period`(기간별)로 공유할 수 있습니다.
-4. **Summary 탭:**
+1. **최상단 탭 줄:** 왼쪽 밑줄 탭 [Summary | 기간별](`text-lg font-semibold`, 활성 = 진한 글자 + 2px 밑줄, 비활성 `zinc-500`). 탭 줄 아래 1px 구분선. 홈에는 액션 버튼을 두지 않습니다(메뉴로 이동). 페이지 제목(h1 "홈")은 `sr-only`. URL `/`(Summary)·`/?tab=period`(기간별)로 공유할 수 있습니다. 상단 배너는 쓰지 않습니다.
+2. **Summary 탭:**
    - KPI 스트립: 수요 평가(평균 점수) · 제안 발송 · 회신 완료(미회신 N건) · 신규 제안 필요(대상이 있으면 violet 링크).
-   - 최근 평가 표: 제품(SKU) 클릭 → 스코어 드로어. 열: 제품 · 브랜드/카테고리 · 총점+막대 · 누락 배지 · 평가 일시.
+   - **수요 평가 숫자를 누르면 최근 평가 팝업 레이어**(가운데 모달, max-w-4xl, 배경 `bg-black/30`, Esc·✕·바깥 클릭으로 닫힘)가 열립니다. 숫자에는 점선 밑줄로 클릭 가능함을 표시합니다. 팝업 표에서 제품(SKU)을 누르면 그 위로 스코어 드로어가 열리고, Esc는 드로어 → 팝업 순으로 닫습니다. 열: 제품 · 브랜드/카테고리 · 총점+막대 · 누락 배지 · 평가 일시.
    - 제안 상황 Summary 표.
-5. **기간별 탭:** "최근 N일" + 7D/30D/90D
+3. **기간별 탭:** "최근 N일" + 7D/30D/90D
    - 왼쪽 큰 카드: 수요 평가(일별 평가 건수, 기간 합계를 히어로 숫자로).
    - 오른쪽 위: 상위 SKU(점수순 5개, 얇은 바이올렛 막대).
    - 오른쪽 아래: 제안 기록(일별, 작은 차트).
@@ -189,10 +195,10 @@
 신규 제안 필요 목록 → "다른 바이어에게 제안하기"(제품·바이어 선택 후 이동) → (`?productId=`일 때) 해당 SKU의 제안 이력.
 
 ### 5.5 바이어 관리 `/buyers`
-- PageTitle + [CSV 일괄 등록(보조)] [+ 바이어 등록(주요)].
-- 채널·우선순위 필터 칩 + 집계("세그먼트 N · 바이어 M").
-- 세그먼트 카드 2열: 우선순위 배지(A emerald / B sky / C zinc) + 세그먼트명, 오른쪽 위 채널.
-- 바이어 항목: 회사명(+일본어명), 제안 N건, 정보 목록(빈 값은 `미입력` 회색), [이 바이어에게 제안 작성(violet)] [수정].
+- PageTitle + 버튼 순서 [+ 수동 바이어 등록(주요)] [CSV 일괄 등록(보조)].
+- 채널·우선순위 필터 칩 + 집계("바이어 N명 · 세그먼트 M").
+- **리스팅(표) 한 개**, 세그먼트 우선순위 → 채널 → 이름 순. 열: 회사명(+일본어명, 웹사이트 링크) · 세그먼트(우선순위 배지 A emerald / B sky / C zinc + 이름, 아래 채널) · 담당자 · 이메일 · 지역 · 출처 · 제안 N건 · [제안 작성(violet)] [수정]. 빈 값은 회색 `—`. 좁은 화면에서는 표가 가로 스크롤.
+- 바이어가 없으면 빈 상태 카드에 같은 두 버튼.
 
 ### 5.6 바이어 CSV 일괄 등록 `/buyers/import`
 - 카드 3단계: ① 템플릿 준비(열 목록, 세그먼트 이름 칩, [템플릿 CSV 내려받기]) → ② 파일 업로드(점선 드롭 영역) → ③ 미리보기 및 등록.
@@ -206,7 +212,7 @@
 
 | 상황 | 표시 |
 | --- | --- |
-| DB 미연결 | `DbNotice` (홈은 배너 문구로 대체 + KPI는 0/—) |
+| DB 미연결 | `DbNotice` (홈은 탭 아래에 표시 + KPI는 0/—) |
 | 로딩 | `LoadingText` "불러오는 중..." (Suspense fallback) |
 | 빈 목록 | 회색 안내 문장 + 필요 시 검은 pill CTA 1개 |
 | 값 없음 | 숫자 0, 평균 등 계산 불가 `—`, 정보 필드 `미입력`, 근거 누락 `보완 필요` |
@@ -229,7 +235,7 @@
 
 ## 8. 접근성
 
-- 아이콘만 있는 버튼에는 `aria-label`(예: "사이드바 토글", "표로 보기").
+- 아이콘만 있는 버튼에는 `aria-label`(예: "메뉴 펼치기", "메뉴 열기", "표로 보기").
 - 현재 메뉴 `aria-current="page"`, 드로어 `role="dialog" aria-modal`, 기간 선택 `role="radiogroup"`.
 - 색만으로 의미를 전달하지 않습니다: 점수 등급·상태는 항상 텍스트 라벨과 함께 씁니다.
 - 차트 막대는 버튼으로 만들어 키보드 포커스와 `aria-label`(날짜 + 값)을 제공합니다.
@@ -250,7 +256,7 @@
 
 ## 10. 새 화면 체크리스트
 
-- [ ] 사이드바 `NAV`와 상단 바 `pageTitle()`에 추가했는가
+- [ ] 사이드바 `NAV`에 추가하고 페이지에 h1 제목이 있는가
 - [ ] `PageTitle` → (필터) → `Card` 순서의 구조인가
 - [ ] 빈 상태·DB 미연결·로딩 상태가 모두 있는가
 - [ ] 값이 없는 곳에 임의 숫자 대신 `0 / — / 미입력 / 보완 필요`를 썼는가

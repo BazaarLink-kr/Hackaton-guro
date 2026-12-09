@@ -13,7 +13,7 @@ export default function FollowUpsPage({ searchParams }: Props) {
   return (
     <>
       <div>
-        <h1 className="text-[26px] font-medium tracking-tight">신규 제안</h1>
+        <h1 className="text-[28px] font-bold tracking-tight">신규 제안</h1>
         <p className="text-sm text-zinc-500">
           기존 평가·초안을 바탕으로 후속 제안을 작성합니다. 작성 시 새 평가·초안 버전과 제안 기록이 함께 생성됩니다.
         </p>
@@ -80,7 +80,7 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
           // JS 없이 동작하는 GET 폼 → 제품 수요 검증 화면으로 프리필 진입
           <form action="/assessments/new" className="flex flex-wrap items-end gap-3">
             <label className="flex min-w-56 flex-1 flex-col gap-1 text-sm">
-              <span className="font-medium">제품 (SKU)</span>
+              <span className="font-semibold">제품 (SKU)</span>
               <select name="productId" defaultValue={productId ?? ""} required className={inputCls}>
                 <option value="" disabled>
                   선택
@@ -93,7 +93,7 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
               </select>
             </label>
             <label className="flex min-w-56 flex-1 flex-col gap-1 text-sm">
-              <span className="font-medium">대상 바이어</span>
+              <span className="font-semibold">대상 바이어</span>
               <select name="buyerId" defaultValue="" required className={inputCls}>
                 <option value="" disabled>
                   선택
