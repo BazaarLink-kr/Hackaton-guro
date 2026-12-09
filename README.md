@@ -28,10 +28,13 @@ npm run dev          # http://localhost:3000
 
 | 경로 | 기능 |
 | --- | --- |
-| `/` | 최근 평가 목록 (점수·등급), 재평가 |
-| `/assessments/new` | 입력 폼 + 실시간 점수 미리보기. `?productId=`로 기존 제품 재평가 |
-| `/assessments/[id]` | 스코어 카드, 키워드 합산, 한/일 초안 편집·복사·버전 저장·재생성 |
-| `/buyers` | 바이어 세그먼트·바이어 조회 |
+| `/` | KPI(평가·평균 점수·발송·회신·추가 제안 필요), 최근 평가(SKU 클릭 → 스코어 드로어), 제안 상황 Summary(상태 인라인 변경·필터) |
+| `/assessments/new` | 입력 폼 + 실시간 점수 미리보기. `?productId=` 재평가, `?buyerId=` 바이어 대상 제안, `?parentId=` 추가 제안 |
+| `/assessments/[id]` | 스코어 카드, 키워드 합산, 한/일 초안 편집·복사·버전 저장·재생성, 제안 기록 |
+| `/follow-ups` | 추가 제안 필요 목록, 다른 바이어에게 제안하기, SKU별 제안 이력 (`?productId=`) |
+| `/buyers` | 세그먼트별 바이어 (채널·우선순위 필터), 등록 `/buyers/new`·수정 `/buyers/[id]/edit`, 바이어 대상 제안 작성 |
+
+제안 현황(`OutreachLog`)은 1단계에서 실제 발송 없이 **수동 기록**합니다: 발송 상태(초안 준비/발송 기록됨), 회신(미입력/미회신/회신 대기/회신 수신), 추가 제안(필요/완료/보류/보완 필요). 추가 제안을 저장하면 원 제안은 '완료'로 바뀌고 새 제안 기록이 체인으로 연결됩니다.
 
 ## 스크립트
 
@@ -56,10 +59,11 @@ src/
     types.ts               #   입력 스키마(zod), 카테고리/키워드 유형
     keywords.ts            #   키워드별 검색량 합산
     scoring.ts             #   SCORING_CONFIG + scoreAssessment()  ← 가중치 조정은 여기
+    outreach.ts            #   제안 상태 라벨, KPI 집계, 바이어 입력 스키마
     proposal-ko.ts / -ja.ts#   한/일 텍스트 템플릿
   lib/assessments.ts       # DB 조회 헬퍼 (server-only)
   lib/prisma.ts            # PrismaClient (DB 미연결 시 isDatabaseConfigured=false)
-  app/assessments/actions.ts  # Server Actions: 생성 / 초안 저장 / 재생성
+  app/*/actions.ts         # Server Actions: 평가 생성·초안 저장·재생성 / 제안 기록·상태 / 바이어 저장
   components/              # 폼, 스코어 카드, 초안 에디터
 ```
 
