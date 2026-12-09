@@ -13,7 +13,7 @@ export default function FollowUpsPage({ searchParams }: Props) {
   return (
     <>
       <div>
-        <h1 className="text-[26px] font-medium tracking-tight">추가 제안</h1>
+        <h1 className="text-[26px] font-medium tracking-tight">신규 제안</h1>
         <p className="text-sm text-zinc-500">
           기존 평가·초안을 바탕으로 후속 제안을 작성합니다. 작성 시 새 평가·초안 버전과 제안 기록이 함께 생성됩니다.
         </p>
@@ -52,10 +52,10 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
         </p>
       )}
 
-      <Card title={`추가 제안이 필요한 제안 (${needed.length})`}>
+      <Card title={`신규 제안이 필요한 제안 (${needed.length})`}>
         {needed.length === 0 ? (
           <p className="text-sm text-zinc-500">
-            &lsquo;추가 제안 필요&rsquo; 또는 &lsquo;보완 필요&rsquo; 상태인 제안이 없습니다. 대시보드의 제안 상황 Summary에서 상태를
+            &lsquo;신규 제안 필요&rsquo; 또는 &lsquo;보완 필요&rsquo; 상태인 제안이 없습니다. 홈의 제안 상황 Summary에서 상태를
             바꿀 수 있습니다.
           </p>
         ) : (
@@ -77,7 +77,7 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
             )}
           </p>
         ) : (
-          // JS 없이 동작하는 GET 폼 → 새 평가 화면으로 프리필 진입
+          // JS 없이 동작하는 GET 폼 → 제품 수요 검증 화면으로 프리필 진입
           <form action="/assessments/new" className="flex flex-wrap items-end gap-3">
             <label className="flex min-w-56 flex-1 flex-col gap-1 text-sm">
               <span className="font-medium">제품 (SKU)</span>

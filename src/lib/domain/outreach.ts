@@ -16,7 +16,7 @@ export const REPLY_LABEL: Record<ReplyStatus, string> = {
   REPLIED: "회신 수신",
 };
 export const FOLLOW_UP_LABEL: Record<FollowUpStatus, string> = {
-  NEEDED: "추가 제안 필요",
+  NEEDED: "신규 제안 필요",
   DONE: "완료",
   ON_HOLD: "보류",
   NEEDS_INFO: "보완 필요",

@@ -47,7 +47,7 @@ export function InfoTip({ text }: { text: string }) {
   );
 }
 
-/** 페이지 제목 (대시보드 톤: 중간 굵기) */
+/** 페이지 제목 (홈 톤: 중간 굵기) */
 export function PageTitle({ title, desc, actions }: { title: string; desc?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">

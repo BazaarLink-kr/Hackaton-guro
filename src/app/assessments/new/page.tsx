@@ -24,7 +24,7 @@ const param = (v: string | string[] | undefined) => (typeof v === "string" && v 
  * - (없음)            신규 평가 — 직전 평가의 발신자 정보만 재사용
  * - ?productId=       재평가 — 해당 제품의 최신 평가 프리필
  * - ?buyerId=         바이어 대상 제안 — 저장 시 제안 기록 생성 (productId와 함께 쓸 수 있음)
- * - ?parentId=        추가 제안 — 원 제안의 평가·바이어를 프리필하고 체인으로 연결
+ * - ?parentId=        신규 제안 — 원 제안의 평가·바이어를 프리필하고 체인으로 연결
  */
 async function FormLoader({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
@@ -77,7 +77,7 @@ async function FormLoader({ searchParams }: Pick<Props, "searchParams">) {
     }
   }
 
-  const title = link?.parentOutreachId ? "추가 제안 작성" : link ? "바이어 대상 제안 작성" : initial?.productId ? "재평가" : "새 수요 평가";
+  const title = link?.parentOutreachId ? "신규 제안 작성" : link ? "바이어 대상 제안 작성" : initial?.productId ? "재평가" : "제품 수요 검증";
 
   return (
     <>

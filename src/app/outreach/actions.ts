@@ -40,7 +40,7 @@ export async function createOutreach(raw: unknown): Promise<ActionResult> {
   return { ok: true, message: "제안 기록이 추가되었습니다." };
 }
 
-/** 대시보드 Summary에서 발송·회신·추가 제안 상태 변경 */
+/** 홈 Summary에서 발송·회신·신규 제안 상태 변경 */
 export async function updateOutreach(raw: unknown): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
   const parsed = outreachUpdateSchema.safeParse(raw);

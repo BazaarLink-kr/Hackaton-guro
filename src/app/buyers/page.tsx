@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Card, DbNotice, LoadingText } from "@/components/ui";
+import { Card, DbNotice, LoadingText, pillPrimary, pillSecondary } from "@/components/ui";
 import { listBuyerSegments } from "@/lib/assessments";
 import { CHANNEL_LABEL, CHANNEL_TYPES, PRIORITIES, type ChannelType, type Priority } from "@/lib/domain/outreach";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -24,12 +24,14 @@ export default function BuyersPage({ searchParams }: Props) {
             세그먼트는 이후 발송·회신·전환 데이터를 검증하는 기준 축입니다. 바이어를 선택해 제안을 작성할 수 있습니다.
           </p>
         </div>
-        <Link
-          href="/buyers/new"
-          className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-        >
-          + 바이어 등록
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/buyers/import" className={pillSecondary}>
+            CSV 일괄 등록
+          </Link>
+          <Link href="/buyers/new" className={pillPrimary}>
+            + 바이어 등록
+          </Link>
+        </div>
       </div>
       <Suspense fallback={<LoadingText />}>
         <SegmentList searchParams={searchParams} />

@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { createAssessment } from "@/app/assessments/actions";
 
-/** 추가 제안 / 바이어 대상 제안으로 진입한 경우 */
+/** 신규 제안 / 바이어 대상 제안으로 진입한 경우 */
 export type FormLink = {
   buyerId: string;
   buyerName: string;
@@ -92,12 +92,12 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
         {link && (
           <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-200">
             <p className="font-medium">
-              {link.parentOutreachId ? "추가 제안" : "바이어 대상 제안"} — 대상 바이어: {link.buyerName}
+              {link.parentOutreachId ? "신규 제안" : "바이어 대상 제안"} — 대상 바이어: {link.buyerName}
             </p>
             {link.parentSubject && <p className="text-xs">원 제안: {link.parentSubject}</p>}
             <p className="mt-1 text-xs">
               저장하면 이 바이어 대상 제안 기록(초안 준비)이 함께 생성됩니다.
-              {link.parentOutreachId && " 원 제안의 추가 제안 상태는 '완료'로 바뀝니다."} 바이어 관점에 맞게 메모·메리트를
+              {link.parentOutreachId && " 원 제안의 신규 제안 상태는 '완료'로 바뀝니다."} 바이어 관점에 맞게 메모·메리트를
               조정하세요.
             </p>
           </div>

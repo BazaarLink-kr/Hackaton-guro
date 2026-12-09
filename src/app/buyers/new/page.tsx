@@ -1,14 +1,23 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { BuyerForm } from "@/components/buyer-form";
-import { DbNotice, LoadingText } from "@/components/ui";
+import Link from "next/link";
+import { DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
 import { listSegments } from "@/lib/assessments";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 export default function NewBuyerPage() {
   return (
     <>
-      <h1 className="text-[26px] font-medium tracking-tight">바이어 등록</h1>
+      <PageTitle
+        title="바이어 등록"
+        desc="여러 바이어를 한 번에 등록하려면 CSV 일괄 등록을 이용하세요."
+        actions={
+          <Link href="/buyers/import" className={pillSecondary}>
+            CSV 일괄 등록
+          </Link>
+        }
+      />
       <Suspense fallback={<LoadingText />}>
         <Loader />
       </Suspense>

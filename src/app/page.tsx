@@ -10,7 +10,10 @@ import { computeKpi, type DashboardKpi } from "@/lib/domain/outreach";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 // cacheComponents: 제목·버튼은 프리렌더, DB 조회 영역은 요청 시점에 스트리밍
-export default function Home() {
+type Tab = "summary" | "period";
+
+export default function Home({ searchParams }: PageProps<"/">) {
+  const tab = searchParams.then((sp): Tab => (sp.tab === "period" ? "period" : "summary"));
   return (
     <>
       <Suspense fallback={<BannerFrame />}>
@@ -18,24 +21,65 @@ export default function Home() {
       </Suspense>
 
       <PageTitle
-        title="대시보드"
-        desc="SKU별 수요 스코어와 바이어 제안 현황을 확인하고 추가 제안·바이어 관리로 이어갑니다."
+        title="홈"
+        desc="SKU별 수요 스코어와 바이어 제안 현황을 확인하고 신규 제안·바이어 관리로 이어갑니다."
         actions={
           <>
             <Link href="/follow-ups" className={pillSecondary}>
-              추가 제안
+              신규 제안
             </Link>
             <Link href="/assessments/new" className={pillPrimary}>
-              + 새 평가
+              + 제품 수요 검증
             </Link>
           </>
         }
       />
 
+      <Suspense fallback={<HomeTabs active="summary" />}>
+        <ActiveTabs tab={tab} />
+      </Suspense>
+
       <Suspense fallback={<LoadingText />}>
-        <DashboardBody />
+        <HomeBody tab={tab} />
       </Suspense>
     </>
+  );
+}
+
+// ───────── 탭: Summary | 기간별 (URL ?tab=period 로 공유 가능) ─────────
+
+const TABS: { key: Tab; label: string; href: string }[] = [
+  { key: "summary", label: "Summary", href: "/" },
+  { key: "period", label: "기간별", href: "/?tab=period" },
+];
+
+async function ActiveTabs({ tab }: { tab: Promise<Tab> }) {
+  return <HomeTabs active={await tab} />;
+}
+
+function HomeTabs({ active }: { active: Tab }) {
+  return (
+    <nav aria-label="홈 보기 전환" className="-mt-2 flex gap-6 border-b border-zinc-200 dark:border-zinc-800">
+      {TABS.map((t) => {
+        const on = t.key === active;
+        return (
+          <Link
+            key={t.key}
+            href={t.href}
+            scroll={false}
+            aria-current={on ? "page" : undefined}
+            className={
+              "-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors " +
+              (on
+                ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
+                : "border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200")
+            }
+          >
+            {t.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -63,14 +107,14 @@ async function NextStepBanner() {
     const kpi = computeKpi(scores, outreaches);
     if (kpi.assessmentCount === 0) {
       step = {
-        title: "첫 수요 평가를 시작하세요",
+        title: "첫 제품 수요 검증을 시작하세요",
         desc: "제품 정보·한국 실적·일본 검색 키워드를 입력하면 점수와 한/일 제안서 초안이 생성됩니다.",
         href: "/assessments/new",
         cta: "시작하기",
       };
     } else if (kpi.followUpNeededCount > 0) {
       step = {
-        title: `추가 제안이 필요한 제안 ${kpi.followUpNeededCount}건`,
+        title: `신규 제안이 필요한 제안 ${kpi.followUpNeededCount}건`,
         desc: "회신 상황에 맞춰 바이어 관점의 후속 제안을 작성하세요.",
         href: "/follow-ups",
         cta: "확인하기",
@@ -78,7 +122,7 @@ async function NextStepBanner() {
     } else if (outreaches.length === 0) {
       step = {
         title: "첫 제안을 기록하세요",
-        desc: "평가 상세에서 바이어를 선택해 제안을 기록하면 회신·추가 제안 여부를 추적할 수 있습니다.",
+        desc: "평가 상세에서 바이어를 선택해 제안을 기록하면 회신·신규 제안 여부를 추적할 수 있습니다.",
         href: "/buyers",
         cta: "바이어 보기",
       };
@@ -87,7 +131,7 @@ async function NextStepBanner() {
         title: "새 SKU의 수요를 평가해 보세요",
         desc: "검증된 수치로 평가할수록 바이어 세그먼트별 반응을 비교하기 쉬워집니다.",
         href: "/assessments/new",
-        cta: "새 평가",
+        cta: "제품 수요 검증",
       };
     }
   }
@@ -111,7 +155,8 @@ async function NextStepBanner() {
 
 // ───────── 본문 ─────────
 
-async function DashboardBody() {
+async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
+  const tab = await tabPromise;
   await connection();
   if (!isDatabaseConfigured) return <KpiStrip kpi={computeKpi([], [])} totalOutreach={0} />;
 
@@ -143,11 +188,11 @@ async function DashboardBody() {
     .slice(0, 5)
     .map((i) => ({ assessmentId: i.id, name: i.name, score: i.score.total, missing: i.score.missing.length }));
 
+  if (tab === "period") return <ActivityCharts {...activity} topSkus={topSkus} />;
+
   return (
     <>
       <KpiStrip kpi={kpi} totalOutreach={src.outreaches.length} />
-
-      <ActivityCharts {...activity} topSkus={topSkus} />
 
       <div id="recent" className="scroll-mt-6">
         <Card title="최근 평가" subtitle="제품명을 클릭하면 스코어 상세가 열립니다" info="최근 50건, 최신순">
@@ -155,7 +200,7 @@ async function DashboardBody() {
             <div className="flex flex-col items-center gap-3 py-8 text-sm text-zinc-500">
               <p>아직 평가가 없습니다.</p>
               <Link href="/assessments/new" className={pillPrimary}>
-                첫 평가 만들기
+                첫 제품 수요 검증 시작
               </Link>
             </div>
           ) : (
@@ -166,7 +211,7 @@ async function DashboardBody() {
 
       <Card
         title="제안 상황 Summary"
-        subtitle="누구에게 어떤 제안이 나갔는지, 회신·추가 제안 여부"
+        subtitle="누구에게 어떤 제안이 나갔는지, 회신·신규 제안 여부"
         info="1단계는 실제 발송 없이 상태를 수동으로 기록합니다. 표에서 바로 상태를 바꿀 수 있습니다."
         actions={
           <Link href="/buyers" className="text-sm font-medium hover:underline">
@@ -205,11 +250,11 @@ function KpiStrip({ kpi, totalOutreach }: { kpi: DashboardKpi; totalOutreach: nu
       foot: `미회신 ${kpi.awaitingCount}건`,
     },
     {
-      label: "추가 제안 필요",
+      label: "신규 제안 필요",
       sub: "후속 제안 대상",
-      info: "추가 제안 상태가 '추가 제안 필요'인 제안",
+      info: "신규 제안 상태가 '신규 제안 필요'인 제안",
       value: kpi.followUpNeededCount,
-      foot: kpi.followUpNeededCount > 0 ? "추가 제안 화면에서 작성" : "대상 없음",
+      foot: kpi.followUpNeededCount > 0 ? "신규 제안 화면에서 작성" : "대상 없음",
       href: kpi.followUpNeededCount > 0 ? "/follow-ups" : undefined,
     },
   ];

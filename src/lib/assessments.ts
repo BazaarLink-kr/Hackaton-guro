@@ -45,6 +45,12 @@ export function listSegments() {
   });
 }
 
+/** CSV 일괄 등록 시 중복 확인용 회사명 목록 */
+export async function listBuyerNames() {
+  const rows = await prisma.buyer.findMany({ select: { companyName: true } });
+  return rows.map((r) => r.companyName);
+}
+
 /** 세그먼트별 바이어 (채널·우선순위 필터) */
 export function listBuyerSegments(filter: { channel?: ChannelType; priority?: Priority } = {}) {
   return prisma.buyerSegment.findMany({
@@ -87,7 +93,7 @@ export function getOutreach(id: string) {
   return prisma.outreachLog.findUnique({ where: { id }, include: outreachInclude });
 }
 
-/** 대시보드 KPI 원천 데이터 (전체 기준) */
+/** 홈 KPI 원천 데이터 (전체 기준) */
 export async function kpiSource() {
   const [scores, outreaches] = await Promise.all([
     prisma.demandAssessment.findMany({ select: { score: true } }),
@@ -166,7 +172,7 @@ export function toOutreachRow(o: OutreachRecord): OutreachRow {
 /** KST 기준 YYYY-MM-DD */
 export const kstDate = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
-/** 대시보드 기간 차트용: 최근 91일간 평가·제안 기록 생성일 (KST 날짜) */
+/** 홈 기간별 탭 차트용: 최근 91일간 평가·제안 기록 생성일 (KST 날짜) */
 export async function activitySource() {
   const now = new Date();
   const since = new Date(now.getTime() - 91 * 86_400_000);

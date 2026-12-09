@@ -120,7 +120,7 @@ export function SkuScoreDrawer({ item, onClose }: { item: SkuItem | null; onClos
           </DrawerLink>
           <DrawerLink href={`/assessments/new?productId=${item.productId}`}>이 SKU로 재평가</DrawerLink>
           <DrawerLink href={`/follow-ups?productId=${item.productId}`}>
-            추가 제안 만들기 {item.outreachCount > 0 && <span className="text-xs text-zinc-500">(제안 기록 {item.outreachCount}건)</span>}
+            신규 제안 만들기 {item.outreachCount > 0 && <span className="text-xs text-zinc-500">(제안 기록 {item.outreachCount}건)</span>}
           </DrawerLink>
         </div>
       </aside>

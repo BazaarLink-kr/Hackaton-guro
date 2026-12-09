@@ -31,7 +31,7 @@ function bin(dates: string[], range: string[]): Point[] {
 const shortDate = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
 
 /**
- * 대시보드 기간별 활동: 기간 선택(7D/30D/90D) + 일별 평가 차트 + 상위 SKU + 일별 제안 기록 차트.
+ * 홈 기간별 탭: 기간 선택(7D/30D/90D) + 일별 평가 차트 + 상위 SKU + 일별 제안 기록 차트.
  * 날짜는 서버에서 KST 기준 YYYY-MM-DD로 변환해 전달받는다.
  */
 export function ActivityCharts({

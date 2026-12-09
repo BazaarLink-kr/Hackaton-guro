@@ -8,18 +8,19 @@ import { House, MessageSquarePlus, PanelLeft, SquarePen, Users, Zap, type Lucide
 type NavItem = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
 
 const NAV: NavItem[] = [
-  { href: "/", label: "대시보드", icon: House, match: (p) => p === "/" || /^\/assessments\/(?!new)/.test(p) },
-  { href: "/assessments/new", label: "새 평가", icon: SquarePen, match: (p) => p === "/assessments/new" },
-  { href: "/follow-ups", label: "추가 제안", icon: MessageSquarePlus, match: (p) => p.startsWith("/follow-ups") },
+  { href: "/", label: "홈", icon: House, match: (p) => p === "/" || /^\/assessments\/(?!new)/.test(p) },
+  { href: "/assessments/new", label: "제품 수요 검증", icon: SquarePen, match: (p) => p === "/assessments/new" },
+  { href: "/follow-ups", label: "신규 제안", icon: MessageSquarePlus, match: (p) => p.startsWith("/follow-ups") },
   { href: "/buyers", label: "바이어 관리", icon: Users, match: (p) => p.startsWith("/buyers") },
 ];
 
 function pageTitle(p: string) {
-  if (p === "/") return "대시보드";
-  if (p === "/assessments/new") return "새 평가";
+  if (p === "/") return "홈";
+  if (p === "/assessments/new") return "제품 수요 검증";
   if (p.startsWith("/assessments/")) return "평가 상세";
-  if (p.startsWith("/follow-ups")) return "추가 제안";
+  if (p.startsWith("/follow-ups")) return "신규 제안";
   if (p === "/buyers/new") return "바이어 등록";
+  if (p === "/buyers/import") return "CSV 일괄 등록";
   if (p.startsWith("/buyers/")) return "바이어 수정";
   if (p.startsWith("/buyers")) return "바이어 관리";
   return "";

@@ -18,13 +18,13 @@ const DB_ERROR: ActionResult = {
   errors: ["데이터베이스가 연결되지 않아 저장할 수 없습니다. DATABASE_URL 환경변수를 확인하세요."],
 };
 
-/** 추가 제안·바이어 대상 제안으로 진입한 경우의 연결 정보 */
+/** 신규 제안·바이어 대상 제안으로 진입한 경우의 연결 정보 */
 export type AssessmentLink = { buyerId?: string | null; parentOutreachId?: string | null };
 
 /**
  * 수치 입력 → 스코어링 → 한/일 초안 생성 → 저장 후 상세 페이지로 이동.
  * link.buyerId가 있으면 해당 바이어 대상 제안 기록(초안 준비)을 함께 만들고,
- * link.parentOutreachId가 있으면 원 제안의 추가 제안 상태를 '완료'로 바꾼다.
+ * link.parentOutreachId가 있으면 원 제안의 신규 제안 상태를 '완료'로 바꾼다.
  */
 export async function createAssessment(raw: AssessmentFormInput, link: AssessmentLink = {}): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;

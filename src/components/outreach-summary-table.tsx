@@ -52,7 +52,7 @@ type ReplyFilter = ReplyStatus | "ALL";
 type FollowFilter = FollowUpStatus | "NONE" | "ALL";
 
 /**
- * 제안 상황 Summary: 대상 바이어, 초안 제목·버전, 발송 상태, 회신 여부, 추가 제안 필요 여부.
+ * 제안 상황 Summary: 대상 바이어, 초안 제목·버전, 발송 상태, 회신 여부, 신규 제안 필요 여부.
  * 1단계는 실제 발송 없이 상태를 수동 기록한다.
  */
 export function OutreachSummaryTable({
@@ -110,7 +110,7 @@ export function OutreachSummaryTable({
             options={[["ALL", "전체"], ...REPLY_STATUSES.map((s) => [s, REPLY_LABEL[s]] as const)]}
           />
           <FilterSelect
-            label="추가 제안"
+            label="신규 제안"
             value={follow}
             onChange={(v) => setFollow(v as FollowFilter)}
             options={[
@@ -134,7 +134,7 @@ export function OutreachSummaryTable({
               <th className="py-2 font-normal">제안 (초안 제목 · 버전)</th>
               <th className="py-2 font-normal">발송 상태</th>
               <th className="py-2 font-normal">회신</th>
-              <th className="py-2 font-normal">추가 제안</th>
+              <th className="py-2 font-normal">신규 제안</th>
               <th className="py-2" />
             </tr>
           </thead>
@@ -152,7 +152,7 @@ export function OutreachSummaryTable({
                 </td>
                 <td className="py-2.5 pr-3">
                   <Link href={`/assessments/${r.assessmentId}`} className="line-clamp-1 hover:underline">
-                    {r.isFollowUp && <span className="mr-1 text-xs text-violet-600">[추가]</span>}
+                    {r.isFollowUp && <span className="mr-1 text-xs text-violet-600">[신규]</span>}
                     {r.subject}
                   </Link>
                   <span className="block text-xs text-zinc-500">
@@ -190,7 +190,7 @@ export function OutreachSummaryTable({
                     href={`/assessments/new?parentId=${r.id}`}
                     className="whitespace-nowrap rounded-md border border-violet-300 px-2 py-1 text-xs text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
                   >
-                    추가 제안 작성
+                    신규 제안 작성
                   </Link>
                 </td>
               </tr>
