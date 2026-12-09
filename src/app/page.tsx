@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 
 // 이 프로젝트는 next.config.ts의 cacheComponents가 켜져 있습니다.
 // - 정적인 부분(헤더)은 빌드 시 미리 렌더링되고,
@@ -26,6 +26,15 @@ async function UserList() {
   // better-sqlite3 같은 동기 드라이버는 빌드 시 쿼리가 실행되어 버리므로
   // connection()으로 실제 요청이 들어올 때까지 대기시킵니다.
   await connection();
+
+  if (!isDatabaseConfigured) {
+    return (
+      <section className="rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700">
+        데이터베이스가 아직 연결되지 않았습니다. <code>DATABASE_URL</code> 환경변수를 설정하면
+        데이터가 표시됩니다.
+      </section>
+    );
+  }
 
   const users = await prisma.user.findMany({
     include: { posts: { orderBy: { createdAt: "desc" } } },
