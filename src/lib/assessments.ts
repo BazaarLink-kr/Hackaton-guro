@@ -138,9 +138,16 @@ export function toInput(a: AssessmentRecord): AssessmentInput {
       checkedAt: k.checkedAt ? k.checkedAt.toISOString().slice(0, 10) : null,
       yahooWebHits: k.yahooWebHits,
       yahooShoppingHits: k.yahooShoppingHits,
+      appealFlag: k.appealFlag,
       yahooCheckedAt: k.yahooCheckedAt ? k.yahooCheckedAt.toISOString() : null,
     })),
-    japan: { trendNote: a.trendNote, buyerMeritNote: a.buyerMeritNote },
+    japan: {
+      trendNote: a.trendNote,
+      buyerMeritNote: a.buyerMeritNote,
+      newsLine: a.newsLine,
+      newsSource: a.newsSource,
+      newsDate: a.newsDate,
+    },
     sender: a.senderInfo as unknown as SenderInfo,
   };
 }

@@ -8,6 +8,7 @@ import { RecentAssessmentsPopup, type SkuItem } from "@/components/sku-score-dra
 import { Card, DbNotice, InfoTip, LoadingText, fmtDate } from "@/components/ui";
 import { activitySource, kpiSource, listAssessments, listOutreaches, scoreOf, toOutreachRow } from "@/lib/assessments";
 import { computeKpi, type DashboardKpi } from "@/lib/domain/outreach";
+import { categoryKo } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 type Tab = "summary" | "period";
@@ -95,7 +96,7 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
     name: a.product.name,
     nameJa: a.product.nameJa,
     brand: a.product.brand,
-    category: a.product.category,
+    category: categoryKo(a.product.category),
     score: scoreOf(a),
     createdAt: fmtDate(a.createdAt),
     outreachCount: a._count.outreaches,

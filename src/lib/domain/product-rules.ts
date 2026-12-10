@@ -1,18 +1,11 @@
-import { CATEGORY_OPTIONS } from "./types";
+import type { Category } from "./types";
 import { htmlToText } from "./html-text";
 
 // ───────── 제품 페이지 HTML → 제품 정보 필드 (규칙 기반, 외부 API 없음) ─────────
 // 원칙: 페이지에 실제로 있는 표현만 사용. 일본어 변환은 아래 사전에 있는 용어만(번역 추측 없음).
 
 export type ProductField =
-  | "name"
-  | "nameJa"
-  | "brand"
-  | "category"
-  | "keyFunctions"
-  | "keyIngredients"
-  | "targetAge"
-  | "targetNeeds";
+  "name" | "nameJa" | "brand" | "category" | "keyFunctions" | "keyIngredients" | "targetAge" | "targetNeeds";
 
 export type ExtractedProduct = Record<ProductField, string> & {
   evidence: { field: ProductField; source: string; translated: boolean }[];
@@ -73,20 +66,24 @@ const FUNCTIONS: [RegExp, string][] = [
   [/항산화|산화/, "抗酸化"],
 ];
 
-/** 카테고리: 제품명 키워드 → CATEGORY_OPTIONS.ko */
-const CATEGORY_KEYWORDS: [RegExp, (typeof CATEGORY_OPTIONS)[number]["ko"]][] = [
-  [/앰플|ampoule/i, "앰플"],
-  [/세럼|에센스|serum|essence/i, "세럼/에센스"],
-  [/토너|스킨(?!케어)|toner/i, "토너"],
-  [/로션|에멀[전젼]|lotion|emulsion/i, "로션/에멀전"],
-  [/선크림|선스틱|선세럼|선케어|sun\s?(cream|stick)/i, "선케어"],
-  [/크림|cream/i, "크림"],
-  [/마스크|패드|팩|mask/i, "마스크팩"],
-  [/클렌[징저]|폼|cleans/i, "클렌징"],
+/** 카테고리: 제품명 키워드 → CATEGORY_OPTIONS.value (위에서부터 먼저 맞는 것) */
+const CATEGORY_KEYWORDS: [RegExp, Category][] = [
+  [
+    /쿠션|파운데이션|컨실러|프라이머|립|틴트|아이섀도|섀도우|마스카라|아이라이너|블러셔|치크|cushion|foundation|concealer|lip|tint|mascara/i,
+    "makeup",
+  ],
+  [/마스크|패드|팩|패치|mask|pad/i, "mask_special"],
+  [/클렌[징저]|폼|cleans/i, "cleansing"],
+  [/시카|더마|cica|derma|여드름|트러블|민감/i, "derma_functional"],
+  [
+    /앰플|세럼|에센스|토너|스킨(?!케어)|로션|에멀[전젼]|크림|선크림|선스틱|선세럼|선케어|미스트|오일|ampoule|serum|essence|toner|lotion|emulsion|cream|sun/i,
+    "skincare",
+  ],
 ];
 
 /** 주의사항·사용법·시험 대상·다른 제품 비교처럼 이 제품의 성분/기능/타겟이 아닌 문맥 */
-const NOISE = /주의|중단|따가움|붉어짐|함께\s?사용|사용하는\s?것이|피험자|시험|임상|자료상\s?대상|\d+\s?명|다른가요|비교|와\s?달리|과\s?달리/;
+const NOISE =
+  /주의|중단|따가움|붉어짐|함께\s?사용|사용하는\s?것이|피험자|시험|임상|자료상\s?대상|\d+\s?명|다른가요|비교|와\s?달리|과\s?달리/;
 /** 성분 구성 문장 신호 */
 const COMPOSITION = /담은|담았|함유|배합|넣은|넣었|성분|포뮬러|formula/i;
 
@@ -123,7 +120,10 @@ const meta = (html: string, key: string) =>
 
 /** "제품명 | 사이트명", "제품명 - 사이트명" 형태에서 사이트명 제거 */
 const cleanTitle = (t: string, site: string) => {
-  const parts = t.split(/\s+[|·\-–—]\s+|\s+I\s+/).map((p) => p.trim()).filter(Boolean);
+  const parts = t
+    .split(/\s+[|·\-–—]\s+|\s+I\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const kept = parts.filter((p) => !site || !p.includes(site) || p.length > site.length + 6);
   return (kept[0] ?? t).trim();
 };
@@ -139,7 +139,12 @@ export function extractProductByRules(html: string): ExtractedProduct {
   const siteName = meta(html, "og:site_name") || str(org?.name);
 
   // 제품명: Product → WebPage → og:title → h1
-  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() ?? "";
+  const h1 =
+    html
+      .match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
+      ?.replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim() ?? "";
   const nameCandidates: [string, string][] = [
     [str(product?.name), "구조화 데이터(Product)"],
     [str(page?.name), "구조화 데이터(WebPage)"],
@@ -150,7 +155,11 @@ export function extractProductByRules(html: string): ExtractedProduct {
   for (const [c, src] of nameCandidates) {
     const v = cleanTitle(c, siteName);
     // 사이트 공통 제목(사이트명만 있거나 제품 키워드가 없는 슬로건)은 건너뜀
-    if (v && v !== siteName && !(src === "og:title" && v.includes(siteName) && !CATEGORY_KEYWORDS.some(([re]) => re.test(v)))) {
+    if (
+      v &&
+      v !== siteName &&
+      !(src === "og:title" && v.includes(siteName) && !CATEGORY_KEYWORDS.some(([re]) => re.test(v)))
+    ) {
       name = v;
       ev.push({ field: "name", source: `${src}: ${short(c)}`, translated: false });
       break;
@@ -160,7 +169,9 @@ export function extractProductByRules(html: string): ExtractedProduct {
   // 브랜드: Product.brand → Organization → og:site_name
   const brandRaw = product?.brand;
   const brand =
-    (typeof brandRaw === "object" && brandRaw ? str((brandRaw as JsonLd).name) : str(brandRaw)) || str(org?.name) || siteName;
+    (typeof brandRaw === "object" && brandRaw ? str((brandRaw as JsonLd).name) : str(brandRaw)) ||
+    str(org?.name) ||
+    siteName;
   if (brand) ev.push({ field: "brand", source: `구조화 데이터·사이트명: ${brand}`, translated: false });
 
   // 본문 문장 줄만 사용 (메뉴처럼 짧은 줄·이미지 설명 제외)
@@ -183,9 +194,7 @@ export function extractProductByRules(html: string): ExtractedProduct {
   const hits = (l: string) => INGREDIENTS.filter(([re]) => re.test(l)).length;
   const candidates = lines.filter((l) => COMPOSITION.test(l) && !NOISE.test(l) && hits(l) > 0);
   const highlights = candidates.filter((l) => !/전성분/.test(l));
-  const compLines = (highlights.length ? highlights : candidates)
-    .sort((a, b) => hits(b) - hits(a))
-    .slice(0, 2);
+  const compLines = (highlights.length ? highlights : candidates).sort((a, b) => hits(b) - hits(a)).slice(0, 2);
   const found: { text: string; line: number; pos: number }[] = [];
   for (const [re, ja] of INGREDIENTS) {
     const li = compLines.findIndex((l) => re.test(l));
@@ -217,9 +226,16 @@ export function extractProductByRules(html: string): ExtractedProduct {
   }
 
   // 타겟 연령: 본문 문장에 "20대·30대" 등이 명시된 경우만
-  const ages = [...new Set(cleanLines.flatMap((l) => [...l.matchAll(/([1-6]0)\s?대/g)].map((m) => Number(m[1]))))].sort();
+  const ages = [
+    ...new Set(cleanLines.flatMap((l) => [...l.matchAll(/([1-6]0)\s?대/g)].map((m) => Number(m[1])))),
+  ].sort();
   const targetAge = ages.length ? (ages.length === 1 ? `${ages[0]}代` : `${ages[0]}〜${ages[ages.length - 1]}代`) : "";
-  if (targetAge) ev.push({ field: "targetAge", source: short(cleanLines.find((l) => /[1-6]0\s?대/.test(l)) ?? ""), translated: true });
+  if (targetAge)
+    ev.push({
+      field: "targetAge",
+      source: short(cleanLines.find((l) => /[1-6]0\s?대/.test(l)) ?? ""),
+      translated: true,
+    });
 
   return {
     name,

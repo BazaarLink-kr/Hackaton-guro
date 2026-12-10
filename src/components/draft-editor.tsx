@@ -1,16 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { regenerateDraft, saveDraft } from "@/app/assessments/actions";
+import { regenerateDraft, saveDraft, setDraftStatus } from "@/app/assessments/actions";
 import { CopyButton } from "@/components/copy-button";
 import { findHangulLines } from "@/lib/domain/proposal-ja";
+import { DRAFT_STATUSES, DRAFT_STATUS_LABEL, type DraftStatus } from "@/lib/domain/types";
 
 export type DraftView = {
   id: string;
   version: number;
   subject: string;
   body: string;
-  status: "DRAFT" | "FINAL";
+  status: DraftStatus;
   createdAt: string;
 };
 
@@ -53,12 +54,14 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
   const [viewing, setViewing] = useState(latest.id);
   const [subject, setSubject] = useState(latest.subject);
   const [body, setBody] = useState(latest.body);
-  const [final, setFinal] = useState(latest.status === "FINAL");
+  const [status, setStatus] = useState<DraftStatus>(latest.status);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const current = versions.find((v) => v.id === viewing) ?? latest;
-  const dirty = subject !== current.subject || body !== current.body || final !== (current.status === "FINAL");
+  const dirty = subject !== current.subject || body !== current.body || status !== current.status;
+  // 내용은 그대로이고 상태만 바뀌면 새 버전 없이 해당 버전의 상태만 변경
+  const contentChanged = subject !== current.subject || body !== current.body;
   const hangul = lang === "JA" ? findHangulLines(subject + "\n" + body) : [];
 
   function load(id: string) {
@@ -67,7 +70,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
     setViewing(id);
     setSubject(v.subject);
     setBody(v.body);
-    setFinal(v.status === "FINAL");
+    setStatus(v.status);
     setMsg(null);
   }
 
@@ -89,7 +92,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
           >
             {versions.map((v) => (
               <option key={v.id} value={v.id}>
-                v{v.version} {v.status === "FINAL" ? "· 확정" : ""} · {v.createdAt}
+                v{v.version} · {DRAFT_STATUS_LABEL[v.status]} · {v.createdAt}
                 {v.id === latest.id ? " (최신)" : ""}
               </option>
             ))}
@@ -128,24 +131,34 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <CopyButton
-          primary
-          label="원클릭 복사"
-          text={`${lang === "KO" ? "제목" : "件名"}：${subject}\n\n${body}`}
-        />
+        <CopyButton primary label="원클릭 복사" text={`${lang === "KO" ? "제목" : "件名"}：${subject}\n\n${body}`} />
         <CopyButton label="본문만 복사" text={body} />
         <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-700" />
         <label className="flex items-center gap-1.5 text-sm">
-          <input type="checkbox" checked={final} onChange={(e) => setFinal(e.target.checked)} />
-          확정본
+          <span className="text-zinc-500">상태</span>
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value as DraftStatus)}
+            className="rounded-md border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-950"
+          >
+            {DRAFT_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {DRAFT_STATUS_LABEL[st]}
+              </option>
+            ))}
+          </select>
         </label>
         <Btn
           disabled={pending || !dirty}
           onClick={() =>
-            run(() => saveDraft({ assessmentId, language: lang, subject, body, status: final ? "FINAL" : "DRAFT" }))
+            run(() =>
+              contentChanged
+                ? saveDraft({ assessmentId, language: lang, subject, body, status })
+                : setDraftStatus(current.id, status),
+            )
           }
         >
-          {pending ? "저장 중..." : "새 버전으로 저장"}
+          {pending ? "저장 중..." : dirty && !contentChanged ? "상태 변경" : "새 버전으로 저장"}
         </Btn>
         <Btn
           disabled={pending}

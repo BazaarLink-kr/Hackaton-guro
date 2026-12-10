@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aggregateKeywords } from "./keywords";
+import { aggregateKeywords, selectAppealKeywords } from "./keywords";
 import { buyerSchema, computeKpi } from "./outreach";
-import { findHangulLines, generateJa } from "./proposal-ja";
+import { CATEGORY_HOOK, HEADLINE, findHangulLines, generateJa } from "./proposal-ja";
 import { generateKo } from "./proposal-ko";
 import { scoreAssessment } from "./scoring";
 import { assessmentSchema, validateRequired, type AssessmentFormInput } from "./types";
@@ -19,7 +19,7 @@ const full: AssessmentFormInput = {
     name: "테스트 세럼",
     nameJa: "テストセラム",
     brand: "TEST",
-    category: "세럼/에센스",
+    category: "skincare",
     keyFunctions: "保湿、鎮静",
     keyIngredients: "CICA、ヒアルロン酸",
     targetAge: "20〜30代女性",
@@ -35,7 +35,14 @@ const full: AssessmentFormInput = {
   },
   keywords: [
     { keyword: "テストセラム", type: "PRODUCT_NAME", monthlyVolume: 50_000, yoyChangePct: 60 },
-    { keyword: "シカ 美容液", type: "INGREDIENT", monthlyVolume: 40_000, yoyChangePct: 50, source: "Google Keyword Planner", checkedAt: "2026-12-01" },
+    {
+      keyword: "シカ 美容液",
+      type: "INGREDIENT",
+      monthlyVolume: 40_000,
+      yoyChangePct: 50,
+      source: "Google Keyword Planner",
+      checkedAt: "2026-12-01",
+    },
     { keyword: "鎮静 美容液", type: "FUNCTION", monthlyVolume: 10_000, yoyChangePct: 40 },
     { keyword: "", type: "FUNCTION", monthlyVolume: 999 }, // 빈 행 → 무시
   ],
@@ -71,7 +78,18 @@ describe("aggregateKeywords", () => {
 
   it("검색량이 없는 키워드는 합계에서 제외한다", () => {
     const s = aggregateKeywords([
-      { keyword: "a", type: "INGREDIENT", monthlyVolume: null, yoyChangePct: null, source: null, checkedAt: null, yahooWebHits: null, yahooShoppingHits: null, yahooCheckedAt: null },
+      {
+        keyword: "a",
+        type: "INGREDIENT",
+        monthlyVolume: null,
+        yoyChangePct: null,
+        source: null,
+        checkedAt: null,
+        yahooWebHits: null,
+        yahooShoppingHits: null,
+        yahooCheckedAt: null,
+        appealFlag: false,
+      },
     ]);
     expect(s).toMatchObject({ count: 1, withVolume: 0, totalVolume: 0, avgYoy: null, typesCovered: 0 });
   });
@@ -94,8 +112,7 @@ describe("scoreAssessment", () => {
   });
 
   it("랭킹 구간 경계값", () => {
-    const rank = (n: number) =>
-      scoreAssessment(parse({ ...empty, korea: { oliveYoungRank: n } })).breakdown[0].score;
+    const rank = (n: number) => scoreAssessment(parse({ ...empty, korea: { oliveYoungRank: n } })).breakdown[0].score;
     expect(rank(10)).toBe(15);
     expect(rank(11)).toBe(10);
     expect(rank(30)).toBe(10);
@@ -124,7 +141,7 @@ describe("proposal templates", () => {
     const { body } = generateJa(parse(full));
     expect(body).toContain("合計 約100,000回");
     expect(body).toContain("10,000件");
-    expect(body).toContain("美容液"); // 카테고리 일본어 치환
+    expect(body).toContain("・カテゴリ：スキンケア"); // 카테고리 일본어 치환
     expect(body).not.toContain("【会社名】");
   });
 
@@ -139,22 +156,81 @@ describe("proposal templates", () => {
     const ko = generateKo(parse(full));
     expect(ko.subject).toContain("【제안】");
     expect(ko.body).toContain("리뷰 수: 10,000건");
-    expect(ko.body).toContain("관련 키워드 월간 검색 수: 합계 약 100,000회");
+    expect(ko.body).toContain("관련 키워드 3개 월간 검색 수: 합계 약 100,000회");
   });
 
   it("Yahoo 검색 결과 수는 월간 검색수가 아니라 검색 결과 건수로 표기", () => {
     const input = parse({
       ...full,
       keywords: [
-        { keyword: "ナイアシンアミド", type: "INGREDIENT", monthlyVolume: 167, source: "Yahoo 검색", checkedAt: "2026-12-09" },
+        {
+          keyword: "ナイアシンアミド",
+          type: "INGREDIENT",
+          monthlyVolume: 167,
+          source: "Yahoo 검색",
+          checkedAt: "2026-12-09",
+        },
       ],
     });
     const ja = generateJa(input).body;
-    expect(ja).toContain("Yahoo! JAPAN検索結果件数：合計 約167件");
+    expect(ja).toContain("・ナイアシンアミド（成分）：Yahoo! JAPAN検索結果 約167件");
     expect(ja).not.toContain("月間検索数");
     expect(ja).toContain("※出典：Yahoo! JAPAN検索（2026-12-09時点）");
     expect(findHangulLines(ja).some((l) => l.includes("검색"))).toBe(false);
-    expect(generateKo(input).body).toContain("Yahoo! JAPAN 검색 결과 수: 합계 약 167건");
+    expect(generateKo(input).body).toContain("・ナイアシンアミド (성분): Yahoo! JAPAN 검색 결과 약 167건");
+  });
+
+  it("첫 줄은 수요 흐름 헤드라인 + 카테고리별 매대 문장, 본문은 spec 순서", () => {
+    const body = generateJa(parse(full)).body;
+    const lines = body.split(String.fromCharCode(10)).filter(Boolean);
+    expect(lines[1]).toBe(HEADLINE.ja); // 宛名 다음 첫 문장
+    expect(lines[2]).toBe(CATEGORY_HOOK.skincare.ja);
+    const order = [
+      "■ 製品・ターゲット概要",
+      "■ 韓国での販売実績",
+      "■ 日本での検索需要",
+      "■ 日本市場の動き・お取り扱いメリット",
+      "詳細資料・全成分表・サンプル・お取引条件",
+    ];
+    const idx = order.map((h) => body.indexOf(h));
+    expect(idx.every((i) => i >= 0)).toBe(true);
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+
+    const makeup = generateJa(parse({ ...full, product: { ...full.product, category: "makeup" } })).body;
+    expect(makeup).toContain(CATEGORY_HOOK.makeup.ja);
+    // 알 수 없는 카테고리 값은 기타 문장으로
+    const legacy = generateJa(parse({ ...full, product: { ...full.product, category: "세럼/에센스" } })).body;
+    expect(legacy).toContain(CATEGORY_HOOK.other.ja);
+  });
+
+  it("스팸 회피: ★ 등 장식 기호를 쓰지 않고 평점은 점수로 표기", () => {
+    const ja = generateJa(parse(full)).body;
+    expect(ja).not.toMatch(/[★☆🔥]|!!!/);
+    expect(ja).toContain("・評価：4.8点（5点満点）");
+    expect(generateKo(parse(full)).body).toContain("・평점: 4.8점 (5점 만점)");
+  });
+
+  it("뉴스 한 줄: 입력 시 출처·시점과 함께 한 줄, 미입력 시 생략", () => {
+    const withNews = parse({
+      ...full,
+      japan: { ...full.japan, newsLine: "韓国化粧品の対日輸出が増加", newsSource: "テスト出典", newsDate: "2026年1月" },
+    });
+    expect(generateJa(withNews).body).toContain("・韓国化粧品の対日輸出が増加（テスト出典、2026年1月）");
+    expect(generateKo(withNews).body).toContain("・韓国化粧品の対日輸出が増加 (テスト出典, 2026年1月)");
+    expect(generateJa(parse(full)).body).not.toContain("対日輸出");
+  });
+
+  it("검색 수요 섹션은 핵심 키워드 최대 3개만 노출, 합계는 전체 키워드 기준", () => {
+    const input = parse({
+      ...full,
+      keywords: [
+        ...full.keywords.slice(0, 3),
+        { keyword: "ヒアルロン酸 美容液", type: "INGREDIENT", monthlyVolume: 5_000 },
+      ],
+    });
+    const body = generateJa(input).body;
+    expect(body).not.toContain("ヒアルロン酸 美容液（");
+    expect(body).toContain("関連キーワード4件の月間検索数：合計 約105,000回");
   });
 
   it("일본어 초안의 한글 줄을 찾아낸다", () => {
@@ -195,5 +271,48 @@ describe("buyerSchema", () => {
     expect(buyerSchema.safeParse({ companyName: "A", segmentId: "s", email: "bad" }).success).toBe(false);
     const ok = buyerSchema.parse({ companyName: " A社 ", segmentId: "s", email: "", region: "" });
     expect(ok).toMatchObject({ companyName: "A社", email: null, region: null });
+  });
+});
+
+describe("selectAppealKeywords", () => {
+  const kw = (keyword: string, monthlyVolume: number | null, extra: Record<string, unknown> = {}) => ({
+    keyword,
+    monthlyVolume,
+    yoyChangePct: null,
+    source: null,
+    checkedAt: null,
+    appealFlag: false,
+    ...extra,
+  });
+
+  it("지정이 없으면 월 검색량 → 전년비 → 출처/조회일 순으로 상위 3개 자동 추천", () => {
+    const r = selectAppealKeywords([
+      kw("a", 100),
+      kw("b", 500),
+      kw("c", 300, { yoyChangePct: 10 }),
+      kw("d", 300, { yoyChangePct: 50 }),
+      kw("e", null),
+    ]);
+    expect(r.mode).toBe("auto");
+    expect(r.rows.map((x) => x.keyword)).toEqual(["b", "d", "c"]);
+  });
+
+  it("검색량·전년비가 같으면 출처가 있고 조회일이 최근인 키워드 우선", () => {
+    const r = selectAppealKeywords([
+      kw("a", 100),
+      kw("b", 100, { source: "GKP", checkedAt: "2026-01-01" }),
+      kw("c", 100, { source: "GKP", checkedAt: "2026-06-01" }),
+    ]);
+    expect(r.rows.map((x) => x.keyword)).toEqual(["c", "b", "a"]);
+  });
+
+  it("직접 지정한 키워드가 있으면 그것만 사용 (검색량 없는 지정 키워드는 제외)", () => {
+    const r = selectAppealKeywords([
+      kw("a", 900),
+      kw("b", 10, { appealFlag: true }),
+      kw("c", null, { appealFlag: true }),
+    ]);
+    expect(r.mode).toBe("manual");
+    expect(r.rows.map((x) => x.keyword)).toEqual(["b"]);
   });
 });

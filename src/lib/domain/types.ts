@@ -9,22 +9,35 @@ export const KEYWORD_TYPE_LABEL: Record<KeywordType, { ko: string; ja: string }>
   FUNCTION: { ko: "기능", ja: "機能" },
 };
 
-/** 카테고리 선택지 (일본어 초안에서 ja 라벨로 치환) */
+/**
+ * 제품 카테고리 (spec: skincare, cleansing, derma_functional, mask_special, makeup, other).
+ * 제안서 첫 줄의 매대·타겟 접점 문장은 이 값으로 분기한다 (proposal-ja.ts).
+ */
 export const CATEGORY_OPTIONS = [
-  { ko: "토너", ja: "化粧水" },
-  { ko: "세럼/에센스", ja: "美容液" },
-  { ko: "앰플", ja: "アンプル" },
-  { ko: "로션/에멀전", ja: "乳液" },
-  { ko: "크림", ja: "クリーム" },
-  { ko: "선케어", ja: "日焼け止め" },
-  { ko: "마스크팩", ja: "シートマスク" },
-  { ko: "클렌징", ja: "クレンジング" },
-  { ko: "기타", ja: "その他" },
+  { value: "skincare", ko: "스킨케어", ja: "スキンケア" },
+  { value: "cleansing", ko: "클렌징", ja: "クレンジング" },
+  { value: "derma_functional", ko: "더마·기능성", ja: "ダーマ・機能性" },
+  { value: "mask_special", ko: "마스크·스페셜케어", ja: "マスク・スペシャルケア" },
+  { value: "makeup", ko: "메이크업", ja: "メイクアップ" },
+  { value: "other", ko: "기타", ja: "その他" },
 ] as const;
+export type Category = (typeof CATEGORY_OPTIONS)[number]["value"];
 
-export function categoryJa(category: string): string {
-  return CATEGORY_OPTIONS.find((c) => c.ko === category)?.ja ?? category;
-}
+const findCategory = (category: string) => CATEGORY_OPTIONS.find((c) => c.value === category);
+/** 알 수 없는 값(이전 데이터 등)은 원문 그대로 표시 */
+export const categoryKo = (category: string): string => findCategory(category)?.ko ?? category;
+export const categoryJa = (category: string): string => findCategory(category)?.ja ?? category;
+export const toCategory = (category: string): Category => findCategory(category)?.value ?? "other";
+
+/** 제안서 초안 상태 (SENT는 제안 기록을 '발송 완료'로 바꾸면 자동 지정) */
+export const DRAFT_STATUSES = ["DRAFT", "READY", "SENT", "ARCHIVED"] as const;
+export type DraftStatus = (typeof DRAFT_STATUSES)[number];
+export const DRAFT_STATUS_LABEL: Record<DraftStatus, string> = {
+  DRAFT: "작성 중",
+  READY: "발송 준비",
+  SENT: "발송됨",
+  ARCHIVED: "보관",
+};
 
 // ───────── 공통 필드 ─────────
 // 빈 문자열은 null로 정규화 → "미입력"과 "0"을 구분해 누락 처리에 사용
@@ -36,13 +49,25 @@ const text = (max = 2000) =>
     .nullish()
     .transform((v) => (v ? v : null));
 
-const int = (max = 1_000_000_000) => z.number().int().min(0).max(max).nullish().transform((v) => v ?? null);
+const int = (max = 1_000_000_000) =>
+  z
+    .number()
+    .int()
+    .min(0)
+    .max(max)
+    .nullish()
+    .transform((v) => v ?? null);
 
 export const keywordSchema = z.object({
   keyword: z.string().trim().max(200),
   type: z.enum(KEYWORD_TYPES),
   monthlyVolume: int(),
-  yoyChangePct: z.number().min(-100).max(100_000).nullish().transform((v) => v ?? null),
+  yoyChangePct: z
+    .number()
+    .min(-100)
+    .max(100_000)
+    .nullish()
+    .transform((v) => v ?? null),
   source: text(200),
   checkedAt: z
     .string()
@@ -57,6 +82,11 @@ export const keywordSchema = z.object({
     .nullish()
     .or(z.literal(""))
     .transform((v) => (v ? v : null)),
+  /** 바이어 어필용 핵심 키워드로 직접 지정 (최대 3개, keywords.ts selectAppealKeywords) */
+  appealFlag: z
+    .boolean()
+    .nullish()
+    .transform((v) => v ?? false),
 });
 
 export const senderSchema = z.object({
@@ -73,7 +103,10 @@ export const senderSchema = z.object({
  * `validateRequired()`로 별도 검사한다.
  */
 export const assessmentSchema = z.object({
-  productId: z.string().nullish().transform((v) => v ?? null),
+  productId: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? null),
   product: z.object({
     name: z.string().trim().max(200),
     nameJa: text(200),
@@ -88,7 +121,12 @@ export const assessmentSchema = z.object({
     oliveYoungRank: int(100_000),
     rankCategory: text(200),
     reviewCount: int(),
-    rating: z.number().min(0).max(5).nullish().transform((v) => v ?? null),
+    rating: z
+      .number()
+      .min(0)
+      .max(5)
+      .nullish()
+      .transform((v) => v ?? null),
     monthlySales: int(),
     salesHistoryNote: text(),
   }),
@@ -100,6 +138,10 @@ export const assessmentSchema = z.object({
   japan: z.object({
     trendNote: text(),
     buyerMeritNote: text(),
+    // 수요 발생 뉴스 한 줄 (선택). 비우면 제안서에서 줄 생략
+    newsLine: text(300),
+    newsSource: text(200),
+    newsDate: text(50),
   }),
   sender: senderSchema,
 });

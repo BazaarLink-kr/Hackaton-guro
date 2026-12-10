@@ -22,16 +22,23 @@ export const FOLLOW_UP_LABEL: Record<FollowUpStatus, string> = {
   NEEDS_INFO: "보완 필요",
 };
 
-export const CHANNEL_TYPES = ["WHOLESALE", "IMPORT_VENDOR", "OFFLINE_RETAIL", "ONLINE_EC"] as const;
+export const CHANNEL_TYPES = [
+  "WHOLESALER",
+  "DISTRIBUTOR_TRADER",
+  "RETAIL_VARIETY_DRUG",
+  "EC_PLATFORM",
+  "OTHER",
+] as const;
 export const PRIORITIES = ["A", "B", "C"] as const;
 export type ChannelType = (typeof CHANNEL_TYPES)[number];
 export type Priority = (typeof PRIORITIES)[number];
 
 export const CHANNEL_LABEL: Record<ChannelType, string> = {
-  WHOLESALE: "도매",
-  IMPORT_VENDOR: "수입·유통 벤더",
-  OFFLINE_RETAIL: "오프라인 리테일",
-  ONLINE_EC: "온라인/EC",
+  WHOLESALER: "도매",
+  DISTRIBUTOR_TRADER: "수입·유통 상사",
+  RETAIL_VARIETY_DRUG: "버라이어티·드럭스토어",
+  EC_PLATFORM: "EC 플랫폼",
+  OTHER: "기타",
 };
 
 export type OutreachKpiInput = {

@@ -49,3 +49,42 @@ export function aggregateKeywords(keywords: KeywordInput[]): KeywordSummary {
 function round1(n: number) {
   return Math.round(n * 10) / 10;
 }
+
+/** 제안서에 노출할 바이어 어필용 핵심 키워드 최대 개수 */
+export const APPEAL_MAX = 3;
+
+export type AppealSelection<T> = {
+  rows: T[];
+  /** manual = 사용자가 직접 지정(appealFlag), auto = 자동 추천 */
+  mode: "manual" | "auto";
+};
+
+type AppealCandidate = Pick<
+  KeywordInput,
+  "keyword" | "monthlyVolume" | "yoyChangePct" | "source" | "checkedAt" | "appealFlag"
+>;
+
+/** 월 검색량 → 전년비 → 출처/조회일 순 (값이 없으면 뒤로) */
+function compareAppeal(a: AppealCandidate, b: AppealCandidate): number {
+  const desc = (x: number | null, y: number | null) => (y ?? -Infinity) - (x ?? -Infinity);
+  return (
+    desc(a.monthlyVolume, b.monthlyVolume) ||
+    desc(a.yoyChangePct, b.yoyChangePct) ||
+    Number(!!b.source) - Number(!!a.source) ||
+    (b.checkedAt ?? "").localeCompare(a.checkedAt ?? "")
+  );
+}
+
+/**
+ * 바이어 어필용 핵심 키워드 선별 (최대 3개).
+ * - 사용자가 지정한 키워드가 있으면 그것만 사용 (최우선).
+ * - 지정이 없으면 월 검색량 → 전년비 → 출처/조회일 순으로 상위 3개를 자동 추천.
+ * 제안서에는 수치가 있어야 하므로 검색량이 입력된 키워드만 대상으로 한다.
+ */
+export function selectAppealKeywords<T extends AppealCandidate>(keywords: T[]): AppealSelection<T> {
+  const usable = keywords.filter((k) => k.keyword.trim().length > 0 && k.monthlyVolume !== null);
+  const flagged = usable.filter((k) => k.appealFlag);
+  const mode = flagged.length > 0 ? "manual" : "auto";
+  const rows = [...(mode === "manual" ? flagged : usable)].sort(compareAppeal).slice(0, APPEAL_MAX);
+  return { rows, mode };
+}

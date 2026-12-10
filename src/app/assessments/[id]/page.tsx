@@ -16,8 +16,8 @@ import {
   toInput,
   toOutreachRow,
 } from "@/lib/assessments";
-import { aggregateKeywords } from "@/lib/domain/keywords";
-import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL } from "@/lib/domain/types";
+import { aggregateKeywords, selectAppealKeywords } from "@/lib/domain/keywords";
+import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL, categoryKo } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 export default function AssessmentPage({ params }: PageProps<"/assessments/[id]">) {
@@ -41,6 +41,8 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
   const score = scoreOf(a);
   const input = toInput(a);
   const kw = aggregateKeywords(input.keywords);
+  const appeal = selectAppealKeywords(input.keywords);
+  const appealSet = new Set(appeal.rows.map((r) => r.keyword));
   const drafts = draftsByLanguage(a);
   const [buyers, outreaches] = await Promise.all([listBuyers(), listOutreaches({ assessmentId: a.id })]);
   const toView = (list: typeof a.drafts): DraftView[] =>
@@ -58,7 +60,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs text-zinc-500">
-            {a.product.category} · 평가일 {fmtDate(a.createdAt)}
+            {categoryKo(a.product.category)} · 평가 v{a.version} · 평가일 {fmtDate(a.createdAt)}
           </p>
           <h1 className="text-[28px] font-bold tracking-tight">
             {a.product.name}
@@ -116,6 +118,11 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
               <ul className="mt-3 flex flex-col gap-1 text-xs text-zinc-500">
                 {a.keywords.map((k) => (
                   <li key={k.id}>
+                    {appealSet.has(k.keyword) && (
+                      <span className="mr-1 rounded bg-violet-100 px-1 font-medium text-violet-700 dark:bg-violet-900 dark:text-violet-200">
+                        {appeal.mode === "manual" ? "어필" : "추천"}
+                      </span>
+                    )}
                     [{KEYWORD_TYPE_LABEL[k.type].ko}] {k.keyword} —{" "}
                     {k.monthlyVolume !== null ? `${nf.format(k.monthlyVolume)}회` : "검색량 미입력"}
                     {k.source && ` · ${k.source}`}

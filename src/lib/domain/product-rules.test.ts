@@ -23,7 +23,7 @@ describe("extractProductByRules", () => {
     const r = extractProductByRules(html);
     expect(r.name).toBe("벨모나 퓨어 비타씨13 밸런스 앰플");
     expect(r.brand).toBe("BELLMONA");
-    expect(r.category).toBe("앰플");
+    expect(r.category).toBe("skincare");
     expect(r.keyIngredients).toBe("アスコルビン酸(純粋ビタミンC) 13%、グルタチオン、ビサボロール、パンテノール");
     // 주의사항·다른 제품·전성분 미량 성분은 제외
     expect(r.keyIngredients).not.toMatch(/レチノール|サリチル酸|ツボクサ|ヒト幹細胞|トコフェロール/);
@@ -46,7 +46,7 @@ describe("extractProductByRules", () => {
     const r = extractProductByRules(html);
     expect(r.name).toBe("데일리 수분 크림");
     expect(r.brand).toBe("샘플몰");
-    expect(r.category).toBe("크림");
+    expect(r.category).toBe("skincare");
     expect(r.keyIngredients).toBe("ナイアシンアミド、ヒアルロン酸、セラミド");
     expect(r.keyFunctions).toContain("保湿");
     expect(r.targetAge).toBe("20〜30代");

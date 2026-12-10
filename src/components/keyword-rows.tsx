@@ -6,6 +6,7 @@ import { lookupYahooJapan } from "@/app/assessments/yahoo-action";
 import { YAHOO_SOURCE, isYahooSource, yahooSearchUrl } from "@/lib/domain/yahoo-counts";
 import { newRow, type KeywordRow } from "@/lib/form-state";
 import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL } from "@/lib/domain/types";
+import { APPEAL_MAX, selectAppealKeywords } from "@/lib/domain/keywords";
 
 /** 일본 검색 키워드 행 추가·삭제 및 유형/검색량/증감률/출처/조회일 입력 */
 export function KeywordRows({ rows, onChange }: { rows: KeywordRow[]; onChange: (rows: KeywordRow[]) => void }) {
@@ -37,20 +38,23 @@ export function KeywordRows({ rows, onChange }: { rows: KeywordRow[]; onChange: 
   const patchRow = (rowId: string, patch: Partial<KeywordRow>) =>
     onChange(rows.map((r) => (r.rowId === rowId ? { ...r, ...patch } : r)));
 
+  const flaggedCount = rows.filter((r) => r.appealFlag).length;
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="hidden grid-cols-[110px_1fr_110px_90px_1fr_130px_32px] gap-2 text-xs text-zinc-500 md:grid">
+      <div className="hidden grid-cols-[88px_minmax(0,1.6fr)_88px_68px_minmax(0,1fr)_132px_36px_28px] gap-2 text-xs text-zinc-500 md:grid">
         <span>유형</span>
         <span>키워드 (일본어)</span>
         <span>월 검색량</span>
         <span>전년비 %</span>
         <span>출처</span>
         <span>조회일</span>
+        <span title={`제안서에 노출할 핵심 키워드 직접 지정 (최대 ${APPEAL_MAX}개)`}>어필</span>
         <span />
       </div>
       {rows.map((r) => (
         <div key={r.rowId} className="flex flex-col gap-1">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-[110px_1fr_110px_90px_1fr_130px_32px]">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-[88px_minmax(0,1.6fr)_88px_68px_minmax(0,1fr)_132px_36px_28px]">
             <select className={inputCls} value={r.type} onChange={(e) => setRow(r.rowId, "type", e.target.value)}>
               {KEYWORD_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -90,6 +94,18 @@ export function KeywordRows({ rows, onChange }: { rows: KeywordRow[]; onChange: 
               value={r.checkedAt}
               onChange={(e) => setRow(r.rowId, "checkedAt", e.target.value)}
             />
+            <label
+              className="flex items-center justify-center gap-1 text-xs text-zinc-500"
+              title={`제안서에 노출할 핵심 키워드로 지정 (최대 ${APPEAL_MAX}개)`}
+            >
+              <input
+                type="checkbox"
+                checked={r.appealFlag}
+                disabled={!r.appealFlag && flaggedCount >= APPEAL_MAX}
+                onChange={(e) => patchRow(r.rowId, { appealFlag: e.target.checked })}
+              />
+              <span className="md:sr-only">어필</span>
+            </label>
             <button
               type="button"
               aria-label="행 삭제"
@@ -109,6 +125,45 @@ export function KeywordRows({ rows, onChange }: { rows: KeywordRow[]; onChange: 
       >
         + 키워드 추가
       </button>
+      <AppealSummary rows={rows} />
+    </div>
+  );
+}
+
+const toNum = (v: string) =>
+  v.trim() === "" || Number.isNaN(Number(v.replace(/[,\s]/g, ""))) ? null : Number(v.replace(/[,\s]/g, ""));
+
+/** 제안서에 노출될 핵심 키워드 미리보기 (직접 지정 > 자동 추천) */
+function AppealSummary({ rows }: { rows: KeywordRow[] }) {
+  const { rows: picked, mode } = selectAppealKeywords(
+    rows.map((r) => ({
+      keyword: r.keyword,
+      monthlyVolume: toNum(r.monthlyVolume),
+      yoyChangePct: toNum(r.yoyChangePct),
+      source: r.source || null,
+      checkedAt: r.checkedAt || null,
+      appealFlag: r.appealFlag,
+    })),
+  );
+  const flaggedNoVolume = rows.filter((r) => r.appealFlag && toNum(r.monthlyVolume) === null && r.keyword.trim());
+  return (
+    <div className="rounded-lg bg-violet-50 p-3 text-xs text-violet-900 dark:bg-violet-950 dark:text-violet-200">
+      <p>
+        <span className="font-medium">제안서 노출 핵심 키워드</span>{" "}
+        {picked.length ? picked.map((r) => r.keyword).join(" · ") : "없음 (검색량이 입력된 키워드가 없습니다)"}
+        <span className="text-violet-600 dark:text-violet-400">
+          {" "}
+          — {mode === "manual" ? "직접 지정" : `자동 추천 (월 검색량 → 전년비 → 출처·조회일 순, 최대 ${APPEAL_MAX}개)`}
+        </span>
+      </p>
+      {mode === "auto" && picked.length > 0 && (
+        <p className="mt-0.5 text-violet-600 dark:text-violet-400">바꾸려면 [어필]에 직접 체크하세요.</p>
+      )}
+      {flaggedNoVolume.length > 0 && (
+        <p className="mt-0.5 text-amber-700 dark:text-amber-300">
+          검색량이 없는 키워드는 제안서에 표시되지 않습니다: {flaggedNoVolume.map((r) => r.keyword).join(", ")}
+        </p>
+      )}
     </div>
   );
 }
@@ -161,7 +216,7 @@ function YahooLookup({ row, onResult }: { row: KeywordRow; onResult: (patch: Par
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs md:pl-[118px]">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs md:pl-[96px]">
       <button
         type="button"
         disabled={!keyword || pending}

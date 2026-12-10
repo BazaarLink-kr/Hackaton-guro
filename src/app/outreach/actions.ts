@@ -23,7 +23,7 @@ export async function createOutreach(raw: unknown): Promise<ActionResult> {
   const ja = drafts.find((x) => x.language === "JA");
   if (!ja && !ko) return { ok: false, errors: ["초안이 없는 평가입니다."] };
 
-  await prisma.outreachLog.create({
+  const created = await prisma.outreachLog.create({
     data: {
       assessmentId: d.assessmentId,
       buyerId: d.buyerId,
@@ -35,6 +35,7 @@ export async function createOutreach(raw: unknown): Promise<ActionResult> {
       notes: d.notes,
     },
   });
+  if (d.sendStatus === "SENT") await markDraftSent(created.assessmentId, created.jaVersion);
   revalidatePath("/");
   revalidatePath(`/assessments/${d.assessmentId}`);
   return { ok: true, message: "제안 기록이 추가되었습니다." };
@@ -47,7 +48,10 @@ export async function updateOutreach(raw: unknown): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, errors: ["잘못된 상태 값입니다."] };
   const { id, ...data } = parsed.data;
 
-  const current = await prisma.outreachLog.findUnique({ where: { id }, select: { sentAt: true, assessmentId: true } });
+  const current = await prisma.outreachLog.findUnique({
+    where: { id },
+    select: { sentAt: true, assessmentId: true, jaVersion: true },
+  });
   if (!current) return { ok: false, errors: ["제안 기록을 찾을 수 없습니다."] };
 
   await prisma.outreachLog.update({
@@ -59,8 +63,18 @@ export async function updateOutreach(raw: unknown): Promise<ActionResult> {
       ...(data.sendStatus === "DRAFT_READY" ? { sentAt: null } : {}),
     },
   });
+  if (data.sendStatus === "SENT") await markDraftSent(current.assessmentId, current.jaVersion);
   revalidatePath("/");
   revalidatePath("/follow-ups");
   revalidatePath(`/assessments/${current.assessmentId}`);
   return { ok: true, message: "상태 저장됨" };
+}
+
+/** 발송된 일본어 초안 버전의 상태를 '발송됨'으로 표시 (새 버전을 만들지 않고 해당 버전만 갱신) */
+async function markDraftSent(assessmentId: string, jaVersion: number | null) {
+  if (jaVersion === null) return;
+  await prisma.proposalDraft.updateMany({
+    where: { assessmentId, language: "JA", version: jaVersion, status: { not: "SENT" } },
+    data: { status: "SENT" },
+  });
 }

@@ -5,7 +5,14 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isDatabaseConfigured } from "@/lib/prisma";
 import { getAssessment, toInput } from "@/lib/assessments";
-import { assessmentSchema, validateRequired, type AssessmentFormInput } from "@/lib/domain/types";
+import {
+  DRAFT_STATUSES,
+  DRAFT_STATUS_LABEL,
+  assessmentSchema,
+  validateRequired,
+  type AssessmentFormInput,
+  type DraftStatus,
+} from "@/lib/domain/types";
 import { scoreAssessment } from "@/lib/domain/scoring";
 import { generateKo } from "@/lib/domain/proposal-ko";
 import { generateJa } from "@/lib/domain/proposal-ja";
@@ -52,9 +59,17 @@ export async function createAssessment(raw: AssessmentFormInput, link: Assessmen
         ? await tx.product.update({ where: { id: input.productId }, data: input.product })
         : await tx.product.create({ data: input.product });
 
+      // 같은 제품의 평가 차수 (v1, v2…)
+      const prev = await tx.demandAssessment.findFirst({
+        where: { productId: product.id },
+        orderBy: { version: "desc" },
+        select: { version: true },
+      });
+
       const a = await tx.demandAssessment.create({
         data: {
           productId: product.id,
+          version: (prev?.version ?? 0) + 1,
           ...input.korea,
           ...input.japan,
           senderInfo: input.sender,
@@ -111,12 +126,13 @@ type DraftInput = {
   language: "KO" | "JA";
   subject: string;
   body: string;
-  status: "DRAFT" | "FINAL";
+  status: DraftStatus;
 };
 
 /** 수정본을 새 버전으로 저장 (이전 버전은 이력으로 보존) */
 export async function saveDraft(d: DraftInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  if (!DRAFT_STATUSES.includes(d.status)) return { ok: false, errors: ["잘못된 상태 값입니다."] };
   if (!d.subject.trim() || !d.body.trim()) {
     return { ok: false, errors: ["제목과 본문을 입력하세요."] };
   }
@@ -133,6 +149,19 @@ export async function saveDraft(d: DraftInput): Promise<ActionResult> {
   });
   revalidatePath(`/assessments/${d.assessmentId}`);
   return { ok: true, message: `v${version} 저장 완료` };
+}
+
+/** 내용 변경 없이 특정 버전의 상태만 변경 (작성 중 / 발송 준비 / 발송됨 / 보관) */
+export async function setDraftStatus(draftId: string, status: DraftStatus): Promise<ActionResult> {
+  if (!isDatabaseConfigured) return DB_ERROR;
+  if (!DRAFT_STATUSES.includes(status)) return { ok: false, errors: ["잘못된 상태 값입니다."] };
+  const d = await prisma.proposalDraft.update({
+    where: { id: draftId },
+    data: { status },
+    select: { assessmentId: true, version: true },
+  });
+  revalidatePath(`/assessments/${d.assessmentId}`);
+  return { ok: true, message: `v${d.version} 상태: ${DRAFT_STATUS_LABEL[status]}` };
 }
 
 /** 저장된 수치로 템플릿을 다시 적용해 새 버전 생성 */

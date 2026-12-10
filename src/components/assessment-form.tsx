@@ -46,6 +46,7 @@ function toRaw(f: FormState): AssessmentFormInput {
       yahooWebHits: num(r.yahooWebHits),
       yahooShoppingHits: num(r.yahooShoppingHits),
       yahooCheckedAt: r.yahooCheckedAt,
+      appealFlag: r.appealFlag,
     })),
     japan: f.japan,
     sender: f.sender,
@@ -127,7 +128,7 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
               >
                 <option value="">선택</option>
                 {CATEGORY_OPTIONS.map((c) => (
-                  <option key={c.ko} value={c.ko}>
+                  <option key={c.value} value={c.value}>
                     {c.ko} ({c.ja})
                   </option>
                 ))}
@@ -155,14 +156,26 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
 
         <Section
           title="3. 일본 검색 수요 (키워드별)"
-          desc="제품명·성분·기능 기준으로 별도 집계한 월간 검색량을 키워드별로 입력하면 자동 합산됩니다."
+          desc="제품명·성분·기능 기준으로 별도 집계한 월간 검색량을 키워드별로 입력하면 자동 합산됩니다. 제안서에는 핵심 키워드 최대 3개만 노출됩니다."
         >
           <KeywordRows rows={form.keywords} onChange={(keywords) => setForm((f) => ({ ...f, keywords }))} />
         </Section>
 
-        <Section title="4. 일본 내 화제성 · 바이어 취급 메리트">
+        <Section title="4. 일본 내 화제성 · 취급 메리트 · 수요 뉴스">
           <Area label="일본 내 화제성·타겟 연결 메모" value={form.japan.trendNote} onChange={setJapan("trendNote")} hint="예: @cosme 美容液ランキングで韓国CICA製品が上位 (일본어 권장)" />
           <Area label="바이어 취급 메리트 메모" value={form.japan.buyerMeritNote} onChange={setJapan("buyerMeritNote")} hint="예: 小ロット対応、日本語パッケージ対応可 (일본어 권장)" />
+          <div className="flex flex-col gap-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700">
+            <p className="text-xs text-zinc-500">
+              <span className="font-medium text-zinc-700 dark:text-zinc-300">수요 발생 뉴스 한 줄 (선택)</span> — 한국
+              화장품의 일본 내 수요 확대·수출 성장·유통 확대·카테고리/성분 트렌드 뉴스가 있을 때만 입력하세요. 과장 없이
+              핵심 변화 1가지 + 출처·시점. 비워 두면 제안서에서 줄이 생략됩니다.
+            </p>
+            <Field label="뉴스 한 줄" value={form.japan.newsLine} onChange={setJapan("newsLine")} hint="예: 2025年の韓国化粧品の対日輸出額が過去最高を更新 (일본어 권장, 확인한 사실만)" />
+            <Grid>
+              <Field label="출처" value={form.japan.newsSource} onChange={setJapan("newsSource")} hint="예: 韓国食品医薬品安全処" />
+              <Field label="시점" value={form.japan.newsDate} onChange={setJapan("newsDate")} hint="예: 2026年1月" />
+            </Grid>
+          </div>
         </Section>
 
         <Section title="5. 발신자 정보" desc="비워 두면 일본어 제안서에 【会社名】 등 플레이스홀더로 표시됩니다.">
