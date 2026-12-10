@@ -14,6 +14,7 @@ import { ScoreCard } from "@/components/score-card";
 import { scoreAssessment } from "@/lib/domain/scoring";
 import { KeywordRows } from "@/components/keyword-rows";
 import { ProductUrlImport } from "@/components/product-url-import";
+import { NameJaField } from "@/components/name-ja-field";
 import { inputCls } from "@/components/input-styles";
 import type { FormState } from "@/lib/form-state";
 import {
@@ -117,7 +118,7 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
           <ProductUrlImport onApply={(values) => setForm((f) => ({ ...f, product: { ...f.product, ...values } }))} />
           <Grid>
             <Field label="제품명 *" value={form.product.name} onChange={setProduct("name")} />
-            <Field label="일본어 제품명" value={form.product.nameJa} onChange={setProduct("nameJa")} hint="일본어 제안서에 사용" />
+            <NameJaField source={form.product.name} brand={form.product.brand} value={form.product.nameJa} onChange={setProduct("nameJa")} />
             <Field label="브랜드" value={form.product.brand} onChange={setProduct("brand")} />
             <label className="flex flex-col gap-1 text-sm">
               <span className="font-medium">카테고리 *</span>
