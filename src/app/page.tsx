@@ -19,10 +19,24 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <h1 className="sr-only">홈</h1>
-      <div className="border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex items-end justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800">
         <Suspense fallback={<HomeTabs active="summary" />}>
           <ActiveTabs tab={tab} />
         </Suspense>
+        <div className="flex items-center gap-2 pb-2">
+          <Link
+            href="/follow-ups"
+            className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            추가 제안
+          </Link>
+          <Link
+            href="/assessments/new"
+            className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          >
+            + 새 평가
+          </Link>
+        </div>
       </div>
 
       <Suspense fallback={<LoadingText />}>
