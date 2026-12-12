@@ -38,7 +38,7 @@ export function CheckRepliesButton() {
         type="button"
         onClick={run}
         disabled={pending}
-        className="inline-flex items-center gap-1.5 rounded-md border border-violet-300 px-2.5 py-1 text-sm font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-violet-300 px-2.5 py-1 text-sm font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
       >
         <MailCheck className="size-4" aria-hidden />
         {pending ? "확인 중…" : "회신 확인"}

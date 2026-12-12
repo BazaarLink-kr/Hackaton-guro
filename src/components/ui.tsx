@@ -21,7 +21,7 @@ export function Card({
   return (
     <section className={`rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800 ${className}`}>
       {(title || actions) && (
-        <div className="mb-5 flex items-start justify-between gap-4">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
             {title && (
               <h2 className="flex items-center gap-1.5 text-base font-semibold">

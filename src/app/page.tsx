@@ -28,13 +28,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <div className="flex items-center gap-2 pb-2">
           <Link
             href="/follow-ups"
-            className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            className="whitespace-nowrap rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
           >
             추가 제안
           </Link>
           <Link
             href="/assessments/new"
-            className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            className="whitespace-nowrap rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
           >
             + 새 평가
           </Link>
@@ -61,7 +61,7 @@ async function ActiveTabs({ tab }: { tab: Promise<Tab> }) {
 
 function HomeTabs({ active }: { active: Tab }) {
   return (
-    <nav aria-label="홈 보기 전환" className="-mb-px flex gap-7">
+    <nav aria-label="홈 보기 전환" className="-mb-px flex gap-5 sm:gap-7">
       {TABS.map((t) => {
         const on = t.key === active;
         return (
@@ -71,7 +71,7 @@ function HomeTabs({ active }: { active: Tab }) {
             scroll={false}
             aria-current={on ? "page" : undefined}
             className={
-              "block border-b-2 pb-3 text-lg font-semibold tracking-tight transition-colors " +
+              "block whitespace-nowrap border-b-2 pb-3 text-base font-semibold tracking-tight transition-colors sm:text-lg " +
               (on
                 ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
                 : "border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200")
@@ -143,7 +143,7 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
         actions={
           <div className="flex items-center gap-3">
             <CheckRepliesButton />
-            <Link href="/buyers" className="text-sm font-medium hover:underline">
+            <Link href="/buyers" className="whitespace-nowrap text-sm font-medium hover:underline">
               바이어 관리
             </Link>
           </div>
