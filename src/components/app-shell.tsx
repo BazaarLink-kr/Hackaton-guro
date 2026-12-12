@@ -4,7 +4,18 @@ import { Suspense, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronsLeft, ChevronsRight, House, Menu, MessageSquarePlus, ReceiptText, SquarePen, Users, type LucideIcon } from "lucide-react";
+import {
+  ChartColumn,
+  ChevronsLeft,
+  ChevronsRight,
+  House,
+  Menu,
+  MessageSquarePlus,
+  ReceiptText,
+  SquarePen,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
 
@@ -14,6 +25,7 @@ const NAV: NavItem[] = [
   { href: "/follow-ups", label: "신규 제안", icon: MessageSquarePlus, match: (p) => p.startsWith("/follow-ups") },
   { href: "/buyers", label: "바이어 관리", icon: Users, match: (p) => p.startsWith("/buyers") },
   { href: "/orders", label: "수주·회수", icon: ReceiptText, match: (p) => p.startsWith("/orders") },
+  { href: "/insights", label: "성과 검증", icon: ChartColumn, match: (p) => p.startsWith("/insights") },
 ];
 
 /**
