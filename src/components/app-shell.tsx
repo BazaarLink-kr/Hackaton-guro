@@ -9,7 +9,7 @@ import { ChevronsLeft, ChevronsRight, House, Menu, MessageSquarePlus, SquarePen,
 type NavItem = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
 
 const NAV: NavItem[] = [
-  { href: "/", label: "홈", icon: House, match: (p) => p === "/" || /^\/assessments\/(?!new)/.test(p) },
+  { href: "/", label: "홈", icon: House, match: (p) => p === "/" || /^\/assessments\/(?!new)/.test(p) || p.startsWith("/outreach/") },
   { href: "/assessments/new", label: "제품 수요 검증", icon: SquarePen, match: (p) => p === "/assessments/new" },
   { href: "/follow-ups", label: "신규 제안", icon: MessageSquarePlus, match: (p) => p.startsWith("/follow-ups") },
   { href: "/buyers", label: "바이어 관리", icon: Users, match: (p) => p.startsWith("/buyers") },

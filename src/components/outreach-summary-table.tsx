@@ -193,7 +193,9 @@ export function OutreachSummaryTable({
                 className={`border-t border-zinc-100 align-top dark:border-zinc-800 ${pendingId === r.id ? "opacity-50" : ""}`}
               >
                 <td className="py-2.5 pr-3">
-                  <span className="font-semibold">{r.buyerName}</span>
+                  <Link href={`/outreach/${r.id}`} className="font-semibold hover:underline" title="견적·발주·회수 관리">
+                    {r.buyerName}
+                  </Link>
                   <span className="block text-xs text-zinc-500">
                     {r.segmentName} · {CHANNEL_LABEL[r.channelType]}
                   </span>

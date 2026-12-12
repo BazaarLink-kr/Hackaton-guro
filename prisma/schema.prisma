@@ -257,6 +257,7 @@ model OutreachLog {
   parentId       String?
   parent         OutreachLog?     @relation("FollowUp", fields: [parentId], references: [id], onDelete: SetNull)
   followUps      OutreachLog[]    @relation("FollowUp")
+  quotes         Quote[]
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -264,4 +265,30 @@ model OutreachLog {
   @@index([assessmentId])
   @@index([followUpStatus])
   @@index([replyMessageId])
+}
+
+// ───────────────────────── 5단계: 견적·거래 조건 ─────────────────────────
+
+enum QuoteStatus {
+  DRAFT // 작성 중
+  SENT // 제시함
+  ACCEPTED // 수락
+  REJECTED // 불발
+}
+
+/// 제안 기록(바이어×평가) 단위 견적 — 바이어·제품·세그먼트·근거 연결은 OutreachLog를 따라감
+model Quote {
+  id           String      @id @default(cuid())
+  outreachId   String
+  outreach     OutreachLog @relation(fields: [outreachId], references: [id], onDelete: Cascade)
+  unitPrice    Decimal?    @db.Decimal(14, 2) // 공급 단가
+  currency     String      @default("JPY")
+  moq          Int? // 최소 주문 수량
+  leadTimeDays Int? // 리드타임(일)
+  incoterms    String? // FOB, CIF, DDP 등
+  validUntil   DateTime?   @db.Date
+  status       QuoteStatus @default(DRAFT)
+  note         String? // 협의 메모
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 }
