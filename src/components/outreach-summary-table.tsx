@@ -16,6 +16,13 @@ import {
   type ReplyStatus,
   type SendStatus,
 } from "@/lib/domain/outreach";
+import { COMPLIANCE_LABEL, type ComplianceStatus } from "@/lib/domain/compliance";
+
+const COMPLIANCE_TEXT: Record<ComplianceStatus, string> = {
+  PENDING: "text-zinc-500",
+  NEEDS_REVIEW: "text-amber-600",
+  CLEAR: "text-emerald-600",
+};
 
 export type OutreachRow = {
   id: string;
@@ -23,6 +30,8 @@ export type OutreachRow = {
   segmentName: string;
   channelType: ChannelType;
   productName: string;
+  /** 제품 성분·표기·규제 점검 전체 상태 */
+  complianceStatus: ComplianceStatus;
   assessmentId: string;
   subject: string;
   koVersion: number | null;
@@ -159,7 +168,10 @@ export function OutreachSummaryTable({
                   </Link>
                   <span className="block text-xs text-zinc-500">
                     {showProduct && `${r.productName} · `}KO {r.koVersion ? `v${r.koVersion}` : "—"} / JA{" "}
-                    {r.jaVersion ? `v${r.jaVersion}` : "—"}
+                    {r.jaVersion ? `v${r.jaVersion}` : "—"} ·{" "}
+                    <span className={COMPLIANCE_TEXT[r.complianceStatus]} title="성분·표기·규제 점검">
+                      규제 {COMPLIANCE_LABEL[r.complianceStatus]}
+                    </span>
                   </span>
                 </td>
                 <td className="py-2.5 pr-3">

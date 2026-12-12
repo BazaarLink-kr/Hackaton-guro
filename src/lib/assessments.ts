@@ -6,9 +6,10 @@ import type { ScoreResult } from "@/lib/domain/scoring";
 import type { ChannelType, Priority } from "@/lib/domain/outreach";
 import type { OutreachRow } from "@/components/outreach-summary-table";
 import { fmtDate } from "@/components/ui";
+import { summarizeCompliance } from "@/lib/domain/compliance";
 
 const assessmentInclude = {
-  product: true,
+  product: { include: { complianceChecks: true } },
   keywords: { orderBy: [{ type: "asc" }, { monthlyVolume: "desc" }] },
   drafts: { orderBy: [{ language: "asc" }, { version: "desc" }] },
 } satisfies Prisma.DemandAssessmentInclude;
@@ -95,7 +96,13 @@ export function getBuyer(id: string) {
 
 const outreachInclude = {
   buyer: { select: { id: true, companyName: true, segment: { select: { name: true, channelType: true, priority: true } } } },
-  assessment: { select: { id: true, productId: true, product: { select: { name: true } } } },
+  assessment: {
+    select: {
+      id: true,
+      productId: true,
+      product: { select: { name: true, complianceChecks: { select: { item: true, status: true } } } },
+    },
+  },
 } satisfies Prisma.OutreachLogInclude;
 
 export type OutreachRecord = Prisma.OutreachLogGetPayload<{ include: typeof outreachInclude }>;
@@ -182,6 +189,7 @@ export function toOutreachRow(o: OutreachRecord): OutreachRow {
     segmentName: o.buyer.segment.name,
     channelType: o.buyer.segment.channelType,
     productName: o.assessment.product.name,
+    complianceStatus: summarizeCompliance(o.assessment.product.complianceChecks).status,
     assessmentId: o.assessmentId,
     subject: o.subject,
     koVersion: o.koVersion,

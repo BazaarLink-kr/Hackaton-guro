@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { regenerateDraft, saveDraft, setDraftStatus } from "@/app/assessments/actions";
 import { CopyButton } from "@/components/copy-button";
 import { findHangulLines } from "@/lib/domain/proposal-ja";
+import { findClaimRisks } from "@/lib/domain/compliance";
 import { DRAFT_STATUSES, DRAFT_STATUS_LABEL, type DraftStatus } from "@/lib/domain/types";
 
 export type DraftView = {
@@ -63,6 +64,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
   // 내용은 그대로이고 상태만 바뀌면 새 버전 없이 해당 버전의 상태만 변경
   const contentChanged = subject !== current.subject || body !== current.body;
   const hangul = lang === "JA" ? findHangulLines(subject + "\n" + body) : [];
+  const claimRisks = lang === "JA" ? findClaimRisks(subject + "\n" + body) : [];
 
   function load(id: string) {
     const v = versions.find((x) => x.id === id);
@@ -125,6 +127,21 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
           <ul className="mt-2 list-disc pl-5">
             {hangul.map((l, i) => (
               <li key={i}>{l}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {claimRisks.length > 0 && (
+        <details className="rounded-lg bg-red-50 p-3 text-xs text-red-800 dark:bg-red-950 dark:text-red-200">
+          <summary className="cursor-pointer font-medium">
+            약기법상 화장품에 쓰기 어려운 표현 {claimRisks.length}줄 — 발송 전 확인하세요
+          </summary>
+          <ul className="mt-2 list-disc pl-5">
+            {claimRisks.map((h, i) => (
+              <li key={i}>
+                {h.line} <span className="text-red-600 dark:text-red-400">({h.reasons.join(", ")})</span>
+              </li>
             ))}
           </ul>
         </details>

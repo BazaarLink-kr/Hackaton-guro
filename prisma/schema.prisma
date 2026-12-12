@@ -28,7 +28,31 @@ model Product {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  assessments DemandAssessment[]
+  assessments      DemandAssessment[]
+  complianceChecks ComplianceCheck[]
+}
+
+// ───────────────────────── 3단계: 성분·표기·규제 점검 ─────────────────────────
+
+enum ComplianceStatus {
+  PENDING // 미점검
+  NEEDS_REVIEW // 확인 필요
+  CLEAR // 통과
+}
+
+/// 제품 단위 점검 항목별 상태 (항목 키는 src/lib/domain/compliance.ts COMPLIANCE_ITEMS)
+model ComplianceCheck {
+  id        String           @id @default(cuid())
+  productId String
+  product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  item      String
+  status    ComplianceStatus @default(PENDING)
+  note      String?
+  checkedAt DateTime? // 마지막으로 상태를 바꾼 시각
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([productId, item])
 }
 
 // ───────────────────────── 수요 평가 ─────────────────────────
@@ -87,7 +111,7 @@ model SearchKeyword {
   yoyChangePct  Float? // 전년 대비 증감률(%)
   source        String? // 예: Google Keyword Planner
   checkedAt     DateTime? // 조회 일자
-  appealFlag    Boolean   @default(false) // 바이어 어필용 핵심 키워드로 직접 지정 (최대 3개)
+  appealFlag    Boolean          @default(false) // 바이어 어필용 핵심 키워드로 직접 지정 (최대 3개)
 
   // Yahoo! JAPAN 자동 조회 참고 지표 (월간 검색량 아님 → 스코어 미반영)
   yahooWebHits      Int? // 웹 검색결과 수 "約N件"

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { DraftEditor, type DraftView } from "@/components/draft-editor";
 import { ScoreCard } from "@/components/score-card";
+import { ComplianceChecklist } from "@/components/compliance-checklist";
 import { Card, DbNotice, LoadingText, fmtDate } from "@/components/ui";
 import { OutreachRecorder } from "@/components/outreach-recorder";
 import { OutreachSummaryTable } from "@/components/outreach-summary-table";
@@ -94,6 +95,18 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
         <div className="flex flex-col gap-6">
           <Card title="수요 스코어">
             <ScoreCard score={score} />
+          </Card>
+
+          <Card title="성분·표기·규제 점검" subtitle="제품 단위 · 모든 평가 차수 공통">
+            <ComplianceChecklist
+              productId={a.productId}
+              checks={a.product.complianceChecks.map((c) => ({
+                item: c.item,
+                status: c.status,
+                note: c.note,
+                checkedAt: c.checkedAt ? fmtDate(c.checkedAt) : null,
+              }))}
+            />
           </Card>
 
           <Card title="일본 검색 수요 합산">
