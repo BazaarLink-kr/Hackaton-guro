@@ -2,11 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { OrderEditor } from "@/components/order-editor";
 import { QuoteEditor } from "@/components/quote-editor";
 import { Card, DbNotice, LoadingText, fmtDate } from "@/components/ui";
-import { dateOnly } from "@/lib/assessments";
+import { dateOnly, kstDate } from "@/lib/assessments";
+import { getOutreachDeal, toOrderView } from "@/lib/deals";
+import { QUOTE_LABEL, formatMoney } from "@/lib/domain/deal";
 import { CHANNEL_LABEL, REPLY_LABEL, RESPONSE_LABEL, STAGE_LABEL, deriveOutreachStage } from "@/lib/domain/outreach";
-import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { isDatabaseConfigured } from "@/lib/prisma";
 
 export default function OutreachPage({ params }: PageProps<"/outreach/[id]">) {
   return (
@@ -14,17 +17,6 @@ export default function OutreachPage({ params }: PageProps<"/outreach/[id]">) {
       <OutreachDetail params={params} />
     </Suspense>
   );
-}
-
-function getOutreachDeal(id: string) {
-  return prisma.outreachLog.findUnique({
-    where: { id },
-    include: {
-      buyer: { include: { segment: true } },
-      assessment: { select: { id: true, version: true, product: { select: { id: true, name: true } } } },
-      quotes: { orderBy: { createdAt: "desc" } },
-    },
-  });
 }
 
 async function OutreachDetail({ params }: Pick<PageProps<"/outreach/[id]">, "params">) {
@@ -103,6 +95,25 @@ async function OutreachDetail({ params }: Pick<PageProps<"/outreach/[id]">, "par
                 status: q.status,
                 note: q.note,
                 updatedAt: fmtDate(q.updatedAt),
+              }))}
+            />
+          </Card>
+
+          <Card
+            title={`발주·대금 회수 (${o.orders.length})`}
+            subtitle="입금 상태는 청구액·입금 기록·입금 예정일로 자동 판정합니다."
+          >
+            <OrderEditor
+              outreachId={o.id}
+              today={kstDate(new Date())}
+              orders={o.orders.map(toOrderView)}
+              quotes={o.quotes.map((q) => ({
+                id: q.id,
+                unitPrice: q.unitPrice === null ? null : Number(q.unitPrice),
+                currency: q.currency,
+                label: `${QUOTE_LABEL[q.status]} · ${q.unitPrice === null ? "단가 미입력" : formatMoney(Number(q.unitPrice), q.currency)}${
+                  q.moq !== null ? ` · MOQ ${q.moq}` : ""
+                }`,
               }))}
             />
           </Card>

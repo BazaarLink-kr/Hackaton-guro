@@ -258,6 +258,7 @@ model OutreachLog {
   parent         OutreachLog?     @relation("FollowUp", fields: [parentId], references: [id], onDelete: SetNull)
   followUps      OutreachLog[]    @relation("FollowUp")
   quotes         Quote[]
+  orders         Order[]
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -291,4 +292,42 @@ model Quote {
   note         String? // 협의 메모
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
+
+  orders Order[]
+}
+
+// ───────────────────────── 6단계: 발주·선적·대금 회수 ─────────────────────────
+
+/// 발주 1건 (같은 바이어×제품의 2번째 이후 발주 = 재발주, 7단계 주기 계산에 사용)
+/// 대금 상태(청구 전/청구됨/일부 입금/입금 완료/연체)는 저장하지 않고 청구액·입금·기한에서 파생
+model Order {
+  id            String      @id @default(cuid())
+  outreachId    String
+  outreach      OutreachLog @relation(fields: [outreachId], references: [id], onDelete: Cascade)
+  quoteId       String?
+  quote         Quote?      @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  quantity      Int
+  unitPrice     Decimal?    @db.Decimal(14, 2)
+  currency      String      @default("JPY")
+  orderedAt     DateTime    @db.Date // 발주 확정일
+  shippedAt     DateTime?   @db.Date // 출고(선적)일
+  invoiceAmount Decimal?    @db.Decimal(14, 2) // 청구액
+  invoicedAt    DateTime?   @db.Date
+  dueDate       DateTime?   @db.Date // 입금 예정일
+  note          String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  payments PaymentRecord[]
+}
+
+/// 입금 1건 (실수령일·금액)
+model PaymentRecord {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount     Decimal  @db.Decimal(14, 2)
+  receivedAt DateTime @db.Date
+  note       String?
+  createdAt  DateTime @default(now())
 }
