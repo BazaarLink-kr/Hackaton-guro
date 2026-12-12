@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { PaymentBadge } from "@/components/order-editor";
+import { ReorderTable, reorderCycles } from "@/components/reorder-table";
 import { Card, DbNotice, LoadingText, PageTitle } from "@/components/ui";
 import { kstDate } from "@/lib/assessments";
 import { listOrders, toOrderView } from "@/lib/deals";
@@ -79,6 +80,10 @@ async function Orders({ searchParams }: Pick<Props, "searchParams">) {
           </div>
         ))}
       </div>
+
+      <Card title="재발주 주기" subtitle="바이어×제품별 발주 이력에서 계산 — 리마인드가 급한 순">
+        <ReorderTable cycles={reorderCycles(records, today)} />
+      </Card>
 
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="w-14 text-zinc-500">입금 상태</span>

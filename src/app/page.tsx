@@ -3,6 +3,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ActivityCharts, type TopSku } from "@/components/activity-charts";
 import { OutreachSummaryTable } from "@/components/outreach-summary-table";
+import { ReorderTable, reorderCycles } from "@/components/reorder-table";
+import { listOrders } from "@/lib/deals";
 import { CheckRepliesButton } from "@/components/check-replies-button";
 import { RecentAssessmentsPopup, type SkuItem } from "@/components/sku-score-drawer";
 import { Card, DbNotice, InfoTip, LoadingText, fmtDate } from "@/components/ui";
@@ -96,11 +98,12 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
       </>
     );
 
-  const [src, assessments, outreaches, activity] = await Promise.all([
+  const [src, assessments, outreaches, activity, orders] = await Promise.all([
     kpiSource(),
     listAssessments(),
     listOutreaches(),
     activitySource(),
+    listOrders(),
   ]);
   const today = kstDate(new Date());
   const kpi = computeKpi(src.scores, src.outreaches, today);
@@ -130,6 +133,8 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
   return (
     <>
       <KpiStrip kpi={kpi} totalOutreach={src.outreaches.length} recent={items} />
+
+      <ReorderReminders orders={orders} today={today} />
 
       <Card
         title="제안 상황 Summary"
@@ -210,5 +215,24 @@ function KpiStrip({ kpi, totalOutreach, recent }: { kpi: DashboardKpi; totalOutr
         </div>
       ))}
     </div>
+  );
+}
+
+/** 재발주 예상일이 지났거나 14일 이내인 바이어×제품 (없으면 표시 안 함) */
+function ReorderReminders({ orders, today }: { orders: Awaited<ReturnType<typeof listOrders>>; today: string }) {
+  const due = reorderCycles(orders, today).filter((c) => c.cycle.status === "DUE" || c.cycle.status === "UPCOMING");
+  if (due.length === 0) return null;
+  return (
+    <Card
+      title={`재발주 리마인드 (${due.length})`}
+      subtitle="과거 발주 간격으로 본 예상 재발주일이 지났거나 다가온 바이어"
+      actions={
+        <Link href="/orders" className="text-sm font-medium hover:underline">
+          수주·회수
+        </Link>
+      }
+    >
+      <ReorderTable cycles={due} />
+    </Card>
   );
 }
