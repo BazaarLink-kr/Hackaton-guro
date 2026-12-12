@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
-import { buyerSchema, type BuyerFormInput } from "@/lib/domain/outreach";
+import { buyerSchema, segmentSchema, type BuyerFormInput, type SegmentFormInput } from "@/lib/domain/outreach";
 import { parseBuyerCsv, toBuyerInput } from "@/lib/domain/buyer-csv";
 import type { ActionResult } from "@/app/assessments/actions";
 
@@ -24,6 +24,25 @@ export async function saveBuyer(id: string | null, raw: BuyerFormInput): Promise
 
   revalidatePath("/buyers");
   redirect("/buyers");
+}
+
+/** 세그먼트 등록(id=null) 또는 수정 — 같은 화면에 머무름 */
+export async function saveSegment(id: string | null, raw: SegmentFormInput): Promise<ActionResult> {
+  if (!isDatabaseConfigured) return { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
+  const parsed = segmentSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => i.message) };
+
+  const dup = await prisma.buyerSegment.findFirst({
+    where: { name: parsed.data.name, ...(id ? { NOT: { id } } : {}) },
+    select: { id: true },
+  });
+  if (dup) return { ok: false, errors: ["같은 이름의 세그먼트가 이미 있습니다."] };
+
+  if (id) await prisma.buyerSegment.update({ where: { id }, data: parsed.data });
+  else await prisma.buyerSegment.create({ data: parsed.data });
+
+  revalidatePath("/buyers", "layout");
+  return { ok: true, message: id ? "수정했습니다." : "등록했습니다." };
 }
 
 export type ImportMode = "skip" | "overwrite";

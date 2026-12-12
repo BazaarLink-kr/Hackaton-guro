@@ -6,6 +6,7 @@ import { createOutreach } from "@/app/outreach/actions";
 import { inputCls } from "@/components/input-styles";
 import { SEND_LABEL, SEND_STATUSES, type SendStatus } from "@/lib/domain/outreach";
 import { findPlaceholders, gmailComposeUrl, mailtoUrl } from "@/lib/domain/compose";
+import type { BuyerMatch } from "@/lib/domain/segment-match";
 
 type BuyerOption = {
   id: string;
@@ -24,10 +25,13 @@ export function OutreachRecorder({
   assessmentId,
   buyers,
   jaDraft = null,
+  recommended = [],
 }: {
   assessmentId: string;
   buyers: BuyerOption[];
   jaDraft?: JaDraft | null;
+  /** 2단계 세그먼트 매칭 결과 (상위 몇 명) — 누르면 대상 바이어로 선택 */
+  recommended?: BuyerMatch[];
 }) {
   const [buyerId, setBuyerId] = useState("");
   const [sendStatus, setSendStatus] = useState<SendStatus>("DRAFT_READY");
@@ -68,6 +72,40 @@ export function OutreachRecorder({
 
   return (
     <div className="flex flex-col gap-3">
+      {recommended.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+            추천 바이어 <span className="font-normal text-zinc-500">— 세그먼트 우선순위·선호·적합도 메모 기준, 누르면 선택</span>
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {recommended.map((m) => (
+              <button
+                key={m.buyerId}
+                type="button"
+                title={m.reasons.join(" · ")}
+                onClick={() => {
+                  setBuyerId(m.buyerId);
+                  setOpened(false);
+                }}
+                className={`rounded-lg border px-2.5 py-1 text-left text-xs ${
+                  buyerId === m.buyerId
+                    ? "border-violet-500 bg-violet-50 dark:bg-violet-950"
+                    : "border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                }`}
+              >
+                <span className="font-semibold">
+                  [{m.priority}] {m.companyName}
+                </span>
+                <span className="block text-zinc-500">
+                  {m.reasons.slice(1).join(" · ") || m.segmentName}
+                  {m.alreadyProposed && <span className="text-amber-700 dark:text-amber-400"> · 이 제품 제안 이력 있음</span>}
+                  {!m.hasEmail && <span className="text-zinc-400"> · 이메일 미등록</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
         <select
           className={inputCls}

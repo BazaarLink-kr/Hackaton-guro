@@ -31,6 +31,9 @@ export default function BuyersPage({ searchParams }: Props) {
           <Link href="/buyers/import" className={pillSecondary}>
             CSV 일괄 등록
           </Link>
+          <Link href="/buyers/segments" className={pillSecondary}>
+            세그먼트 관리
+          </Link>
         </div>
       </div>
       <Suspense fallback={<LoadingText />}>

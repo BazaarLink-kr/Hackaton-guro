@@ -99,6 +99,16 @@ export const buyerSchema = z.object({
 });
 export type BuyerFormInput = z.input<typeof buyerSchema>;
 
+export const segmentSchema = z.object({
+  name: z.string().trim().min(1, "세그먼트 이름을 입력하세요.").max(100),
+  channelType: z.enum(CHANNEL_TYPES, "채널 유형을 선택하세요."),
+  priority: z.enum(PRIORITIES, "우선순위를 선택하세요."),
+  categoryPreference: optText(200),
+  description: optText(500),
+  targetFitNote: optText(1000),
+});
+export type SegmentFormInput = z.input<typeof segmentSchema>;
+
 export const outreachCreateSchema = z.object({
   assessmentId: z.string().min(1),
   buyerId: z.string().min(1, "바이어를 선택하세요."),

@@ -12,12 +12,14 @@ import {
   getAssessment,
   listBuyers,
   listOutreaches,
+  proposedBuyerIds,
   scoreOf,
   toInput,
   toOutreachRow,
 } from "@/lib/assessments";
 import { aggregateKeywords, selectAppealKeywords } from "@/lib/domain/keywords";
-import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL, categoryKo } from "@/lib/domain/types";
+import { matchBuyersForProduct } from "@/lib/domain/segment-match";
+import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL, categoryKo, toCategory } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 export default function AssessmentPage({ params }: PageProps<"/assessments/[id]">) {
@@ -44,7 +46,20 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
   const appeal = selectAppealKeywords(input.keywords);
   const appealSet = new Set(appeal.rows.map((r) => r.keyword));
   const drafts = draftsByLanguage(a);
-  const [buyers, outreaches] = await Promise.all([listBuyers(), listOutreaches({ assessmentId: a.id })]);
+  const [buyers, outreaches, proposed] = await Promise.all([
+    listBuyers(),
+    listOutreaches({ assessmentId: a.id }),
+    proposedBuyerIds(a.productId),
+  ]);
+  const recommended = matchBuyersForProduct(
+    {
+      category: toCategory(a.product.category),
+      hasKoreaRecord: a.oliveYoungRank !== null || a.reviewCount !== null || a.monthlySales !== null,
+      hasTrendSignal: !!(a.trendNote || a.newsLine),
+    },
+    buyers,
+    proposed,
+  ).slice(0, 5);
   const toView = (list: typeof a.drafts): DraftView[] =>
     list.map((d) => ({
       id: d.id,
@@ -169,6 +184,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                       }
                     : null
                 }
+                recommended={recommended}
               />
               {outreaches.length > 0 && (
                 <OutreachSummaryTable rows={outreaches.map(toOutreachRow)} showFilters={false} showProduct={false} />

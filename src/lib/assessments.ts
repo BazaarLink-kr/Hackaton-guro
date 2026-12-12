@@ -68,8 +68,23 @@ export function listBuyerSegments(filter: { channel?: ChannelType; priority?: Pr
 export function listBuyers() {
   return prisma.buyer.findMany({
     orderBy: [{ segment: { priority: "asc" } }, { companyName: "asc" }],
-    select: { id: true, companyName: true, email: true, segment: { select: { name: true, priority: true } } },
+    select: {
+      id: true,
+      companyName: true,
+      email: true,
+      segment: { select: { name: true, priority: true, categoryPreference: true, targetFitNote: true } },
+    },
   });
+}
+
+/** 이 제품(모든 평가 차수)으로 이미 제안 기록이 있는 바이어 */
+export async function proposedBuyerIds(productId: string) {
+  const rows = await prisma.outreachLog.findMany({
+    where: { assessment: { productId } },
+    select: { buyerId: true },
+    distinct: ["buyerId"],
+  });
+  return rows.map((r) => r.buyerId);
 }
 
 export function getBuyer(id: string) {

@@ -151,6 +151,7 @@ model BuyerSegment {
   categoryPreference String?
   priority           BuyerPriority
   description        String?
+  targetFitNote      String? // 세그먼트별 타겟 적합도 메모 (어떤 제품·근거가 잘 맞는지)
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
 
