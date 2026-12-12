@@ -82,7 +82,7 @@ async function Insights() {
       <p className="text-sm text-zinc-500">
         발송 제안 {sentCount}건 기준. 그룹 표본이 {MIN_SAMPLE}건 미만이면 비율 차이를 결론으로 쓰기 어렵습니다(표본 부족 표시).
       </p>
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-6">
         {DIMENSIONS.map((d) => (
           <Card key={d.title} title={d.title} subtitle={d.subtitle}>
             <FunnelTable funnels={aggregateFunnel(rows, d.group)} label={d.label} />
@@ -97,7 +97,7 @@ function FunnelTable({ funnels, label = (k) => k }: { funnels: Funnel[]; label?:
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] text-sm">
-        <thead className="text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+        <thead className="whitespace-nowrap text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
           <tr>
             <th className="py-2">그룹</th>
             <th className="py-2 text-right">발송</th>
@@ -113,7 +113,7 @@ function FunnelTable({ funnels, label = (k) => k }: { funnels: Funnel[]; label?:
             const small = f.sent < MIN_SAMPLE;
             return (
               <tr key={f.key} className="border-t border-zinc-100 dark:border-zinc-800">
-                <td className="py-2 pr-2">
+                <td className="whitespace-nowrap py-2 pr-2">
                   {label(f.key)}
                   {small && <span className="ml-1 rounded bg-zinc-100 px-1 text-[10px] text-zinc-500 dark:bg-zinc-800">표본 부족</span>}
                 </td>
