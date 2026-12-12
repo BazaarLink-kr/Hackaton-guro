@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aggregateKeywords, selectAppealKeywords } from "./keywords";
-import { buyerSchema, computeKpi } from "./outreach";
+import { buyerSchema, computeKpi, deriveOutreachStage, outreachUpdateSchema, replyStatusForResponse } from "./outreach";
 import { CATEGORY_HOOK, HEADLINE, findHangulLines, generateJa } from "./proposal-ja";
 import { generateKo } from "./proposal-ko";
 import { scoreAssessment } from "./scoring";
@@ -248,6 +248,10 @@ describe("computeKpi", () => {
       repliedCount: 0,
       awaitingCount: 0,
       followUpNeededCount: 0,
+      interestedCount: 0,
+      sampleRequestedCount: 0,
+      declinedCount: 0,
+      actionDueCount: 0,
     });
   });
 
@@ -262,6 +266,44 @@ describe("computeKpi", () => {
       ],
     );
     expect(k).toMatchObject({ avgScore: 71, sentCount: 3, repliedCount: 1, awaitingCount: 2, followUpNeededCount: 2 });
+  });
+
+  it("반응·다음 액션 예정 건수", () => {
+    const base = { sendStatus: "SENT" as const, replyStatus: "REPLIED" as const, followUpStatus: null };
+    const k = computeKpi(
+      [],
+      [
+        { ...base, responseType: "INTERESTED", nextActionDate: "2026-12-10" },
+        { ...base, responseType: "SAMPLE_REQUESTED", nextActionDate: "2026-12-12" },
+        { ...base, responseType: "DECLINED", nextActionDate: "2026-12-01" },
+        { ...base, responseType: null, nextActionDate: "2026-12-20" },
+      ],
+      "2026-12-12",
+    );
+    expect(k).toMatchObject({ interestedCount: 1, sampleRequestedCount: 1, declinedCount: 1, actionDueCount: 2 });
+  });
+});
+
+describe("deriveOutreachStage", () => {
+  it("저장 필드에서 spec 4단계 상태를 파생한다", () => {
+    expect(deriveOutreachStage({ sendStatus: "DRAFT_READY", replyStatus: "REPLIED", responseType: "INTERESTED" })).toBe("NOT_SENT");
+    expect(deriveOutreachStage({ sendStatus: "SENT", replyStatus: "UNKNOWN" })).toBe("SENT");
+    expect(deriveOutreachStage({ sendStatus: "SENT", replyStatus: "WAITING" })).toBe("SENT");
+    expect(deriveOutreachStage({ sendStatus: "SENT", replyStatus: "REPLIED" })).toBe("REPLIED_UNCLASSIFIED");
+    expect(deriveOutreachStage({ sendStatus: "SENT", replyStatus: "NO_REPLY" })).toBe("NO_RESPONSE");
+    expect(deriveOutreachStage({ sendStatus: "SENT", replyStatus: "REPLIED", responseType: "SAMPLE_REQUESTED" })).toBe("SAMPLE_REQUESTED");
+  });
+
+  it("반응을 고르면 회신 상태가 맞춰진다", () => {
+    expect(replyStatusForResponse("INTERESTED")).toBe("REPLIED");
+    expect(replyStatusForResponse("NO_RESPONSE")).toBe("NO_REPLY");
+    expect(replyStatusForResponse(null)).toBeUndefined();
+  });
+
+  it("업데이트 스키마: 빈 날짜는 null", () => {
+    expect(outreachUpdateSchema.parse({ id: "x", nextActionDate: "" }).nextActionDate).toBeNull();
+    expect(outreachUpdateSchema.parse({ id: "x", nextActionDate: "2026-12-20" }).nextActionDate).toBe("2026-12-20");
+    expect(outreachUpdateSchema.safeParse({ id: "x", nextActionDate: "12/20" }).success).toBe(false);
   });
 });
 

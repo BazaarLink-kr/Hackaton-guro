@@ -6,7 +6,7 @@ import { OutreachSummaryTable } from "@/components/outreach-summary-table";
 import { CheckRepliesButton } from "@/components/check-replies-button";
 import { RecentAssessmentsPopup, type SkuItem } from "@/components/sku-score-drawer";
 import { Card, DbNotice, InfoTip, LoadingText, fmtDate } from "@/components/ui";
-import { activitySource, kpiSource, listAssessments, listOutreaches, scoreOf, toOutreachRow } from "@/lib/assessments";
+import { activitySource, kpiSource, kstDate, listAssessments, listOutreaches, scoreOf, toOutreachRow } from "@/lib/assessments";
 import { computeKpi, type DashboardKpi } from "@/lib/domain/outreach";
 import { categoryKo } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -102,7 +102,8 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
     listOutreaches(),
     activitySource(),
   ]);
-  const kpi = computeKpi(src.scores, src.outreaches);
+  const today = kstDate(new Date());
+  const kpi = computeKpi(src.scores, src.outreaches, today);
 
   const items: SkuItem[] = assessments.map((a) => ({
     id: a.id,
@@ -143,7 +144,7 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
           </div>
         }
       >
-        <OutreachSummaryTable rows={outreaches.map(toOutreachRow)} />
+        <OutreachSummaryTable rows={outreaches.map(toOutreachRow)} today={today} />
       </Card>
     </>
   );
@@ -171,14 +172,16 @@ function KpiStrip({ kpi, totalOutreach, recent }: { kpi: DashboardKpi; totalOutr
       sub: "회신 수신",
       info: "회신 상태가 '회신 수신'인 제안",
       value: kpi.repliedCount,
-      foot: `미회신 ${kpi.awaitingCount}건`,
+      foot: `미회신 ${kpi.awaitingCount}건 · 관심 ${kpi.interestedCount} · 샘플 ${kpi.sampleRequestedCount} · 거절 ${kpi.declinedCount}`,
     },
     {
       label: "신규 제안 필요",
       sub: "후속 제안 대상",
       info: "신규 제안 상태가 '신규 제안 필요'인 제안",
       value: kpi.followUpNeededCount,
-      foot: kpi.followUpNeededCount > 0 ? "신규 제안 화면에서 작성" : "대상 없음",
+      foot:
+        (kpi.actionDueCount > 0 ? `오늘까지 액션 예정 ${kpi.actionDueCount}건 · ` : "") +
+        (kpi.followUpNeededCount > 0 ? "신규 제안 화면에서 작성" : "대상 없음"),
       href: kpi.followUpNeededCount > 0 ? "/follow-ups" : undefined,
     },
   ];

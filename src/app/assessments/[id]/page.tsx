@@ -11,6 +11,7 @@ import { OutreachSummaryTable } from "@/components/outreach-summary-table";
 import {
   draftsByLanguage,
   getAssessment,
+  kstDate,
   listBuyers,
   listOutreaches,
   proposedBuyerIds,
@@ -200,7 +201,12 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                 recommended={recommended}
               />
               {outreaches.length > 0 && (
-                <OutreachSummaryTable rows={outreaches.map(toOutreachRow)} showFilters={false} showProduct={false} />
+                <OutreachSummaryTable
+                  rows={outreaches.map(toOutreachRow)}
+                  showFilters={false}
+                  showProduct={false}
+                  today={kstDate(new Date())}
+                />
               )}
             </div>
           </Card>

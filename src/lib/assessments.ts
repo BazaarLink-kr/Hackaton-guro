@@ -119,9 +119,14 @@ export function getOutreach(id: string) {
 export async function kpiSource() {
   const [scores, outreaches] = await Promise.all([
     prisma.demandAssessment.findMany({ select: { score: true } }),
-    prisma.outreachLog.findMany({ select: { sendStatus: true, replyStatus: true, followUpStatus: true } }),
+    prisma.outreachLog.findMany({
+      select: { sendStatus: true, replyStatus: true, followUpStatus: true, responseType: true, nextActionDate: true },
+    }),
   ]);
-  return { scores: scores.map((s) => s.score), outreaches };
+  return {
+    scores: scores.map((s) => s.score),
+    outreaches: outreaches.map((o) => ({ ...o, nextActionDate: dateOnly(o.nextActionDate) })),
+  };
 }
 
 export function scoreOf(record: { scoreBreakdown: Prisma.JsonValue }): ScoreResult {
@@ -201,9 +206,14 @@ export function toOutreachRow(o: OutreachRecord): OutreachRow {
       ? { at: fmtDate(o.repliedAt), from: o.replyFrom, subject: o.replySubject, snippet: o.replySnippet }
       : null,
     followUpStatus: o.followUpStatus,
+    responseType: o.responseType,
+    nextActionDate: dateOnly(o.nextActionDate),
     isFollowUp: o.parentId !== null,
   };
 }
+
+/** @db.Date 컬럼 → YYYY-MM-DD (UTC 자정으로 저장됨) */
+export const dateOnly = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
 /** KST 기준 YYYY-MM-DD */
 export const kstDate = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });

@@ -222,6 +222,14 @@ enum FollowUpStatus {
   NEEDS_INFO // 보완 필요
 }
 
+/// 4단계: 바이어 반응 (회신 수신 여부와 별개로 사람이 판정)
+enum ResponseType {
+  INTERESTED // 관심
+  SAMPLE_REQUESTED // 샘플·자료 요청
+  DECLINED // 거절·보류
+  NO_RESPONSE // 무응답
+}
+
 /// 어떤 바이어에게 어떤 평가·초안 버전으로 제안했는지, 회신·신규 제안 여부 기록
 model OutreachLog {
   id             String           @id @default(cuid())
@@ -236,6 +244,8 @@ model OutreachLog {
   sentAt         DateTime?
   replyStatus    ReplyStatus      @default(UNKNOWN)
   followUpStatus FollowUpStatus? // null = 미정
+  responseType   ResponseType? // null = 미분류
+  nextActionDate DateTime?        @db.Date // 다음 액션(후속 연락·샘플 발송 등) 예정일
   notes          String?
   // 회신 자동 기록 (IMAP 받은편지함 확인으로 채움, 첫 회신 1통)
   repliedAt      DateTime?

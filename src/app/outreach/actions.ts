@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
-import { outreachCreateSchema, outreachUpdateSchema } from "@/lib/domain/outreach";
+import { outreachCreateSchema, outreachUpdateSchema, replyStatusForResponse } from "@/lib/domain/outreach";
 import type { ActionResult } from "@/app/assessments/actions";
 
 const DB_ERROR: ActionResult = { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
@@ -46,7 +46,12 @@ export async function updateOutreach(raw: unknown): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
   const parsed = outreachUpdateSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: ["잘못된 상태 값입니다."] };
-  const { id, ...data } = parsed.data;
+  const { id, nextActionDate, ...data } = parsed.data;
+  // 반응을 고르면 회신 상태도 맞춤 (회신 상태를 함께 보낸 경우는 그 값 우선)
+  if (data.responseType !== undefined && data.replyStatus === undefined) {
+    const r = replyStatusForResponse(data.responseType);
+    if (r) data.replyStatus = r;
+  }
 
   const current = await prisma.outreachLog.findUnique({
     where: { id },
@@ -58,6 +63,7 @@ export async function updateOutreach(raw: unknown): Promise<ActionResult> {
     where: { id },
     data: {
       ...data,
+      ...(nextActionDate !== undefined ? { nextActionDate: nextActionDate ? new Date(`${nextActionDate}T00:00:00Z`) : null } : {}),
       // 처음 '발송 기록됨'으로 바뀔 때 발송 시각 기록
       ...(data.sendStatus === "SENT" && !current.sentAt ? { sentAt: new Date() } : {}),
       ...(data.sendStatus === "DRAFT_READY" ? { sentAt: null } : {}),

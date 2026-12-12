@@ -15,6 +15,14 @@ import {
   type FollowUpStatus,
   type ReplyStatus,
   type SendStatus,
+  OUTREACH_STAGES,
+  RESPONSE_LABEL,
+  RESPONSE_TYPES,
+  STAGE_LABEL,
+  deriveOutreachStage,
+  isActionDue,
+  type OutreachStage,
+  type ResponseType,
 } from "@/lib/domain/outreach";
 import { COMPLIANCE_LABEL, type ComplianceStatus } from "@/lib/domain/compliance";
 
@@ -42,7 +50,18 @@ export type OutreachRow = {
   /** IMAP으로 자동 기록된 회신 (없으면 null) */
   reply: { at: string; from: string | null; subject: string | null; snippet: string | null } | null;
   followUpStatus: FollowUpStatus | null;
+  responseType: ResponseType | null;
+  /** YYYY-MM-DD */
+  nextActionDate: string | null;
   isFollowUp: boolean;
+};
+
+const RESPONSE_TONE: Record<ResponseType | "NONE", string> = {
+  NONE: "text-zinc-500",
+  INTERESTED: "text-emerald-600 font-medium",
+  SAMPLE_REQUESTED: "text-violet-700 font-medium",
+  DECLINED: "text-zinc-500 line-through",
+  NO_RESPONSE: "text-red-600",
 };
 
 const REPLY_TONE: Record<ReplyStatus, string> = {
@@ -61,6 +80,7 @@ const FOLLOW_TONE: Record<FollowUpStatus | "NONE", string> = {
 
 type ReplyFilter = ReplyStatus | "ALL";
 type FollowFilter = FollowUpStatus | "NONE" | "ALL";
+type StageFilter = OutreachStage | "DUE" | "ALL";
 
 /**
  * 제안 상황 Summary: 대상 바이어, 초안 제목·버전, 발송 상태, 회신 여부, 신규 제안 필요 여부.
@@ -70,11 +90,15 @@ export function OutreachSummaryTable({
   rows,
   showFilters = true,
   showProduct = true,
+  today = "",
 }: {
   rows: OutreachRow[];
   showFilters?: boolean;
   showProduct?: boolean;
+  /** KST 오늘(YYYY-MM-DD) — 다음 액션 일자 경과 강조용, 비우면 강조 안 함 */
+  today?: string;
 }) {
+  const [stage, setStage] = useState<StageFilter>("ALL");
   const [reply, setReply] = useState<ReplyFilter>("ALL");
   const [follow, setFollow] = useState<FollowFilter>("ALL");
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -85,10 +109,12 @@ export function OutreachSummaryTable({
     () =>
       rows.filter(
         (r) =>
+          (stage === "ALL" ||
+            (stage === "DUE" ? !!today && isActionDue(r, today) : deriveOutreachStage(r) === stage)) &&
           (reply === "ALL" || r.replyStatus === reply) &&
           (follow === "ALL" || (r.followUpStatus ?? "NONE") === follow),
       ),
-    [rows, reply, follow],
+    [rows, stage, reply, follow, today],
   );
 
   function update(id: string, patch: Record<string, string | null>) {
@@ -115,6 +141,16 @@ export function OutreachSummaryTable({
       {showFilters && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <FilterSelect
+            label="단계"
+            value={stage}
+            onChange={(v) => setStage(v as StageFilter)}
+            options={[
+              ["ALL", "전체"],
+              ...OUTREACH_STAGES.map((s) => [s, STAGE_LABEL[s]] as const),
+              ...(today ? ([["DUE", "오늘까지 액션 예정"]] as const) : []),
+            ]}
+          />
+          <FilterSelect
             label="회신"
             value={reply}
             onChange={(v) => setReply(v as ReplyFilter)}
@@ -138,13 +174,14 @@ export function OutreachSummaryTable({
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] text-sm">
+        <table className="w-full min-w-[1040px] text-sm">
           <thead className="text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
             <tr>
               <th className="py-2">대상 바이어</th>
               <th className="py-2">제안 (초안 제목 · 버전)</th>
               <th className="py-2">발송 상태</th>
               <th className="py-2">회신</th>
+              <th className="py-2">반응 · 다음 액션</th>
               <th className="py-2">신규 제안</th>
               <th className="py-2" />
             </tr>
@@ -200,6 +237,26 @@ export function OutreachSummaryTable({
                       </div>
                     </details>
                   )}
+                </td>
+                <td className="py-2.5 pr-3">
+                  <StatusSelect
+                    value={r.responseType ?? ""}
+                    options={[["", "미분류"], ...RESPONSE_TYPES.map((s) => [s, RESPONSE_LABEL[s]] as const)]}
+                    onChange={(v) => update(r.id, { responseType: v || null })}
+                    className={RESPONSE_TONE[r.responseType ?? "NONE"]}
+                  />
+                  <input
+                    type="date"
+                    aria-label="다음 액션 일자"
+                    defaultValue={r.nextActionDate ?? ""}
+                    key={r.nextActionDate ?? ""}
+                    onBlur={(e) => {
+                      if (e.target.value !== (r.nextActionDate ?? "")) update(r.id, { nextActionDate: e.target.value || null });
+                    }}
+                    className={`block rounded-md border border-transparent bg-transparent text-xs hover:border-zinc-300 dark:hover:border-zinc-700 ${
+                      today && isActionDue(r, today) ? "font-semibold text-red-600" : "text-zinc-500"
+                    }`}
+                  />
                 </td>
                 <td className="py-2.5 pr-3">
                   <StatusSelect

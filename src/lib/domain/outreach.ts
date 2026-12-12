@@ -22,6 +22,69 @@ export const FOLLOW_UP_LABEL: Record<FollowUpStatus, string> = {
   NEEDS_INFO: "보완 필요",
 };
 
+// ───────── 4단계: 바이어 반응 (회신 수신 여부와 별개로 사람이 판정) ─────────
+
+export const RESPONSE_TYPES = ["INTERESTED", "SAMPLE_REQUESTED", "DECLINED", "NO_RESPONSE"] as const;
+export type ResponseType = (typeof RESPONSE_TYPES)[number];
+export const RESPONSE_LABEL: Record<ResponseType, string> = {
+  INTERESTED: "관심",
+  SAMPLE_REQUESTED: "샘플·자료 요청",
+  DECLINED: "거절·보류",
+  NO_RESPONSE: "무응답",
+};
+
+/** spec 4단계 발송·회신 상태 — 저장 필드(sendStatus·replyStatus·responseType)에서 파생 */
+export const OUTREACH_STAGES = [
+  "NOT_SENT",
+  "SENT",
+  "REPLIED_UNCLASSIFIED",
+  "REPLIED_INTERESTED",
+  "SAMPLE_REQUESTED",
+  "DECLINED",
+  "NO_RESPONSE",
+] as const;
+export type OutreachStage = (typeof OUTREACH_STAGES)[number];
+export const STAGE_LABEL: Record<OutreachStage, string> = {
+  NOT_SENT: "미발송",
+  SENT: "발송·응답 대기",
+  REPLIED_UNCLASSIFIED: "회신 (반응 미분류)",
+  REPLIED_INTERESTED: "회신 · 관심",
+  SAMPLE_REQUESTED: "샘플·자료 요청",
+  DECLINED: "거절·보류",
+  NO_RESPONSE: "무응답",
+};
+
+export type StageInput = { sendStatus: SendStatus; replyStatus: ReplyStatus; responseType?: ResponseType | null };
+
+export function deriveOutreachStage(o: StageInput): OutreachStage {
+  if (o.sendStatus !== "SENT") return "NOT_SENT";
+  switch (o.responseType) {
+    case "INTERESTED":
+      return "REPLIED_INTERESTED";
+    case "SAMPLE_REQUESTED":
+      return "SAMPLE_REQUESTED";
+    case "DECLINED":
+      return "DECLINED";
+    case "NO_RESPONSE":
+      return "NO_RESPONSE";
+  }
+  if (o.replyStatus === "REPLIED") return "REPLIED_UNCLASSIFIED";
+  if (o.replyStatus === "NO_REPLY") return "NO_RESPONSE";
+  return "SENT";
+}
+
+/** 반응을 고르면 회신 상태도 맞춰 준다 (관심·샘플·거절 = 회신 수신, 무응답 = 미회신) */
+export function replyStatusForResponse(r: ResponseType | null): ReplyStatus | undefined {
+  if (r === "NO_RESPONSE") return "NO_REPLY";
+  if (r) return "REPLIED";
+  return undefined;
+}
+
+/** 다음 액션 일자가 오늘(YYYY-MM-DD) 이전·당일이고 종료(거절) 상태가 아니면 처리 대상 */
+export function isActionDue(o: StageInput & { nextActionDate?: string | null }, today: string): boolean {
+  return !!o.nextActionDate && o.nextActionDate <= today && deriveOutreachStage(o) !== "DECLINED";
+}
+
 export const CHANNEL_TYPES = [
   "WHOLESALER",
   "DISTRIBUTOR_TRADER",
@@ -45,6 +108,9 @@ export type OutreachKpiInput = {
   sendStatus: SendStatus;
   replyStatus: ReplyStatus;
   followUpStatus: FollowUpStatus | null;
+  responseType?: ResponseType | null;
+  /** YYYY-MM-DD */
+  nextActionDate?: string | null;
 };
 
 export type DashboardKpi = {
@@ -56,10 +122,18 @@ export type DashboardKpi = {
   /** 발송 기록됐지만 회신 수신이 아닌 건 (미회신·회신 대기·미입력) */
   awaitingCount: number;
   followUpNeededCount: number;
+  /** 반응: 관심 / 샘플·자료 요청 / 거절·보류 */
+  interestedCount: number;
+  sampleRequestedCount: number;
+  declinedCount: number;
+  /** 다음 액션 일자가 오늘까지인 건 */
+  actionDueCount: number;
 };
 
-export function computeKpi(scores: number[], outreaches: OutreachKpiInput[]): DashboardKpi {
+export function computeKpi(scores: number[], outreaches: OutreachKpiInput[], today = ""): DashboardKpi {
   const sent = outreaches.filter((o) => o.sendStatus === "SENT");
+  const stages = outreaches.map(deriveOutreachStage);
+  const stageCount = (s: OutreachStage) => stages.filter((x) => x === s).length;
   return {
     assessmentCount: scores.length,
     avgScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
@@ -67,6 +141,10 @@ export function computeKpi(scores: number[], outreaches: OutreachKpiInput[]): Da
     repliedCount: outreaches.filter((o) => o.replyStatus === "REPLIED").length,
     awaitingCount: sent.filter((o) => o.replyStatus !== "REPLIED").length,
     followUpNeededCount: outreaches.filter((o) => o.followUpStatus === "NEEDED").length,
+    interestedCount: stageCount("REPLIED_INTERESTED"),
+    sampleRequestedCount: stageCount("SAMPLE_REQUESTED"),
+    declinedCount: stageCount("DECLINED"),
+    actionDueCount: today ? outreaches.filter((o) => isActionDue(o, today)).length : 0,
   };
 }
 
@@ -121,4 +199,11 @@ export const outreachUpdateSchema = z.object({
   sendStatus: z.enum(SEND_STATUSES).optional(),
   replyStatus: z.enum(REPLY_STATUSES).optional(),
   followUpStatus: z.enum(FOLLOW_UP_STATUSES).nullable().optional(),
+  responseType: z.enum(RESPONSE_TYPES).nullable().optional(),
+  nextActionDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional()
+    .or(z.literal("").transform(() => null)),
 });
