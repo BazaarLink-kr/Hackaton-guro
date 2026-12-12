@@ -33,11 +33,11 @@ export function ReorderTable({ cycles }: { cycles: ReturnType<typeof reorderCycl
       <table className="w-full min-w-[820px] text-sm">
         <thead className="text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
           <tr>
-            <th className="py-2">바이어 × 제품</th>
-            <th className="py-2 text-right">발주</th>
-            <th className="py-2">직전 발주 · 출고</th>
-            <th className="py-2">재발주 간격</th>
-            <th className="py-2 text-right">평균 수량</th>
+            <th className="py-2 pr-3">바이어 × 제품</th>
+            <th className="py-2 pr-3 text-right">발주</th>
+            <th className="py-2 pr-3">직전 발주 · 출고</th>
+            <th className="py-2 pr-3">재발주 간격</th>
+            <th className="py-2 pr-3 text-right">평균 수량</th>
             <th className="py-2">예상 다음 발주</th>
           </tr>
         </thead>

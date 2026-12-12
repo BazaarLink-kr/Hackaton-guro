@@ -148,14 +148,19 @@ function Receipts({ order }: { order: OrderView }) {
         </ul>
       )}
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        <input
-          className={`${inputCls} w-32 text-xs`}
-          inputMode="decimal"
-          placeholder={`입금액 (${order.currency})`}
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-        />
-        <input type="date" aria-label="입금일" className={`${inputCls} w-36 text-xs`} value={receivedAt} onChange={(e) => setReceivedAt(e.target.value)} />
+        {/* inputCls는 w-full이라 폭은 감싸는 요소로 고정 */}
+        <span className="w-36">
+          <input
+            className={`${inputCls} text-xs`}
+            inputMode="decimal"
+            placeholder={`입금액 (${order.currency})`}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </span>
+        <span className="w-40">
+          <input type="date" aria-label="입금일" className={`${inputCls} text-xs`} value={receivedAt} onChange={(e) => setReceivedAt(e.target.value)} />
+        </span>
         <button
           type="button"
           disabled={!amount || !receivedAt}

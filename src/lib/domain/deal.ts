@@ -33,6 +33,13 @@ export function formatMoney(amount: number | null, currency: string): string {
 
 const blankToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 
+/** 필수 숫자: 빈 값은 '입력하세요' 오류 (coerce는 null을 0으로 바꿔 최솟값 오류가 대신 나므로 쓰지 않음) */
+const requiredNumber = (message: string) =>
+  z.preprocess(
+    (v) => (v === "" || v === undefined || v === null ? undefined : typeof v === "string" ? Number(v) : v),
+    z.number(message),
+  );
+
 /** 0 이상 숫자 (소수 2자리까지) */
 export const optAmount = z.preprocess(
   blankToNull,
@@ -118,7 +125,7 @@ export function derivePayment(p: PaymentInput, today: string): PaymentSummary {
 export const orderSchema = z.object({
   outreachId: z.string().min(1),
   quoteId: z.preprocess(blankToNull, z.string().nullable()),
-  quantity: z.preprocess(blankToNull, z.coerce.number("수량을 입력하세요.").int("수량은 정수입니다.").min(1, "수량은 1 이상입니다.")),
+  quantity: requiredNumber("수량을 입력하세요.").pipe(z.number().int("수량은 정수입니다.").min(1, "수량은 1 이상입니다.")),
   unitPrice: optAmount,
   currency: z.enum(CURRENCIES),
   orderedAt: z.preprocess(blankToNull, z.string("발주일을 입력하세요.").regex(/^\d{4}-\d{2}-\d{2}$/, "발주일 형식을 확인하세요.")),
@@ -132,7 +139,7 @@ export type OrderFormInput = z.input<typeof orderSchema>;
 
 export const receiptSchema = z.object({
   orderId: z.string().min(1),
-  amount: z.preprocess(blankToNull, z.coerce.number("입금액을 입력하세요.").positive("입금액은 0보다 커야 합니다.")),
+  amount: requiredNumber("입금액을 입력하세요.").pipe(z.number().positive("입금액은 0보다 커야 합니다.")),
   receivedAt: z.preprocess(blankToNull, z.string("입금일을 입력하세요.").regex(/^\d{4}-\d{2}-\d{2}$/, "입금일 형식을 확인하세요.")),
   note: optText(500),
 });

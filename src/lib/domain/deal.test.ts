@@ -66,6 +66,16 @@ describe("orderSchema / receiptSchema", () => {
       invoiceAmount: null,
     });
   });
+  it("빈 필수 숫자는 '입력하세요' 메시지 (0으로 바뀌어 최솟값 오류가 나지 않게)", () => {
+    const msg = (r: { success: boolean; error?: { issues: { message: string }[] } }) => r.error?.issues.map((i) => i.message) ?? [];
+    expect(msg(orderSchema.safeParse({ outreachId: "o", currency: "JPY", quantity: "", orderedAt: "" }))).toEqual(
+      expect.arrayContaining(["수량을 입력하세요.", "발주일을 입력하세요."]),
+    );
+    expect(msg(orderSchema.safeParse({ outreachId: "o", currency: "JPY", quantity: "0", orderedAt: "2026-12-01" }))).toEqual(["수량은 1 이상입니다."]);
+    expect(msg(orderSchema.safeParse({ outreachId: "o", currency: "JPY", quantity: "abc", orderedAt: "2026-12-01" }))).toEqual(["수량을 입력하세요."]);
+    expect(msg(receiptSchema.safeParse({ orderId: "x", amount: "", receivedAt: "2026-12-01" }))).toEqual(["입금액을 입력하세요."]);
+  });
+
   it("입금액은 양수", () => {
     expect(receiptSchema.safeParse({ orderId: "x", amount: "0", receivedAt: "2026-12-01" }).success).toBe(false);
     expect(receiptSchema.parse({ orderId: "x", amount: "1500", receivedAt: "2026-12-01" }).amount).toBe(1500);
