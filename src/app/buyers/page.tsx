@@ -107,7 +107,7 @@ async function BuyerList({ searchParams }: Pick<Props, "searchParams">) {
           </div>
         </Card>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-panel dark:border-zinc-800">
+        <div className="relative overflow-x-auto rounded-2xl border border-zinc-200 bg-panel dark:border-zinc-800">
           <table className="w-full min-w-[960px] text-left text-sm">
             <thead className="border-b border-zinc-200 text-xs font-semibold text-zinc-600 dark:text-zinc-300 dark:border-zinc-800">
               <tr>
