@@ -110,8 +110,13 @@ export function AppShell({ children, account }: { children: ReactNode; account: 
           </Suspense>
         </div>
 
-        {variant === "desktop" && (
-          <div className={`shrink-0 border-t border-zinc-200 pt-3 dark:border-zinc-800 ${compact ? "flex justify-center" : ""}`}>
+        {/* 하단: 계정(회사·로그아웃) + 데스크톱 [접기/펼치기] */}
+        <div
+          data-compact={compact}
+          className={`group flex shrink-0 flex-col gap-1 border-t border-zinc-200 pt-3 dark:border-zinc-800 ${compact ? "items-center" : ""}`}
+        >
+          <div className={compact ? "" : "px-1"}>{account}</div>
+          {variant === "desktop" && (
             <button
               type="button"
               onClick={() => setRail((r) => !r)}
@@ -124,8 +129,8 @@ export function AppShell({ children, account }: { children: ReactNode; account: 
               {rail ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
               {!compact && "접기"}
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </nav>
     );
   };
