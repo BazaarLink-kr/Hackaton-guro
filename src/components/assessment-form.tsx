@@ -164,7 +164,7 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
 
         <Section
           title="3. 일본 검색 수요 (키워드별)"
-          desc="제품명·성분·기능 기준으로 별도 집계한 월간 검색량을 키워드별로 입력하면 자동 합산됩니다. 제안서에는 핵심 키워드 최대 3개만 노출됩니다."
+          desc="제품명·성분·기능 기준으로 별도 집계한 조회수를 키워드별로 입력하면 자동 합산됩니다. 제안서에는 핵심 키워드 최대 3개만 노출됩니다."
         >
           <KeywordRows rows={form.keywords} product={form.product} onChange={(keywords) => setForm((f) => ({ ...f, keywords }))} />
         </Section>

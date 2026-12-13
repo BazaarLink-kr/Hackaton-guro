@@ -9,8 +9,8 @@ import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL, type KeywordType } from "@/lib/domai
 import { APPEAL_MAX, selectAppealKeywords } from "@/lib/domain/keywords";
 
 /**
- * 일본 검색 키워드 행: 기본은 키워드·월 검색량·출처만.
- * 유형은 제품 정보로 자동 판정, 전년비와 유형 직접 선택은 [상세]에서. 조회일은 검색량을 입력한 날로 자동 기록.
+ * 일본 검색 키워드 행: 기본은 키워드·조회수·출처만.
+ * 유형은 제품 정보로 자동 판정, 전년비와 유형 직접 선택은 [상세]에서. 조회일은 조회수를 입력한 날로 자동 기록.
  */
 export function KeywordRows({
   rows,
@@ -55,7 +55,7 @@ export function KeywordRows({
     <div className="flex flex-col gap-3">
       <div className={`hidden gap-2 text-xs text-zinc-500 md:grid ${GRID}`}>
         <span>키워드 (일본어)</span>
-        <span>월 검색량</span>
+        <span>조회수</span>
         <span>출처</span>
         <span />
       </div>
@@ -123,9 +123,9 @@ function KeywordRowItem({
         </button>
         <input
           className={inputCls}
-          aria-label="월 검색량"
+          aria-label="조회수"
           inputMode="numeric"
-          placeholder="월 검색량"
+          placeholder="조회수"
           value={r.monthlyVolume}
           onChange={(e) => onField("monthlyVolume", e.target.value)}
         />
@@ -216,8 +216,8 @@ function AppealSummary({ rows }: { rows: KeywordRow[] }) {
   return (
     <div className="rounded-lg bg-violet-50 p-3 text-xs text-violet-900 dark:bg-violet-950 dark:text-violet-200">
       <span className="font-medium">제안서 노출 핵심 키워드</span>{" "}
-      {picked.length ? picked.map((r) => r.keyword).join(" · ") : "없음 (검색량이 입력된 키워드가 없습니다)"}
-      <span className="text-violet-600 dark:text-violet-400"> — 월 검색량이 큰 순으로 자동 선택 (최대 {APPEAL_MAX}개)</span>
+      {picked.length ? picked.map((r) => r.keyword).join(" · ") : "없음 (조회수가 입력된 키워드가 없습니다)"}
+      <span className="text-violet-600 dark:text-violet-400"> — 조회수가 큰 순으로 자동 선택 (최대 {APPEAL_MAX}개)</span>
     </div>
   );
 }
@@ -289,7 +289,7 @@ function YahooLookup({ row, onResult }: { row: KeywordRow; onResult: (patch: Par
           <b className="tabular-nums">
             {row.yahooShoppingHits ? `${nf.format(Number(row.yahooShoppingHits))}件` : "-"}
           </b>
-          <span className="text-zinc-400"> · {fmtTime(row.yahooCheckedAt)} 조회 · 웹 결과 수를 검색량에 기록</span>
+          <span className="text-zinc-400"> · {fmtTime(row.yahooCheckedAt)} 조회 · 웹 결과 수를 조회수에 기록</span>
         </span>
       )}
       {keyword && (

@@ -119,7 +119,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                   <tr>
                     <th className="py-1">유형</th>
                     <th className="py-1 text-right">키워드</th>
-                    <th className="py-1 text-right">월 검색량</th>
+                    <th className="py-1 text-right">조회수</th>
                     <th className="py-1 text-right">전년비</th>
                   </tr>
                 </thead>
@@ -153,7 +153,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                       </span>
                     )}
                     [{KEYWORD_TYPE_LABEL[k.type].ko}] {k.keyword} —{" "}
-                    {k.monthlyVolume !== null ? `${nf.format(k.monthlyVolume)}회` : "검색량 미입력"}
+                    {k.monthlyVolume !== null ? `${nf.format(k.monthlyVolume)}회` : "조회수 미입력"}
                     {k.source && ` · ${k.source}`}
                     {k.yahooCheckedAt && (
                       <span className="text-zinc-400">

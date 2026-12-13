@@ -77,7 +77,7 @@ describe("aggregateKeywords", () => {
     expect(s.latestCheckedAt).toBe("2026-12-01");
   });
 
-  it("검색량이 없는 키워드는 합계에서 제외한다", () => {
+  it("조회수가 없는 키워드는 합계에서 제외한다", () => {
     const s = aggregateKeywords([
       {
         keyword: "a",
@@ -101,7 +101,7 @@ describe("scoreAssessment", () => {
     const r = scoreAssessment(parse(empty));
     expect(r.total).toBe(0);
     expect(r.missing).toContain("올리브영 랭킹");
-    expect(r.missing).toContain("일본 검색량 (키워드별)");
+    expect(r.missing).toContain("일본 조회수 (키워드별)");
     expect(r.missing).toContain("바이어 취급 메리트 메모");
   });
 
@@ -343,7 +343,7 @@ describe("selectAppealKeywords", () => {
     ...extra,
   });
 
-  it("지정이 없으면 월 검색량 → 전년비 → 출처/조회일 순으로 상위 3개 자동 추천", () => {
+  it("지정이 없으면 조회수 → 전년비 → 출처/조회일 순으로 상위 3개 자동 추천", () => {
     const r = selectAppealKeywords([
       kw("a", 100),
       kw("b", 500),
@@ -355,7 +355,7 @@ describe("selectAppealKeywords", () => {
     expect(r.rows.map((x) => x.keyword)).toEqual(["b", "d", "c"]);
   });
 
-  it("검색량·전년비가 같으면 출처가 있고 조회일이 최근인 키워드 우선", () => {
+  it("조회수·전년비가 같으면 출처가 있고 조회일이 최근인 키워드 우선", () => {
     const r = selectAppealKeywords([
       kw("a", 100),
       kw("b", 100, { source: "GKP", checkedAt: "2026-01-01" }),
@@ -364,7 +364,7 @@ describe("selectAppealKeywords", () => {
     expect(r.rows.map((x) => x.keyword)).toEqual(["c", "b", "a"]);
   });
 
-  it("직접 지정한 키워드가 있으면 그것만 사용 (검색량 없는 지정 키워드는 제외)", () => {
+  it("직접 지정한 키워드가 있으면 그것만 사용 (조회수 없는 지정 키워드는 제외)", () => {
     const r = selectAppealKeywords([
       kw("a", 900),
       kw("b", 10, { appealFlag: true }),

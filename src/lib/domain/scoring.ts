@@ -138,18 +138,18 @@ export function scoreAssessment(input: AssessmentInput): ScoreResult {
   if (kw.withVolume > 0) {
     const p = logScore(kw.totalVolume, C.japanSearch.volume.fullAt, C.japanSearch.volume.max);
     j.score += p;
-    j.reasons.push(`키워드 ${kw.withVolume}개 월간 검색량 합계 ${nf.format(kw.totalVolume)}회 → ${p}점`);
+    j.reasons.push(`키워드 ${kw.withVolume}개 조회수 합계 ${nf.format(kw.totalVolume)}회 → ${p}점`);
 
     const cp = C.japanSearch.coverage[kw.typesCovered] ?? 0;
     j.score += cp;
     j.reasons.push(`검색 근거 유형 ${kw.typesCovered}/3 (제품명·성분·기능) → ${cp}점`);
-  } else missing.push("일본 검색량 (키워드별)");
+  } else missing.push("일본 조회수 (키워드별)");
 
   if (kw.avgYoy !== null) {
     const p = tier(C.japanSearch.yoy, (t) => kw.avgYoy! >= t.min);
     j.score += p;
     j.reasons.push(`전년 대비 평균 ${kw.avgYoy > 0 ? "+" : ""}${kw.avgYoy}% → ${p}점`);
-  } else missing.push("검색량 전년 대비 증감률");
+  } else missing.push("조회수 전년 대비 증감률");
 
   // ── 3. 화제성·타겟 적합도 ──
   const f: ScoreCategory = { key: "fit", label: "화제성·타겟 적합도", score: 0, max: C.fit.max, reasons: [] };
@@ -184,7 +184,7 @@ export function scoreAssessment(input: AssessmentInput): ScoreResult {
     ["리뷰 수", korea.reviewCount !== null],
     ["평점", korea.rating !== null],
     ["판매량/이력", korea.monthlySales !== null || !!korea.salesHistoryNote],
-    ["일본 검색량", kw.withVolume > 0],
+    ["일본 조회수", kw.withVolume > 0],
     ["증감률", kw.avgYoy !== null],
     ["타겟 연령대", !!product.targetAge],
     ["타겟 니즈", !!product.targetNeeds],
