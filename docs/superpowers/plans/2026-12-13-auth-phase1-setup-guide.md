@@ -124,22 +124,29 @@ Supabase **Authentication → Sign In / Providers → Google**
 | `SIGNUP_INVITE_CODE` | 직접 정한다. 지인에게 알려 줄 가입 코드(예: 영문·숫자 8자 이상) |
 | `DEMO_EMAIL` | 6에서 만든 데모 이메일 |
 | `DEMO_PASSWORD` | 6에서 만든 데모 비밀번호 |
+| `SUPABASE_SERVICE_ROLE_KEY` (선택, 권장) | Supabase **Project Settings → API Keys**의 **secret key**(`sb_secret_…`, 없으면 Legacy 탭의 `service_role`). 데모 방문자가 데모 비밀번호를 바꿔 버렸을 때 데모 로그인이 스스로 복구하는 데만 쓴다. **서버에서만 읽히며 `NEXT_PUBLIC_` 을 붙이지 않는다.** 비워 두면 복구 기능만 꺼진다. |
 
 ### 7-2. 로컬 `.env`에 추가
-프로젝트 폴더의 `.env` 맨 아래에 다섯 줄을 추가한다(기존 `DATABASE_URL`, `DIRECT_URL`은 그대로 둔다).
+프로젝트 폴더의 `.env` 맨 아래에 다섯 줄(+ 선택 1줄)을 추가한다(기존 `DATABASE_URL`, `DIRECT_URL`은 그대로 둔다).
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_xxxx
 SIGNUP_INVITE_CODE=정한코드
 DEMO_EMAIL=demo@...
 DEMO_PASSWORD=...
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_xxxx   # 선택
 ```
 `.env`는 git에 올라가지 않는다(`.gitignore` 처리됨). 추가한 뒤 dev 서버(`npm run dev`)를 한 번 재시작한다.
 
 ### 7-3. Vercel에 추가
 Vercel 대시보드 → `hackaton-guro` 프로젝트 → **Settings → Environment Variables**
-- 다섯 개를 각각 추가하고, Environments는 **Production**과 **Preview**를 체크한다.
+- 다섯 개(+ 선택한 경우 `SUPABASE_SERVICE_ROLE_KEY`)를 각각 추가하고, Environments는 **Production**과 **Preview**를 체크한다.
 - 저장만 하면 된다. 재배포는 Task 7에서 코드와 함께 한다.
+
+## 8. Supabase — Data API 노출 확인 (2분, 무료)
+
+앱은 Supabase의 자동 REST API(Data API)를 쓰지 않는다. 이번 배포에 들어가는 마이그레이션이 모든 테이블에 RLS(행 보안)를 켜서 anon 키로는 데이터를 읽을 수 없게 막는다.
+더 확실하게 하려면 **Project Settings → Data API**에서 **Enable Data API**를 끄면 된다(끄더라도 로그인/Auth 기능에는 영향 없음). 켜 둔 채로 두어도 RLS가 막는다. 배포 후 Task 7에서 anon 키로 조회해 빈 결과가 나오는지 확인한다.
 
 ---
 

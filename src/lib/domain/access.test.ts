@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEMO_READONLY_MESSAGE,
   inviteCodeMatches,
+  isDemoEmail,
   planMembership,
   safeNextPath,
   signupSchema,
@@ -55,6 +56,17 @@ describe("writeBlockReason", () => {
   });
 });
 
+describe("isDemoEmail", () => {
+  it("matches the configured demo address regardless of case and spaces", () => {
+    expect(isDemoEmail("Demo@Example.com ", "demo@example.com")).toBe(true);
+    expect(isDemoEmail("friend@example.com", "demo@example.com")).toBe(false);
+  });
+  it("never matches when the demo address is not configured", () => {
+    expect(isDemoEmail("", undefined)).toBe(false);
+    expect(isDemoEmail("", "")).toBe(false);
+  });
+});
+
 describe("safeNextPath", () => {
   it("keeps an in-app path with its query", () => {
     expect(safeNextPath("/buyers?x=1")).toBe("/buyers?x=1");
@@ -66,6 +78,12 @@ describe("safeNextPath", () => {
     expect(safeNextPath("buyers")).toBe("/");
     expect(safeNextPath(null)).toBe("/");
     expect(safeNextPath(undefined)).toBe("/");
+  });
+  it("rejects control characters browsers strip before resolving (/<TAB>/evil.com)", () => {
+    expect(safeNextPath("/\t/evil.com")).toBe("/");
+    expect(safeNextPath("/\n/evil.com")).toBe("/");
+    expect(safeNextPath("/\r//evil.com")).toBe("/");
+    expect(safeNextPath("/buyers\u0000")).toBe("/");
   });
 });
 

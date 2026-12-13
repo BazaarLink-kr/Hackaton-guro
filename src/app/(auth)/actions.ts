@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { createSellerOrganization, ensureMembership, getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient, isAuthConfigured } from "@/lib/supabase/server";
-import { inviteCodeMatches, onboardingSchema, safeNextPath, signupSchema, type SignupMeta } from "@/lib/domain/access";
+import { DEMO_READONLY_MESSAGE, inviteCodeMatches, isDemoEmail, onboardingSchema, safeNextPath, signupSchema, type SignupMeta } from "@/lib/domain/access";
+import { resetDemoPassword } from "@/lib/supabase/admin";
 
 /** 로그인·가입 폼 상태 (useActionState) */
 export type AuthState = { errors: string[]; message?: string };
@@ -46,7 +47,9 @@ export async function signInDemo(): Promise<AuthState> {
   const password = process.env.DEMO_PASSWORD;
   if (!email || !password) return { errors: ["데모 계정이 설정되지 않았습니다."] };
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  let { error } = await supabase.auth.signInWithPassword({ email, password });
+  // 누군가 데모 비밀번호를 바꿨다면 서버 키로 되돌린 뒤 한 번 더 시도
+  if (error && (await resetDemoPassword(email, password))) ({ error } = await supabase.auth.signInWithPassword({ email, password }));
   if (error) {
     console.error("demo sign-in failed", error.message);
     return { errors: ["데모 계정에 로그인하지 못했습니다. 잠시 후 다시 시도하세요."] };
@@ -110,6 +113,8 @@ export async function updatePassword(_: AuthState, fd: FormData): Promise<AuthSt
   const password = str(fd, "password");
   if (password.length < 8) return { errors: ["비밀번호는 8자 이상이어야 합니다."] };
   if (password !== str(fd, "confirm")) return { errors: ["두 비밀번호가 다릅니다."] };
+  const user = await getAuthUser();
+  if (isDemoEmail(user?.email, process.env.DEMO_EMAIL)) return { errors: [DEMO_READONLY_MESSAGE] };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
@@ -139,7 +144,7 @@ export async function completeOnboarding(_: AuthState, fd: FormData): Promise<Au
 export async function signOut(): Promise<void> {
   if (isAuthConfigured) {
     const supabase = await createSupabaseServerClient();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" }); // 이 브라우저만 (공유 데모 계정의 다른 방문자 세션은 유지)
   }
   redirect("/login");
 }

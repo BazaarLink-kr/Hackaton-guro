@@ -65,8 +65,17 @@ export function writeBlockReason(ctx: Pick<SessionContext, "isDemo">): string | 
   return ctx.isDemo ? DEMO_READONLY_MESSAGE : null;
 }
 
+/** 데모 계정 이메일인가 (설정이 비어 있으면 아무도 데모가 아니다) */
+export function isDemoEmail(email: string | undefined | null, demoEmail: string | undefined): boolean {
+  const want = demoEmail?.trim().toLowerCase() ?? "";
+  return want !== "" && (email ?? "").trim().toLowerCase() === want;
+}
+
+/** 제어 문자: 브라우저가 URL 해석 전에 탭·개행을 지워 "/\t/evil.com" 이 "//evil.com" 이 된다 */
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+
 /** 로그인 후 돌아갈 경로. 앱 내부 경로만 허용 (외부 사이트로 튕기는 open redirect 방지) */
 export function safeNextPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return "/";
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || CONTROL_CHARS.test(next)) return "/";
   return next;
 }
