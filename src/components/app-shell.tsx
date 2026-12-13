@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -130,8 +130,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
+const noopSubscribe = () => () => {};
+
 function CurrentNavLinks({ compact, onNavigate }: { compact: boolean; onNavigate: () => void }) {
-  return <NavLinks pathname={usePathname()} compact={compact} onNavigate={onNavigate} />;
+  const pathname = usePathname();
+  // 운영(Vercel 캐시)에서 루트 경로의 서버 렌더가 다른 경로로 판정되어 '홈' 활성 표시가 빠지는 경우가 있음.
+  // 하이드레이션은 속성 불일치를 고치지 않으므로, 하이드레이션 직후 한 번 다시 마운트해 브라우저 경로 기준으로 그린다.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  return <NavLinks key={hydrated ? "client" : "server"} pathname={pathname} compact={compact} onNavigate={onNavigate} />;
 }
 
 function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact: boolean; onNavigate: () => void }) {
