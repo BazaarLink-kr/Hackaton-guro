@@ -165,10 +165,10 @@ export function SkuScoreDrawer({
           <DrawerLink href={`/assessments/${item.id}`} primary>
             상세 · 초안 편집 열기
           </DrawerLink>
-          <DrawerLink href={`/assessments/new?productId=${item.productId}`}>
-            이 SKU로 재평가
+          <DrawerLink href={`/market/${item.productId}`}>
+            이 SKU 시장성 재검증
           </DrawerLink>
-          <DrawerLink href={`/follow-ups?productId=${item.productId}`}>
+          <DrawerLink href={`/proposals?productId=${item.productId}`}>
             신규 제안 만들기{" "}
             {item.outreachCount > 0 && (
               <span className="text-xs text-zinc-500">
@@ -274,10 +274,10 @@ export function RecentAssessmentsPopup({
                 <div className="flex flex-col items-center gap-3 py-8 text-sm text-zinc-500">
                   <p>아직 평가가 없습니다.</p>
                   <Link
-                    href="/assessments/new"
+                    href="/products/new"
                     className="rounded-full bg-zinc-950 px-4 py-2 font-medium text-white dark:bg-white dark:text-zinc-950"
                   >
-                    첫 제품 수요 검증 시작
+                    첫 제품 등록하기
                   </Link>
                 </div>
               ) : (

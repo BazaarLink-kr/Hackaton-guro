@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { getAssessment, toInput } from "@/lib/assessments";
+import { getAssessment, getProduct, inheritedSender, nextDraftVersion, toInput } from "@/lib/assessments";
 import {
   DRAFT_STATUSES,
   DRAFT_STATUS_LABEL,
@@ -25,18 +25,27 @@ const DB_ERROR: ActionResult = {
   errors: ["데이터베이스가 연결되지 않아 저장할 수 없습니다. DATABASE_URL 환경변수를 확인하세요."],
 };
 
-/** 신규 제안·바이어 대상 제안으로 진입한 경우의 연결 정보 */
-export type AssessmentLink = { buyerId?: string | null; parentOutreachId?: string | null };
+/** 시장성 검증 화면 입력값 (제품은 등록된 정보, 발신자는 직전 값을 이어받음) */
+export type MarketFormInput = Pick<AssessmentFormInput, "korea" | "keywords" | "japan">;
 
 /**
- * 수치 입력 → 스코어링 → 한/일 초안 생성 → 저장 후 상세 페이지로 이동.
- * link.buyerId가 있으면 해당 바이어 대상 제안 기록(초안 준비)을 함께 만들고,
- * link.parentOutreachId가 있으면 원 제안의 신규 제안 상태를 '완료'로 바꾼다.
+ * 1단계 ② 시장성 검증: 등록된 제품 + 실적·키워드·화제성 → 스코어링 → 평가 v+1과 한/일 초안 생성 → 결과 화면으로.
+ * 제품 정보는 바꾸지 않는다(제품등록 화면에서 수정). 발신자는 직전 평가 값을 이어받고, 제안 단계에서 바꾼다.
  */
-export async function createAssessment(raw: AssessmentFormInput, link: AssessmentLink = {}): Promise<ActionResult> {
+export async function createAssessment(productId: string, raw: MarketFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
 
-  const parsed = assessmentSchema.safeParse(raw);
+  const product = await getProduct(productId);
+  if (!product) return { ok: false, errors: ["제품을 찾을 수 없습니다. 제품등록에서 다시 선택하세요."] };
+
+  const parsed = assessmentSchema.safeParse({
+    productId,
+    product,
+    korea: raw.korea,
+    keywords: raw.keywords,
+    japan: raw.japan,
+    sender: await inheritedSender(productId),
+  });
   if (!parsed.success) {
     return {
       ok: false,
@@ -45,7 +54,7 @@ export async function createAssessment(raw: AssessmentFormInput, link: Assessmen
   }
   const input = parsed.data;
   const required = validateRequired(input);
-  if (required.length) return { ok: false, errors: required };
+  if (required.length) return { ok: false, errors: required.map((e) => `제품 정보: ${e} (제품등록에서 수정)`) };
 
   const score = scoreAssessment(input);
   const ko = generateKo(input);
@@ -54,21 +63,16 @@ export async function createAssessment(raw: AssessmentFormInput, link: Assessmen
   let assessmentId: string;
   try {
     assessmentId = await prisma.$transaction(async (tx) => {
-      // 기존 제품 재평가면 제품 마스터를 최신 입력으로 갱신, 아니면 신규 생성
-      const product = input.productId
-        ? await tx.product.update({ where: { id: input.productId }, data: input.product })
-        : await tx.product.create({ data: input.product });
-
       // 같은 제품의 평가 차수 (v1, v2…)
       const prev = await tx.demandAssessment.findFirst({
-        where: { productId: product.id },
+        where: { productId },
         orderBy: { version: "desc" },
         select: { version: true },
       });
 
       const a = await tx.demandAssessment.create({
         data: {
-          productId: product.id,
+          productId,
           version: (prev?.version ?? 0) + 1,
           ...input.korea,
           ...input.japan,
@@ -90,25 +94,6 @@ export async function createAssessment(raw: AssessmentFormInput, link: Assessmen
           },
         },
       });
-
-      if (link.buyerId) {
-        await tx.outreachLog.create({
-          data: {
-            assessmentId: a.id,
-            buyerId: link.buyerId,
-            koVersion: 1,
-            jaVersion: 1,
-            subject: ja.subject,
-            parentId: link.parentOutreachId ?? null,
-          },
-        });
-        if (link.parentOutreachId) {
-          await tx.outreachLog.update({
-            where: { id: link.parentOutreachId },
-            data: { followUpStatus: "DONE" },
-          });
-        }
-      }
       return a.id;
     });
   } catch (e) {
@@ -117,7 +102,9 @@ export async function createAssessment(raw: AssessmentFormInput, link: Assessmen
   }
 
   revalidatePath("/");
-  revalidatePath("/follow-ups");
+  revalidatePath("/products");
+  revalidatePath("/market");
+  revalidatePath("/proposals");
   redirect(`/assessments/${assessmentId}`);
 }
 
@@ -136,7 +123,7 @@ export async function saveDraft(d: DraftInput): Promise<ActionResult> {
   if (!d.subject.trim() || !d.body.trim()) {
     return { ok: false, errors: ["제목과 본문을 입력하세요."] };
   }
-  const version = await nextVersion(d.assessmentId, d.language);
+  const version = await nextDraftVersion(d.assessmentId, d.language);
   await prisma.proposalDraft.create({
     data: {
       assessmentId: d.assessmentId,
@@ -172,19 +159,10 @@ export async function regenerateDraft(assessmentId: string, language: "KO" | "JA
 
   const input = toInput(a);
   const text = language === "KO" ? generateKo(input) : generateJa(input);
-  const version = await nextVersion(assessmentId, language);
+  const version = await nextDraftVersion(assessmentId, language);
   await prisma.proposalDraft.create({
     data: { assessmentId, language, version, status: "DRAFT", ...text },
   });
   revalidatePath(`/assessments/${assessmentId}`);
   return { ok: true, message: `템플릿으로 재생성 (v${version})` };
-}
-
-async function nextVersion(assessmentId: string, language: "KO" | "JA") {
-  const latest = await prisma.proposalDraft.findFirst({
-    where: { assessmentId, language },
-    orderBy: { version: "desc" },
-    select: { version: true },
-  });
-  return (latest?.version ?? 0) + 1;
 }

@@ -10,22 +10,40 @@ import {
   ChevronsRight,
   House,
   Menu,
-  MessageSquarePlus,
+  PackagePlus,
   ReceiptText,
-  SquarePen,
+  SearchCheck,
+  Send,
+  Tags,
   Users,
   type LucideIcon,
 } from "lucide-react";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
+/** 수출 단계: 하위 메뉴가 여러 개면 그룹, 하나면 번호 붙은 단일 링크 */
+type NavEntry = { step: number | null; label: string; items: NavItem[] };
 
-const NAV: NavItem[] = [
-  { href: "/", label: "홈", icon: House, match: (p) => p === "/" || /^\/assessments\/(?!new)/.test(p) || p.startsWith("/outreach/") },
-  { href: "/assessments/new", label: "제품 수요 검증", icon: SquarePen, match: (p) => p === "/assessments/new" },
-  { href: "/follow-ups", label: "신규 제안", icon: MessageSquarePlus, match: (p) => p.startsWith("/follow-ups") },
-  { href: "/buyers", label: "바이어 관리", icon: Users, match: (p) => p.startsWith("/buyers") },
-  { href: "/orders", label: "수주·회수", icon: ReceiptText, match: (p) => p.startsWith("/orders") },
-  { href: "/insights", label: "성과 검증", icon: ChartColumn, match: (p) => p.startsWith("/insights") },
+const NAV: NavEntry[] = [
+  { step: null, label: "홈", items: [{ href: "/", label: "홈", icon: House, match: (p) => p === "/" }] },
+  {
+    step: 1,
+    label: "제품",
+    items: [
+      { href: "/products", label: "제품등록", icon: PackagePlus, match: (p) => p.startsWith("/products") },
+      { href: "/market", label: "시장성 검증", icon: SearchCheck, match: (p) => p.startsWith("/market") || p.startsWith("/assessments/") },
+      { href: "/proposals", label: "제안", icon: Send, match: (p) => p.startsWith("/proposals") || p.startsWith("/outreach/") },
+    ],
+  },
+  {
+    step: 2,
+    label: "바이어",
+    items: [
+      { href: "/buyers", label: "바이어 관리", icon: Users, match: (p) => p.startsWith("/buyers") && !p.startsWith("/buyers/segments") },
+      { href: "/buyers/segments", label: "세그먼트", icon: Tags, match: (p) => p.startsWith("/buyers/segments") },
+    ],
+  },
+  { step: 3, label: "수주·회수", items: [{ href: "/orders", label: "수주·회수", icon: ReceiptText, match: (p) => p.startsWith("/orders") }] },
+  { step: 4, label: "성과 검증", items: [{ href: "/insights", label: "성과 검증", icon: ChartColumn, match: (p) => p.startsWith("/insights") }] },
 ];
 
 /**
@@ -117,30 +135,63 @@ function CurrentNavLinks({ compact, onNavigate }: { compact: boolean; onNavigate
 }
 
 function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact: boolean; onNavigate: () => void }) {
+  const link = ({ href, label, icon: Icon, match }: NavItem, opts: { step?: number | null; indent?: boolean } = {}) => {
+    const active = match(pathname);
+    return (
+      <Link
+        href={href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        aria-label={compact ? (opts.step ? `${opts.step}단계 ${label}` : label) : undefined}
+        title={compact ? label : undefined}
+        className={`flex items-center gap-2.5 rounded-lg ${compact ? "p-2.5" : `py-2 pr-3 ${opts.indent ? "pl-8" : "pl-3"}`} text-[15px] transition-colors ${
+          active
+            ? "border border-zinc-200 bg-white font-semibold text-zinc-950 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+            : "border border-transparent text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-white"
+        }`}
+      >
+        {!compact && opts.step ? <StepBadge step={opts.step} /> : <Icon className="size-4 shrink-0" strokeWidth={1.75} />}
+        {!compact && label}
+      </Link>
+    );
+  };
+
   return (
     <ul className={`flex flex-col gap-1 ${compact ? "items-center" : ""}`}>
-      {NAV.map(({ href, label, icon: Icon, match }) => {
-        const active = match(pathname);
+      {NAV.map((entry, i) => {
+        const divider = compact && i > 0 ? "mt-1 border-t border-zinc-200 pt-2 dark:border-zinc-800" : "";
+        // 하위 메뉴 하나: 번호 붙은 단일 링크
+        if (entry.items.length === 1) {
+          return (
+            <li key={entry.label} className={divider}>
+              {link(entry.items[0], { step: entry.step })}
+            </li>
+          );
+        }
         return (
-          <li key={href}>
-            <Link
-              href={href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              aria-label={compact ? label : undefined}
-              title={compact ? label : undefined}
-              className={`flex items-center gap-2.5 rounded-lg ${compact ? "p-2.5" : "px-3 py-2"} text-[15px] transition-colors ${
-                active
-                  ? "border border-zinc-200 bg-white font-semibold text-zinc-950 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
-                  : "border border-transparent text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-white"
-              }`}
-            >
-              <Icon className="size-4 shrink-0" strokeWidth={1.75} />
-              {!compact && label}
-            </Link>
+          <li key={entry.label} className={divider}>
+            {!compact && (
+              <p className="flex items-center gap-2.5 px-3 pt-2 pb-1 text-[15px] font-semibold text-zinc-800 dark:text-zinc-200">
+                {entry.step && <StepBadge step={entry.step} />}
+                {entry.label}
+              </p>
+            )}
+            <ul aria-label={entry.step ? `${entry.step}단계 ${entry.label}` : entry.label} className={`flex flex-col gap-1 ${compact ? "items-center" : ""}`}>
+              {entry.items.map((item) => (
+                <li key={item.href}>{link(item, { indent: true })}</li>
+              ))}
+            </ul>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+function StepBadge({ step }: { step: number }) {
+  return (
+    <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[10px] leading-none font-bold text-white dark:bg-violet-500">
+      {step}
+    </span>
   );
 }

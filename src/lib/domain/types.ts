@@ -99,6 +99,21 @@ export const senderSchema = z.object({
   website: text(300),
 });
 
+/** 제품 마스터 (제품등록 화면). 필수 여부는 `validateProduct()`로 검사 */
+export const productSchema = z.object({
+  name: z.string().trim().max(200),
+  nameJa: text(200),
+  brand: text(200),
+  category: z.string().trim().max(100),
+  keyFunctions: z.string().trim().max(2000),
+  keyIngredients: z.string().trim().max(2000),
+  targetAge: text(100),
+  targetGender: z.preprocess((v) => (v === "" ? null : v), z.enum(TARGET_GENDERS).nullish()).transform((v) => v ?? null),
+  targetNeeds: text(1000),
+});
+export type ProductFormInput = z.input<typeof productSchema>;
+export type ProductInput = z.output<typeof productSchema>;
+
 /**
  * 입력 스키마. 실시간 미리보기에서도 쓰기 위해 필수 여부는 여기서 강제하지 않고
  * `validateRequired()`로 별도 검사한다.
@@ -108,17 +123,7 @@ export const assessmentSchema = z.object({
     .string()
     .nullish()
     .transform((v) => v ?? null),
-  product: z.object({
-    name: z.string().trim().max(200),
-    nameJa: text(200),
-    brand: text(200),
-    category: z.string().trim().max(100),
-    keyFunctions: z.string().trim().max(2000),
-    keyIngredients: z.string().trim().max(2000),
-    targetAge: text(100),
-    targetGender: z.preprocess((v) => (v === "" ? null : v), z.enum(TARGET_GENDERS).nullish()).transform((v) => v ?? null),
-    targetNeeds: text(1000),
-  }),
+  product: productSchema,
   korea: z.object({
     oliveYoungRank: int(100_000),
     rankCategory: text(200),
@@ -155,10 +160,15 @@ export type SenderInfo = z.output<typeof senderSchema>;
 
 /** 저장 전 필수 항목 검사. 반환값은 사용자에게 보여줄 오류 메시지 목록 */
 export function validateRequired(input: AssessmentInput): string[] {
+  return validateProduct(input.product);
+}
+
+/** 제품 마스터 필수 항목 검사 */
+export function validateProduct(p: ProductInput): string[] {
   const errors: string[] = [];
-  if (!input.product.name) errors.push("제품명을 입력하세요.");
-  if (!input.product.category) errors.push("카테고리를 선택하세요.");
-  if (!input.product.keyFunctions) errors.push("핵심 기능을 입력하세요.");
-  if (!input.product.keyIngredients) errors.push("주요 성분을 입력하세요.");
+  if (!p.name) errors.push("제품명을 입력하세요.");
+  if (!p.category) errors.push("카테고리를 선택하세요.");
+  if (!p.keyFunctions) errors.push("핵심 기능을 입력하세요.");
+  if (!p.keyIngredients) errors.push("주요 성분을 입력하세요.");
   return errors;
 }

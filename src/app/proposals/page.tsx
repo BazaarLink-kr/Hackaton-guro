@@ -3,21 +3,26 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { inputCls } from "@/components/input-styles";
 import { OutreachSummaryTable } from "@/components/outreach-summary-table";
-import { Card, DbNotice, LoadingText } from "@/components/ui";
+import { ProductSteps } from "@/components/product-steps";
+import { Card, DbNotice, LoadingText, PageTitle, pillPrimary } from "@/components/ui";
 import { listBuyers, listOutreaches, toOutreachRow } from "@/lib/assessments";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 
-type Props = PageProps<"/follow-ups">;
+type Props = PageProps<"/proposals">;
 
-export default function FollowUpsPage({ searchParams }: Props) {
+export default function ProposalsPage({ searchParams }: Props) {
   return (
     <>
-      <div>
-        <h1 className="text-[28px] font-bold tracking-tight">신규 제안</h1>
-        <p className="text-sm text-zinc-500">
-          기존 평가·초안을 바탕으로 후속 제안을 작성합니다. 작성 시 새 평가·초안 버전과 제안 기록이 함께 생성됩니다.
-        </p>
-      </div>
+      <ProductSteps current="proposal" />
+      <PageTitle
+        title="제안"
+        desc="시장성 검증을 마친 제품으로 바이어별 제안서 초안을 만들고, 회신에 따라 신규 제안을 이어갑니다."
+        actions={
+          <Link href="/proposals/new" className={pillPrimary}>
+            + 제안 작성
+          </Link>
+        }
+      />
       <Suspense fallback={<LoadingText />}>
         <FollowUps searchParams={searchParams} />
       </Suspense>
@@ -36,7 +41,7 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
   const [needed, history, products, buyers, product] = await Promise.all([
     listOutreaches({ ...productFilter, followUpStatus: { in: ["NEEDED", "NEEDS_INFO"] } }),
     productId ? listOutreaches(productFilter) : Promise.resolve([]),
-    prisma.product.findMany({ orderBy: { updatedAt: "desc" }, select: { id: true, name: true } }),
+    prisma.product.findMany({ where: { assessments: { some: {} } }, orderBy: { updatedAt: "desc" }, select: { id: true, name: true } }),
     listBuyers(),
     productId ? prisma.product.findUnique({ where: { id: productId }, select: { name: true } }) : null,
   ]);
@@ -46,7 +51,7 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
       {product && (
         <p className="flex items-center gap-3 rounded-lg bg-sky-50 p-3 text-sm text-sky-800 dark:bg-sky-950 dark:text-sky-200">
           SKU: <b>{product.name}</b> 기준으로 보는 중
-          <Link href="/follow-ups" className="text-xs underline">
+          <Link href="/proposals" className="text-xs underline">
             전체 보기
           </Link>
         </p>
@@ -63,12 +68,12 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
         )}
       </Card>
 
-      <Card title="다른 바이어에게 제안하기">
+      <Card title="바로 제안 작성" subtitle="제품과 바이어를 고른 뒤 발신자 정보를 확인하고 초안을 만듭니다.">
         {products.length === 0 || buyers.length === 0 ? (
           <p className="text-sm text-zinc-500">
             {products.length === 0 ? (
               <>
-                먼저 <Link href="/assessments/new" className="underline">평가</Link>를 만드세요.
+                먼저 <Link href="/market" className="underline">시장성 검증</Link>을 마친 제품이 있어야 합니다.
               </>
             ) : (
               <>
@@ -77,8 +82,8 @@ async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
             )}
           </p>
         ) : (
-          // JS 없이 동작하는 GET 폼 → 제품 수요 검증 화면으로 프리필 진입
-          <form action="/assessments/new" className="flex flex-wrap items-end gap-3">
+          // JS 없이 동작하는 GET 폼 → 제안 작성 화면으로 프리필 진입
+          <form action="/proposals/new" className="flex flex-wrap items-end gap-3">
             <label className="flex min-w-56 flex-1 flex-col gap-1 text-sm">
               <span className="font-semibold">제품 (SKU)</span>
               <select name="productId" defaultValue={productId ?? ""} required className={inputCls}>

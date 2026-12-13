@@ -80,23 +80,28 @@ export function todayLocal(): string {
 const s = (v: string | number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 
 /** 저장된 입력값(재평가) 또는 기본값으로 초기 폼 상태 생성 */
+/** 제품 입력값만 (제품등록 화면). 키워드 행을 만들지 않으므로 프리렌더에서도 안전 */
+export function toProductState(p: Partial<AssessmentInput["product"]> | null | undefined): FormState["product"] {
+  return {
+    name: s(p?.name),
+    nameJa: s(p?.nameJa),
+    brand: s(p?.brand),
+    // 이전 형식(한국어 세부 분류) 값은 선택지에 없으므로 비워 다시 고르게 한다
+    category: CATEGORY_OPTIONS.some((c) => c.value === p?.category) ? s(p?.category) : "",
+    keyFunctions: s(p?.keyFunctions),
+    keyIngredients: s(p?.keyIngredients),
+    targetAge: s(p?.targetAge),
+    targetGender: p?.targetGender ?? "",
+    targetNeeds: s(p?.targetNeeds),
+  };
+}
+
 export function toFormState(init: Partial<AssessmentInput> | null): FormState {
   const p = init?.product;
   const k = init?.korea;
   return {
     productId: init?.productId ?? null,
-    product: {
-      name: s(p?.name),
-      nameJa: s(p?.nameJa),
-      brand: s(p?.brand),
-      // 이전 형식(한국어 세부 분류) 값은 선택지에 없으므로 비워 다시 고르게 한다
-      category: CATEGORY_OPTIONS.some((c) => c.value === p?.category) ? s(p?.category) : "",
-      keyFunctions: s(p?.keyFunctions),
-      keyIngredients: s(p?.keyIngredients),
-      targetAge: s(p?.targetAge),
-      targetGender: p?.targetGender ?? "",
-      targetNeeds: s(p?.targetNeeds),
-    },
+    product: toProductState(init?.product),
     korea: {
       oliveYoungRank: s(k?.oliveYoungRank),
       rankCategory: s(k?.rankCategory),

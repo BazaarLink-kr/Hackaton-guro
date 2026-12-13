@@ -4,7 +4,7 @@ import { buyerSchema, computeKpi, deriveOutreachStage, outreachUpdateSchema, rep
 import { CATEGORY_HOOK, HEADLINE, findHangulLines, generateJa } from "./proposal-ja";
 import { generateKo } from "./proposal-ko";
 import { scoreAssessment } from "./scoring";
-import { assessmentSchema, validateRequired, type AssessmentFormInput } from "./types";
+import { assessmentSchema, productSchema, validateProduct, validateRequired, type AssessmentFormInput } from "./types";
 
 const empty: AssessmentFormInput = {
   product: { name: "", category: "", keyFunctions: "", keyIngredients: "" },
@@ -63,6 +63,17 @@ describe("assessmentSchema", () => {
   it("필수 항목 누락을 검출한다", () => {
     expect(validateRequired(parse(empty))).toHaveLength(4);
     expect(validateRequired(parse(full))).toEqual([]);
+  });
+
+  it("제품등록: 제품 스키마만으로 정규화·필수 검사", () => {
+    const p = productSchema.parse({ ...full.product, brand: "", targetGender: "" });
+    expect(p.brand).toBeNull();
+    expect(p.targetGender).toBeNull();
+    expect(validateProduct(p)).toEqual([]);
+    expect(validateProduct(productSchema.parse({ ...full.product, name: " ", category: "" }))).toEqual([
+      "제품명을 입력하세요.",
+      "카테고리를 선택하세요.",
+    ]);
   });
 });
 

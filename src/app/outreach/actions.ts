@@ -71,7 +71,7 @@ export async function updateOutreach(raw: unknown): Promise<ActionResult> {
   });
   if (data.sendStatus === "SENT") await markDraftSent(current.assessmentId, current.jaVersion);
   revalidatePath("/");
-  revalidatePath("/follow-ups");
+  revalidatePath("/proposals");
   revalidatePath(`/assessments/${current.assessmentId}`);
   return { ok: true, message: "상태 저장됨" };
 }

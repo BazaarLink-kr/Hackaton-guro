@@ -27,16 +27,16 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </Suspense>
         <div className="flex items-center gap-2 pb-2">
           <Link
-            href="/follow-ups"
+            href="/proposals"
             className="whitespace-nowrap rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
           >
-            추가 제안
+            제안하기
           </Link>
           <Link
-            href="/assessments/new"
+            href="/products/new"
             className="whitespace-nowrap rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
           >
-            + 새 평가
+            + 제품등록
           </Link>
         </div>
       </div>
@@ -186,8 +186,8 @@ function KpiStrip({ kpi, totalOutreach, recent }: { kpi: DashboardKpi; totalOutr
       value: kpi.followUpNeededCount,
       foot:
         (kpi.actionDueCount > 0 ? `오늘까지 액션 예정 ${kpi.actionDueCount}건 · ` : "") +
-        (kpi.followUpNeededCount > 0 ? "신규 제안 화면에서 작성" : "대상 없음"),
-      href: kpi.followUpNeededCount > 0 ? "/follow-ups" : undefined,
+        (kpi.followUpNeededCount > 0 ? "제안 화면에서 작성" : "대상 없음"),
+      href: kpi.followUpNeededCount > 0 ? "/proposals" : undefined,
     },
   ];
 

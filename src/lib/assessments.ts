@@ -233,3 +233,59 @@ export async function activitySource() {
     outreachDates: o.map((x) => kstDate(x.createdAt)),
   };
 }
+
+/** 1단계 제품 목록 — 제품별 최신 평가(없으면 null)와 제안 기록 수 */
+export async function listProductsWithLatest() {
+  const [products, outreaches] = await Promise.all([
+    prisma.product.findMany({
+      orderBy: { updatedAt: "desc" },
+      include: {
+        assessments: {
+          orderBy: { version: "desc" },
+          take: 1,
+          select: { id: true, version: true, score: true, createdAt: true, scoreBreakdown: true },
+        },
+      },
+    }),
+    prisma.outreachLog.findMany({ select: { assessment: { select: { productId: true } } } }),
+  ]);
+  const outreachCount = new Map<string, number>();
+  for (const o of outreaches) outreachCount.set(o.assessment.productId, (outreachCount.get(o.assessment.productId) ?? 0) + 1);
+
+  return products.map(({ assessments, ...p }) => {
+    const a = assessments[0];
+    return {
+      product: p,
+      latest: a
+        ? { id: a.id, version: a.version, score: a.score, createdAt: a.createdAt, missing: scoreOf(a).missing?.length ?? 0 }
+        : null,
+      outreachCount: outreachCount.get(p.id) ?? 0,
+    };
+  });
+}
+export type ProductListItem = Awaited<ReturnType<typeof listProductsWithLatest>>[number];
+
+/** 제안·시장성 검증의 기준: 제품의 최신 평가 */
+export function latestAssessmentId(productId: string) {
+  return prisma.demandAssessment
+    .findFirst({ where: { productId }, orderBy: { version: "desc" }, select: { id: true } })
+    .then((a) => a?.id ?? null);
+}
+
+/** 발신자 정보 이어받기: 이 제품의 직전 평가 → 전체 직전 평가 → 빈 값 */
+export async function inheritedSender(productId: string | null): Promise<SenderInfo> {
+  const pick = async (where: Prisma.DemandAssessmentWhereInput) =>
+    (await prisma.demandAssessment.findFirst({ where, orderBy: { createdAt: "desc" }, select: { senderInfo: true } }))?.senderInfo;
+  const s = (productId ? await pick({ productId }) : null) ?? (await pick({}));
+  return (s as unknown as SenderInfo) ?? { company: null, name: null, title: null, email: null, phone: null, website: null };
+}
+
+/** 평가의 언어별 다음 초안 버전 */
+export async function nextDraftVersion(assessmentId: string, language: "KO" | "JA", db: Pick<typeof prisma, "proposalDraft"> = prisma) {
+  const latest = await db.proposalDraft.findFirst({
+    where: { assessmentId, language },
+    orderBy: { version: "desc" },
+    select: { version: true },
+  });
+  return (latest?.version ?? 0) + 1;
+}

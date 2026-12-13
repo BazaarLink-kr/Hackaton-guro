@@ -84,12 +84,20 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
             {a.product.nameJa && <span className="ml-2 text-base font-normal text-zinc-500">{a.product.nameJa}</span>}
           </h1>
         </div>
-        <Link
-          href={`/assessments/new?productId=${a.productId}`}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
-          수치 수정 후 재평가
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/market/${a.productId}`}
+            className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+          >
+            수치 수정 후 재검증
+          </Link>
+          <Link
+            href={`/proposals/new?productId=${a.productId}`}
+            className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          >
+            이 제품으로 제안 작성 →
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">

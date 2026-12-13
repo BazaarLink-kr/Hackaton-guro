@@ -270,7 +270,7 @@ export function OutreachSummaryTable({
                 </td>
                 <td className="py-2.5 text-right">
                   <Link
-                    href={`/assessments/new?parentId=${r.id}`}
+                    href={`/proposals/new?parentId=${r.id}`}
                     className="whitespace-nowrap rounded-md border border-violet-300 px-2 py-1 text-xs text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
                   >
                     신규 제안 작성

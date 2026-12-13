@@ -150,7 +150,7 @@ async function BuyerList({ searchParams }: Pick<Props, "searchParams">) {
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1.5 text-xs whitespace-nowrap">
                       <Link
-                        href={`/assessments/new?buyerId=${b.id}`}
+                        href={`/proposals/new?buyerId=${b.id}`}
                         className="rounded-md border border-violet-300 px-2 py-1 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
                       >
                         제안 작성
