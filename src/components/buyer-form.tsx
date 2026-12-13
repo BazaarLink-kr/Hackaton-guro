@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { saveBuyer } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
@@ -41,6 +42,7 @@ export function BuyerForm({
     notes: initial?.notes ?? "",
   }));
   const [errors, setErrors] = useState<string[]>([]);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const set = (k: keyof Values) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
 
@@ -91,7 +93,8 @@ export function BuyerForm({
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || readOnly}
+          title={readOnly ? READ_ONLY_TITLE : undefined}
           className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-white dark:text-zinc-900"
         >
           {pending ? "저장 중..." : id ? "수정 저장" : "바이어 등록"}

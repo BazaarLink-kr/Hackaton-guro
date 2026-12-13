@@ -4,15 +4,24 @@ import { revalidatePath } from "next/cache";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { outreachCreateSchema, outreachUpdateSchema, replyStatusForResponse } from "@/lib/domain/outreach";
 import type { ActionResult } from "@/app/(app)/assessments/actions";
+import { requireWritable } from "@/lib/auth";
+import { NOT_FOUND_MESSAGE } from "@/lib/domain/access";
+import { outreachScope } from "@/lib/org-scope";
+import { owns } from "@/lib/ownership";
 
 const DB_ERROR: ActionResult = { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
 
 /** 현재 최신 초안 버전을 스냅샷으로 제안 기록 생성 (1단계: 실제 발송 없이 수동 기록) */
 export async function createOutreach(raw: unknown): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
   const parsed = outreachCreateSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => i.message) };
   const d = parsed.data;
+  // 평가(제품)와 바이어가 모두 이 회사 것이어야 한다
+  const [okA, okB] = await Promise.all([owns.assessment(auth.ctx.orgId, d.assessmentId), owns.buyer(auth.ctx.orgId, d.buyerId)]);
+  if (!okA || !okB) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
   const drafts = await prisma.proposalDraft.findMany({
     where: { assessmentId: d.assessmentId },
@@ -44,6 +53,8 @@ export async function createOutreach(raw: unknown): Promise<ActionResult> {
 /** 홈 Summary에서 발송·회신·신규 제안 상태 변경 */
 export async function updateOutreach(raw: unknown): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
   const parsed = outreachUpdateSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: ["잘못된 상태 값입니다."] };
   const { id, nextActionDate, ...data } = parsed.data;
@@ -53,11 +64,11 @@ export async function updateOutreach(raw: unknown): Promise<ActionResult> {
     if (r) data.replyStatus = r;
   }
 
-  const current = await prisma.outreachLog.findUnique({
-    where: { id },
+  const current = await prisma.outreachLog.findFirst({
+    where: { id, ...outreachScope(auth.ctx.orgId) },
     select: { sentAt: true, assessmentId: true, jaVersion: true },
   });
-  if (!current) return { ok: false, errors: ["제안 기록을 찾을 수 없습니다."] };
+  if (!current) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
   await prisma.outreachLog.update({
     where: { id },

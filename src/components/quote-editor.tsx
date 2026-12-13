@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { saveQuote } from "@/app/(app)/deals/actions";
 import { inputCls } from "@/components/input-styles";
 import { QUOTE_TONE as STATUS_TONE } from "@/components/deal-tones";
@@ -96,6 +97,7 @@ function QuoteForm({ outreachId, quote, onDone }: { outreachId: string; quote?: 
     note: quote?.note ?? "",
   });
   const [errors, setErrors] = useState<string[]>([]);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
 
@@ -158,7 +160,8 @@ function QuoteForm({ outreachId, quote, onDone }: { outreachId: string; quote?: 
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || readOnly}
+          title={readOnly ? READ_ONLY_TITLE : undefined}
           className="rounded-lg bg-zinc-900 px-3 py-1.5 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
         >
           {pending ? "저장 중..." : quote ? "수정 저장" : "견적 저장"}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { createProposal } from "@/app/(app)/proposals/actions";
 import { inputCls } from "@/components/input-styles";
 import { ErrorList, Field, Grid, Section, primaryBtnCls } from "@/components/form-parts";
@@ -31,6 +32,7 @@ export function ProposalForm({
   const [buyerId, setBuyerId] = useState(initialBuyerId);
   const [sender, setSender] = useState(initialSender);
   const [errors, setErrors] = useState<string[]>([]);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const setS = (key: keyof Sender) => (v: string) => setSender((s) => ({ ...s, [key]: v }));
 
@@ -92,7 +94,7 @@ export function ProposalForm({
 
       <ErrorList errors={errors} />
       <div>
-        <button type="submit" disabled={pending || products.length === 0} className={primaryBtnCls}>
+        <button type="submit" disabled={pending || products.length === 0 || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} className={primaryBtnCls}>
           {pending ? "생성 중..." : "제안서 초안 생성"}
         </button>
       </div>

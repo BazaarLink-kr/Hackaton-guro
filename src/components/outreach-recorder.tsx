@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { createOutreach } from "@/app/(app)/outreach/actions";
 import { inputCls } from "@/components/input-styles";
@@ -37,6 +38,7 @@ export function OutreachRecorder({
   const [sendStatus, setSendStatus] = useState<SendStatus>("DRAFT_READY");
   const [notes, setNotes] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const [opened, setOpened] = useState(false);
   const buyer = buyers.find((b) => b.id === buyerId) ?? null;
@@ -150,7 +152,8 @@ export function OutreachRecorder({
       <div className="flex items-center gap-3">
         <button
           type="button"
-          disabled={pending || !buyerId}
+          disabled={pending || !buyerId || readOnly}
+          title={readOnly ? READ_ONLY_TITLE : undefined}
           onClick={() => submit()}
           className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white hover:bg-zinc-700 disabled:opacity-40 dark:bg-white dark:text-zinc-900"
         >
@@ -179,6 +182,7 @@ function ComposePanel({
   onOpen: () => void;
   onSent: () => void;
 }) {
+  const readOnly = useReadOnly();
   const mail = { to: buyer.email, subject: draft.subject, body: draft.body };
   const placeholders = findPlaceholders(draft.body);
   const linkCls =
@@ -213,7 +217,7 @@ function ComposePanel({
         {opened && (
           <button
             type="button"
-            disabled={pending}
+            disabled={pending || readOnly}
             onClick={onSent}
             className="rounded-md bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-40"
           >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { addReceipt, deleteReceipt, saveOrder } from "@/app/(app)/deals/actions";
 import { inputCls } from "@/components/input-styles";
 import { CURRENCIES, PAYMENT_LABEL, derivePayment, formatMoney, type Currency, type PaymentStatus } from "@/lib/domain/deal";
@@ -112,6 +113,7 @@ function Receipts({ order }: { order: OrderView }) {
   const [amount, setAmount] = useState("");
   const [receivedAt, setReceivedAt] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
 
   const run = (fn: () => Promise<{ ok: boolean; errors?: string[] }>, reset = false) => {
@@ -139,6 +141,7 @@ function Receipts({ order }: { order: OrderView }) {
               <button
                 type="button"
                 onClick={() => confirm("이 입금 기록을 삭제할까요?") && run(() => deleteReceipt(r.id))}
+                disabled={readOnly}
                 className="text-zinc-400 hover:text-red-600"
               >
                 삭제
@@ -163,7 +166,7 @@ function Receipts({ order }: { order: OrderView }) {
         </span>
         <button
           type="button"
-          disabled={!amount || !receivedAt}
+          disabled={!amount || !receivedAt || readOnly}
           onClick={() => run(() => addReceipt({ orderId: order.id, amount, receivedAt }), true)}
           className="rounded-md bg-zinc-900 px-2 py-1 text-xs text-white disabled:opacity-40 dark:bg-white dark:text-zinc-900"
         >
@@ -203,6 +206,7 @@ function OrderForm({
     note: order?.note ?? "",
   });
   const [errors, setErrors] = useState<string[]>([]);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
 
@@ -299,7 +303,8 @@ function OrderForm({
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || readOnly}
+          title={readOnly ? READ_ONLY_TITLE : undefined}
           className="rounded-lg bg-zinc-900 px-3 py-1.5 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
         >
           {pending ? "저장 중..." : order ? "수정 저장" : "발주 저장"}

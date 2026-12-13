@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { updateOutreach } from "@/app/(app)/outreach/actions";
 import {
@@ -103,6 +104,7 @@ export function OutreachSummaryTable({
   const [follow, setFollow] = useState<FollowFilter>("ALL");
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const readOnly = useReadOnly();
   const [, startTransition] = useTransition();
 
   const filtered = useMemo(
@@ -249,6 +251,7 @@ export function OutreachSummaryTable({
                   />
                   <input
                     type="date"
+                    disabled={readOnly}
                     aria-label="다음 액션 일자"
                     defaultValue={r.nextActionDate ?? ""}
                     key={r.nextActionDate ?? ""}
@@ -296,9 +299,12 @@ function StatusSelect({
   onChange: (v: string) => void;
   className?: string;
 }) {
+  const readOnly = useReadOnly();
   return (
     <select
       value={value}
+      disabled={readOnly}
+      title={readOnly ? READ_ONLY_TITLE : undefined}
       onChange={(e) => onChange(e.target.value)}
       className={`rounded-md border border-transparent bg-transparent py-0.5 text-sm hover:border-zinc-300 dark:hover:border-zinc-700 ${className}`}
     >

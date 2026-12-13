@@ -1,6 +1,8 @@
 "use server";
 
-import { getSessionContext } from "@/lib/auth";
+import { requireWritable } from "@/lib/auth";
+import { NOT_FOUND_MESSAGE } from "@/lib/domain/access";
+import { owns } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
@@ -25,10 +27,16 @@ export type ProposalFormInput = {
 export async function createProposal(raw: ProposalFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
 
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  const { orgId } = auth.ctx;
   const sender = senderSchema.safeParse(raw.sender);
   if (!sender.success) return { ok: false, errors: sender.error.issues.map((i) => `발신자 ${i.path.join(".")}: ${i.message}`) };
-  const a = await getAssessment((await getSessionContext()).orgId, raw.assessmentId); // Task 6에서 교체
+  const a = await getAssessment(orgId, raw.assessmentId);
   if (!a) return { ok: false, errors: ["시장성 검증 결과를 찾을 수 없습니다. 제품을 다시 선택하세요."] };
+  // 연결 대상(바이어, 원 제안)도 모두 이 회사 것이어야 한다
+  if (raw.buyerId && !(await owns.buyer(orgId, raw.buyerId))) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
+  if (raw.parentOutreachId && !(await owns.outreach(orgId, raw.parentOutreachId))) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
   const input = { ...toInput(a), sender: sender.data };
   const ko = generateKo(input);

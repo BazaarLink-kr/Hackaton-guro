@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { productSchema, validateProduct, type ProductFormInput } from "@/lib/domain/types";
 import type { ActionResult } from "@/app/(app)/assessments/actions";
+import { requireWritable } from "@/lib/auth";
+import { NOT_FOUND_MESSAGE } from "@/lib/domain/access";
+import { owns } from "@/lib/ownership";
 
 const DB_ERROR: ActionResult = {
   ok: false,
@@ -23,12 +26,14 @@ function parse(raw: ProductFormInput) {
 /** 1단계 ① 제품등록 → 저장 후 바로 ② 시장성 검증으로 이동 */
 export async function createProduct(raw: ProductFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
   const r = parse(raw);
   if (r.errors) return { ok: false, errors: [...r.errors] };
 
   let id: string;
   try {
-    id = (await prisma.product.create({ data: r.data, select: { id: true } })).id;
+    id = (await prisma.product.create({ data: { ...r.data, organizationId: auth.ctx.orgId }, select: { id: true } })).id;
   } catch (e) {
     console.error(e);
     return { ok: false, errors: ["저장 중 오류가 발생했습니다. 잠시 후 다시 시도하세요."] };
@@ -41,6 +46,9 @@ export async function createProduct(raw: ProductFormInput): Promise<ActionResult
 /** 제품 정보 수정 — 기존 평가·초안은 그대로 두고, 이후 평가·초안 생성부터 반영 */
 export async function updateProduct(id: string, raw: ProductFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  if (!(await owns.product(auth.ctx.orgId, id))) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
   const r = parse(raw);
   if (r.errors) return { ok: false, errors: [...r.errors] };
 

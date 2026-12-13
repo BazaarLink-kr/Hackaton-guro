@@ -12,6 +12,12 @@ import {
   type ReceiptFormInput,
 } from "@/lib/domain/deal";
 import type { ActionResult } from "@/app/(app)/assessments/actions";
+import { requireWritable } from "@/lib/auth";
+import { NOT_FOUND_MESSAGE } from "@/lib/domain/access";
+import { orderScope, paymentScope } from "@/lib/org-scope";
+import { owns } from "@/lib/ownership";
+
+const NOT_FOUND: ActionResult = { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
 const DB_ERROR: ActionResult = { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
 const issues = (e: { issues: { message: string }[] }) => [...new Set(e.issues.map((i) => i.message))];
@@ -19,9 +25,12 @@ const issues = (e: { issues: { message: string }[] }) => [...new Set(e.issues.ma
 /** 견적 등록(id=null) 또는 수정 */
 export async function saveQuote(id: string | null, raw: QuoteFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
   const parsed = quoteSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: issues(parsed.error) };
   const { outreachId, validUntil, ...rest } = parsed.data;
+  if (!(await owns.outreach(auth.ctx.orgId, outreachId))) return NOT_FOUND;
 
   const data = { ...rest, validUntil: toDbDate(validUntil) };
   if (id) await prisma.quote.update({ where: { id, outreachId }, data });
@@ -40,9 +49,12 @@ function revalidateDeal(outreachId: string) {
 /** 발주 등록(id=null) 또는 수정 */
 export async function saveOrder(id: string | null, raw: OrderFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
   const parsed = orderSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: issues(parsed.error) };
   const { outreachId, quoteId, orderedAt, shippedAt, invoicedAt, dueDate, ...rest } = parsed.data;
+  if (!(await owns.outreach(auth.ctx.orgId, outreachId))) return NOT_FOUND;
 
   if (quoteId) {
     const q = await prisma.quote.findFirst({ where: { id: quoteId, outreachId }, select: { id: true } });
@@ -66,12 +78,14 @@ export async function saveOrder(id: string | null, raw: OrderFormInput): Promise
 /** 입금 1건 추가 */
 export async function addReceipt(raw: ReceiptFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
   const parsed = receiptSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: issues(parsed.error) };
   const { orderId, receivedAt, ...rest } = parsed.data;
 
-  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { outreachId: true } });
-  if (!order) return { ok: false, errors: ["발주를 찾을 수 없습니다."] };
+  const order = await prisma.order.findFirst({ where: { id: orderId, ...orderScope(auth.ctx.orgId) }, select: { outreachId: true } });
+  if (!order) return NOT_FOUND;
   await prisma.paymentRecord.create({ data: { orderId, receivedAt: toDbDate(receivedAt)!, ...rest } });
 
   revalidateDeal(order.outreachId);
@@ -81,8 +95,13 @@ export async function addReceipt(raw: ReceiptFormInput): Promise<ActionResult> {
 /** 잘못 기록한 입금 삭제 */
 export async function deleteReceipt(id: string): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
-  const r = await prisma.paymentRecord.findUnique({ where: { id }, select: { order: { select: { outreachId: true } } } });
-  if (!r) return { ok: false, errors: ["입금 기록을 찾을 수 없습니다."] };
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  const r = await prisma.paymentRecord.findFirst({
+    where: { id, ...paymentScope(auth.ctx.orgId) },
+    select: { order: { select: { outreachId: true } } },
+  });
+  if (!r) return NOT_FOUND;
   await prisma.paymentRecord.delete({ where: { id } });
   revalidateDeal(r.order.outreachId);
   return { ok: true, message: "삭제했습니다." };

@@ -5,6 +5,9 @@ import { z } from "zod";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { COMPLIANCE_ITEM_KEYS, COMPLIANCE_STATUSES } from "@/lib/domain/compliance";
 import type { ActionResult } from "@/app/(app)/assessments/actions";
+import { requireWritable } from "@/lib/auth";
+import { NOT_FOUND_MESSAGE } from "@/lib/domain/access";
+import { owns } from "@/lib/ownership";
 
 const schema = z.object({
   productId: z.string().min(1),
@@ -24,6 +27,9 @@ export async function saveComplianceCheck(raw: z.input<typeof schema>): Promise<
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => i.message) };
   const { productId, item, status, note } = parsed.data;
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  if (!(await owns.product(auth.ctx.orgId, productId))) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
   const data = { status, note, checkedAt: status === "PENDING" ? null : new Date() };
   await prisma.complianceCheck.upsert({

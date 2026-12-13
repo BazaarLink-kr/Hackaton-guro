@@ -1,5 +1,6 @@
 "use server";
 
+import { getSessionContext } from "@/lib/auth";
 import { parseYahooCounts, yahooSearchUrl, type YahooCounts } from "@/lib/domain/yahoo-counts";
 
 export type YahooLookupResult =
@@ -10,6 +11,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
 /** 키워드 1개를 Yahoo! JAPAN에서 검색해 참고 지표(웹 결과 수·쇼핑 상품 수)를 반환 */
 export async function lookupYahooJapan(keyword: string): Promise<YahooLookupResult> {
+  await getSessionContext(); // 로그인 사용자만 (DB에 쓰지 않으므로 데모도 허용)
   const q = typeof keyword === "string" ? keyword.trim() : "";
   if (!q) return { ok: false, error: "키워드를 먼저 입력하세요." };
   if (q.length > 100) return { ok: false, error: "키워드가 너무 깁니다(100자 이하)." };

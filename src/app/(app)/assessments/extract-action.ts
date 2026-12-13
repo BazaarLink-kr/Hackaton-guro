@@ -1,5 +1,6 @@
 "use server";
 
+import { getSessionContext } from "@/lib/auth";
 import { ExtractError, extractProductFromPage, type ExtractedProduct } from "@/lib/product-extract";
 
 export type ExtractResult =
@@ -8,6 +9,7 @@ export type ExtractResult =
 
 /** 제품 상세 페이지 URL에서 제품 정보 입력 필드를 추출 (저장은 하지 않음, 폼에만 채움) */
 export async function extractProductFromUrl(url: string): Promise<ExtractResult> {
+  await getSessionContext(); // 로그인 사용자만 (DB에 쓰지 않으므로 데모도 허용)
   if (typeof url !== "string" || !url.trim()) return { ok: false, error: "제품 페이지 URL을 입력하세요." };
   if (url.length > 2000) return { ok: false, error: "URL이 너무 깁니다." };
 

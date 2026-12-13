@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { useRouter } from "next/navigation";
 import { MailCheck } from "lucide-react";
 import { checkReplies } from "@/app/(app)/outreach/reply-actions";
 
 /** Gmail 받은편지함(IMAP)에서 바이어 회신을 확인해 기록 */
 export function CheckRepliesButton() {
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const router = useRouter();
@@ -37,7 +39,8 @@ export function CheckRepliesButton() {
       <button
         type="button"
         onClick={run}
-        disabled={pending}
+        disabled={pending || readOnly}
+        title={readOnly ? READ_ONLY_TITLE : undefined}
         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-violet-300 px-2.5 py-1 text-sm font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
       >
         <MailCheck className="size-4" aria-hidden />

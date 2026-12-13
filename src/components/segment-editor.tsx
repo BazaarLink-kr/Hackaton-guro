@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { saveSegment } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
 import { CHANNEL_LABEL, CHANNEL_TYPES, PRIORITIES, type ChannelType, type Priority } from "@/lib/domain/outreach";
@@ -92,6 +93,7 @@ export function SegmentEditor({ segments }: { segments: SegmentRow[] }) {
 function SegmentForm({ segment, onDone }: { segment?: SegmentRow; onDone: () => void }) {
   const [v, setV] = useState<Values>(() => toValues(segment));
   const [errors, setErrors] = useState<string[]>([]);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const set = (k: keyof Values) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }));
 
@@ -169,7 +171,8 @@ function SegmentForm({ segment, onDone }: { segment?: SegmentRow; onDone: () => 
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || readOnly}
+          title={readOnly ? READ_ONLY_TITLE : undefined}
           className="rounded-lg bg-zinc-900 px-4 py-2 font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-white dark:text-zinc-900"
         >
           {pending ? "저장 중..." : segment ? "수정 저장" : "세그먼트 등록"}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { saveComplianceCheck } from "@/app/(app)/compliance/actions";
 import { inputCls } from "@/components/input-styles";
 import {
@@ -60,6 +61,7 @@ function CheckRow({
   const [status, setStatus] = useState<ComplianceStatus>(saved?.status ?? "PENDING");
   const [note, setNote] = useState(saved?.note ?? "");
   const [error, setError] = useState<string | null>(null);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const noteChanged = note !== (saved?.note ?? "");
 
@@ -80,6 +82,8 @@ function CheckRow({
         </div>
         <select
           aria-label={`${item.label} 상태`}
+          disabled={readOnly}
+          title={readOnly ? READ_ONLY_TITLE : undefined}
           value={status}
           onChange={(e) => {
             const s = e.target.value as ComplianceStatus;
@@ -96,11 +100,12 @@ function CheckRow({
         </select>
       </div>
       <div className="flex gap-1.5">
-        <input className={`${inputCls} text-xs`} placeholder="근거·확인 메모 (선택)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <input className={`${inputCls} text-xs`} placeholder="근거·확인 메모 (선택)" disabled={readOnly} value={note} onChange={(e) => setNote(e.target.value)} />
         {noteChanged && (
           <button
             type="button"
             onClick={() => save({ note })}
+            disabled={readOnly}
             className="shrink-0 rounded-md bg-zinc-900 px-2 text-xs text-white dark:bg-white dark:text-zinc-900"
           >
             저장

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessmentScope,
   buyerScope,
+  buyerUpsertWhere,
   draftScope,
   orderScope,
   outreachScope,
@@ -9,6 +10,7 @@ import {
   productScope,
   quoteScope,
   segmentScope,
+  segmentUpsertWhere,
 } from "./org-scope";
 
 describe("org scopes", () => {
@@ -28,5 +30,14 @@ describe("org scopes", () => {
     expect(quoteScope("o1")).toEqual({ outreach: outreachScope("o1") });
     expect(orderScope("o1")).toEqual({ outreach: outreachScope("o1") });
     expect(paymentScope("o1")).toEqual({ order: orderScope("o1") });
+  });
+});
+
+describe("upsert keys are company-scoped", () => {
+  it("buyer company name is unique only within a company", () => {
+    expect(buyerUpsertWhere("o1", "도쿄 코스메")).toEqual({ organizationId_companyName: { organizationId: "o1", companyName: "도쿄 코스메" } });
+  });
+  it("segment name is unique only within a company", () => {
+    expect(segmentUpsertWhere("o1", "도매")).toEqual({ organizationId_name: { organizationId: "o1", name: "도매" } });
   });
 });

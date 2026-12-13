@@ -1,6 +1,8 @@
 "use server";
 
-import { getSessionContext } from "@/lib/auth";
+import { requireWritable } from "@/lib/auth";
+import { NOT_FOUND_MESSAGE } from "@/lib/domain/access";
+import { owns } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -36,7 +38,9 @@ export type MarketFormInput = Pick<AssessmentFormInput, "korea" | "keywords" | "
 export async function createAssessment(productId: string, raw: MarketFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
 
-  const { orgId } = await getSessionContext(); // Task 6에서 requireWritable 로 교체
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  const { orgId } = auth.ctx;
   const product = await getProduct(orgId, productId);
   if (!product) return { ok: false, errors: ["제품을 찾을 수 없습니다. 제품등록에서 다시 선택하세요."] };
 
@@ -125,6 +129,9 @@ export async function saveDraft(d: DraftInput): Promise<ActionResult> {
   if (!d.subject.trim() || !d.body.trim()) {
     return { ok: false, errors: ["제목과 본문을 입력하세요."] };
   }
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  if (!(await owns.assessment(auth.ctx.orgId, d.assessmentId))) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
   const version = await nextDraftVersion(d.assessmentId, d.language);
   await prisma.proposalDraft.create({
     data: {
@@ -144,6 +151,9 @@ export async function saveDraft(d: DraftInput): Promise<ActionResult> {
 export async function setDraftStatus(draftId: string, status: DraftStatus): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
   if (!DRAFT_STATUSES.includes(status)) return { ok: false, errors: ["잘못된 상태 값입니다."] };
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  if (!(await owns.draft(auth.ctx.orgId, draftId))) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
   const d = await prisma.proposalDraft.update({
     where: { id: draftId },
     data: { status },
@@ -156,8 +166,10 @@ export async function setDraftStatus(draftId: string, status: DraftStatus): Prom
 /** 저장된 수치로 템플릿을 다시 적용해 새 버전 생성 */
 export async function regenerateDraft(assessmentId: string, language: "KO" | "JA"): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
-  const a = await getAssessment((await getSessionContext()).orgId, assessmentId); // Task 6에서 교체
-  if (!a) return { ok: false, errors: ["평가를 찾을 수 없습니다."] };
+  const auth = await requireWritable();
+  if (!auth.ok) return auth;
+  const a = await getAssessment(auth.ctx.orgId, assessmentId);
+  if (!a) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
   const input = toInput(a);
   const text = language === "KO" ? generateKo(input) : generateJa(input);

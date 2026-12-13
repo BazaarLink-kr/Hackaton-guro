@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { importBuyers, type ImportMode, type ImportResult } from "@/app/(app)/buyers/actions";
 import { pillPrimary, pillSecondary } from "@/components/ui";
@@ -14,6 +15,7 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
   const [text, setText] = useState<string | null>(null);
   const [mode, setMode] = useState<ImportMode>("skip");
   const [result, setResult] = useState<ImportResult | null>(null);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
 
   const parsed = useMemo(
@@ -164,7 +166,7 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" disabled={pending || willImport === 0} onClick={submit} className={pillPrimary + " disabled:opacity-50"}>
+            <button type="button" disabled={pending || willImport === 0 || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} onClick={submit} className={pillPrimary + " disabled:opacity-50"}>
               {pending ? "등록 중…" : `${willImport}건 등록`}
             </button>
             {invalid > 0 && <span className="text-xs text-zinc-500">오류 행은 제외하고 등록합니다.</span>}

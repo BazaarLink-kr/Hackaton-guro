@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { createProduct, updateProduct } from "@/app/(app)/products/actions";
 import { ProductUrlImport } from "@/components/product-url-import";
 import { NameJaField } from "@/components/name-ja-field";
@@ -16,6 +17,7 @@ type ProductState = FormState["product"];
 export function ProductForm({ initial, productId = null }: { initial: ProductState; productId?: string | null }) {
   const [product, setProduct] = useState(initial);
   const [errors, setErrors] = useState<string[]>([]);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
   const set = (key: keyof ProductState) => (value: string) => setProduct((p) => ({ ...p, [key]: value }));
 
@@ -64,7 +66,7 @@ export function ProductForm({ initial, productId = null }: { initial: ProductSta
 
       <ErrorList errors={errors} />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending} className={primaryBtnCls}>
+        <button type="submit" disabled={pending || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} className={primaryBtnCls}>
           {pending ? "저장 중..." : productId ? "제품 정보 저장" : "제품 등록 → 시장성 검증"}
         </button>
         {productId && <span className="text-xs text-zinc-500">이미 만든 평가·초안은 그대로이며, 다음 평가·초안부터 반영됩니다.</span>}

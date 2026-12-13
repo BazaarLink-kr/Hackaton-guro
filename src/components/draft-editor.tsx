@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useReadOnly } from "@/components/read-only";
 import { regenerateDraft, saveDraft, setDraftStatus } from "@/app/(app)/assessments/actions";
 import { CopyButton } from "@/components/copy-button";
 import { findHangulLines } from "@/lib/domain/proposal-ja";
@@ -57,6 +58,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
   const [body, setBody] = useState(latest.body);
   const [status, setStatus] = useState<DraftStatus>(latest.status);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
 
   const current = versions.find((v) => v.id === viewing) ?? latest;
@@ -156,6 +158,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as DraftStatus)}
+            disabled={readOnly}
             className="rounded-md border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-950"
           >
             {DRAFT_STATUSES.map((st) => (
@@ -166,7 +169,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
           </select>
         </label>
         <Btn
-          disabled={pending || !dirty}
+          disabled={pending || !dirty || readOnly}
           onClick={() =>
             run(() =>
               contentChanged
@@ -178,7 +181,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
           {pending ? "저장 중..." : dirty && !contentChanged ? "상태 변경" : "새 버전으로 저장"}
         </Btn>
         <Btn
-          disabled={pending}
+          disabled={pending || readOnly}
           onClick={() => {
             if (!dirty || confirm("수정 중인 내용이 있습니다. 템플릿으로 다시 생성할까요? (현재 내용은 저장되지 않음)"))
               run(() => regenerateDraft(assessmentId, lang));

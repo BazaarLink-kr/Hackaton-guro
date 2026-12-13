@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { fetchMailsFrom, ImapError, isImapConfigured } from "@/lib/mail/imap";
 import { matchReplies, SENT_AT_SKEW_MS } from "@/lib/domain/reply-match";
+import { DEMO_ORG_ID } from "@/lib/domain/access";
+import { outreachScope } from "@/lib/org-scope";
 
 export type ReplySyncResult =
   | { ok: true; pending: number; scanned: number; recorded: { buyer: string; subject: string }[] }
@@ -18,7 +20,14 @@ export async function syncReplies(): Promise<ReplySyncResult> {
     return { ok: false, error: "IMAP 설정이 없습니다. IMAP_USER·IMAP_PASSWORD(Gmail 앱 비밀번호)를 등록하세요." };
 
   const pending = await prisma.outreachLog.findMany({
-    where: { sendStatus: "SENT", replyStatus: { not: "REPLIED" }, sentAt: { not: null }, buyer: { email: { not: null } } },
+    // 메일함이 하나(데모 회사용)뿐이므로 데모 회사의 제안만 대상 (회사별 메일함은 이후 단계)
+    where: {
+      ...outreachScope(DEMO_ORG_ID),
+      sendStatus: "SENT",
+      replyStatus: { not: "REPLIED" },
+      sentAt: { not: null },
+      buyer: { email: { not: null }, organizationId: DEMO_ORG_ID },
+    },
     select: { id: true, subject: true, sentAt: true, buyer: { select: { email: true, companyName: true } } },
   });
   if (pending.length === 0) return { ok: true, pending: 0, scanned: 0, recorded: [] };

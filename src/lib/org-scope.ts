@@ -19,3 +19,9 @@ export const quoteScope = (orgId: string) => ({ outreach: outreachScope(orgId) }
 export const orderScope = (orgId: string) => ({ outreach: outreachScope(orgId) }) satisfies Prisma.OrderWhereInput;
 export const paymentScope = (orgId: string) => ({ order: orderScope(orgId) }) satisfies Prisma.PaymentRecordWhereInput;
 export const complianceScope = (orgId: string) => ({ product: productScope(orgId) }) satisfies Prisma.ComplianceCheckWhereInput;
+
+/** 바이어 회사명·세그먼트 이름은 회사 안에서만 유일 (복합 유니크 키) */
+export const buyerUpsertWhere = (orgId: string, companyName: string) =>
+  ({ organizationId_companyName: { organizationId: orgId, companyName } }) satisfies Prisma.BuyerWhereUniqueInput;
+export const segmentUpsertWhere = (orgId: string, name: string) =>
+  ({ organizationId_name: { organizationId: orgId, name } }) satisfies Prisma.BuyerSegmentWhereUniqueInput;
