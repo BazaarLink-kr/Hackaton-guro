@@ -289,3 +289,19 @@ export async function nextDraftVersion(assessmentId: string, language: "KO" | "J
   });
   return (latest?.version ?? 0) + 1;
 }
+
+/** 홈 단계 카드용 원자료: 제품(검증·제안 여부), 바이어 제안 수, 세그먼트 수, 견적 상태 */
+export async function stageSource() {
+  const [products, buyers, segmentCount, quotes] = await Promise.all([
+    listProductsWithLatest(),
+    prisma.buyer.findMany({ select: { _count: { select: { outreaches: true } } } }),
+    prisma.buyerSegment.count(),
+    prisma.quote.findMany({ select: { status: true, validUntil: true } }),
+  ]);
+  return {
+    products: products.map((p) => ({ assessed: p.latest !== null, outreachCount: p.outreachCount })),
+    buyers: buyers.map((b) => ({ outreachCount: b._count.outreaches })),
+    segmentCount,
+    quotes: quotes.map((q) => ({ status: q.status, validUntil: dateOnly(q.validUntil) })),
+  };
+}

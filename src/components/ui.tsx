@@ -9,7 +9,9 @@ export function Card({
   children,
   actions,
   className = "",
+  id,
 }: {
+  id?: string;
   title?: ReactNode;
   subtitle?: ReactNode;
   /** 제목 옆 (i) 아이콘 툴팁 */
@@ -19,7 +21,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800 ${className}`}>
+    <section id={id} className={`scroll-mt-6 rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800 ${className}`}>
       {(title || actions) && (
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
