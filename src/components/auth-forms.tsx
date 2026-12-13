@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import {
   completeOnboarding,
   requestPasswordReset,
@@ -14,6 +14,7 @@ import {
 } from "@/app/(auth)/actions";
 import { ErrorList, primaryBtnCls } from "@/components/form-parts";
 import { inputCls } from "@/components/input-styles";
+import { Turnstile, useCaptcha } from "@/components/turnstile";
 import { SELLER_KINDS, SELLER_KIND_LABEL } from "@/lib/domain/access";
 
 const initial: AuthState = { errors: [] };
@@ -95,23 +96,49 @@ function Divider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Google 중심 화면: 이메일 입력은 눌러야 펼쳐진다 */
+function EmailSection({ label, defaultOpen, children }: { label: string; defaultOpen: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-sm text-zinc-500 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">
+        {label}
+      </button>
+    );
+  return (
+    <>
+      <Divider>{label}</Divider>
+      {children}
+    </>
+  );
+}
+
+const CaptchaInput = ({ token }: { token: string }) => <input type="hidden" name="captchaToken" value={token} />;
+
+function InviteInput({ hint }: { hint: string }) {
+  return <Input label="초대 코드" name="inviteCode" autoComplete="off" required hint={hint} />;
+}
+
 export function LoginForm({ next, linkError }: { next: string; linkError: boolean }) {
   const [state, action, pending] = useActionState(signIn, initial);
   const [demoState, demoAction, demoPending] = useActionState(signInDemo, initial);
+  const cap = useCaptcha();
   return (
     <div className="flex flex-col gap-4">
       {linkError && <ErrorList errors={["링크가 만료되었거나 잘못되었습니다. 다시 시도해 주세요."]} />}
       <GoogleButton next={next} />
-      <Divider>또는 이메일로 로그인</Divider>
-      <form action={action} className="flex flex-col gap-3">
-        <input type="hidden" name="next" value={next} />
-        <Input label="이메일" name="email" type="email" autoComplete="email" required />
-        <Input label="비밀번호" name="password" type="password" autoComplete="current-password" required />
-        <Message state={state} />
-        <button type="submit" disabled={pending} className={primaryBtnCls}>
-          {pending ? "로그인 중…" : "로그인"}
-        </button>
-      </form>
+      <EmailSection label="이메일로 로그인" defaultOpen={state.errors.length > 0}>
+        <form action={action} className="flex flex-col gap-3">
+          <input type="hidden" name="next" value={next} />
+          <CaptchaInput token={cap.token} />
+          <Input label="이메일" name="email" type="email" autoComplete="email" required />
+          <Input label="비밀번호" name="password" type="password" autoComplete="current-password" required />
+          <Message state={state} />
+          <button type="submit" disabled={pending || cap.waiting} className={primaryBtnCls}>
+            {pending ? "로그인 중…" : cap.waiting ? "보안 확인 중…" : "로그인"}
+          </button>
+        </form>
+      </EmailSection>
       <div className="flex justify-between text-sm">
         <Link href="/signup" className="font-medium text-violet-700 hover:underline dark:text-violet-400">
           회원가입
@@ -122,33 +149,39 @@ export function LoginForm({ next, linkError }: { next: string; linkError: boolea
       </div>
       <Divider>먼저 둘러보기</Divider>
       <form action={demoAction} className="flex flex-col gap-2">
-        <button type="submit" disabled={demoPending} className={secondaryBtnCls}>
+        <CaptchaInput token={cap.token} />
+        <button type="submit" disabled={demoPending || cap.waiting} className={secondaryBtnCls}>
           데모로 둘러보기 (보기 전용)
         </button>
-        <ErrorList errors={demoState.errors} />
+        <Message state={demoState} />
       </form>
+      <Turnstile onToken={cap.setToken} resetKey={pending || demoPending} />
     </div>
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ inviteRequired }: { inviteRequired: boolean }) {
   const [state, action, pending] = useActionState(signUp, initial);
+  const cap = useCaptcha();
   return (
     <div className="flex flex-col gap-4">
       <GoogleButton next="/" label="Google 계정으로 가입" />
-      <Divider>또는 이메일로 가입</Divider>
-      <form action={action} className="flex flex-col gap-3">
-        <Input label="이메일" name="email" type="email" autoComplete="email" required />
-        <Input label="비밀번호" name="password" type="password" autoComplete="new-password" minLength={8} required hint="8자 이상" />
-        <Input label="이름" name="name" autoComplete="name" maxLength={50} required />
-        <Input label="회사명" name="companyName" autoComplete="organization" maxLength={100} required />
-        <SellerKindSelect />
-        <Input label="초대 코드" name="inviteCode" autoComplete="off" required hint="지금은 초대받은 분만 가입할 수 있어요." />
-        <Message state={state} />
-        <button type="submit" disabled={pending} className={primaryBtnCls}>
-          {pending ? "가입 중…" : "가입하기"}
-        </button>
-      </form>
+      <EmailSection label="이메일로 가입" defaultOpen={state.errors.length > 0}>
+        <form action={action} className="flex flex-col gap-3">
+          <CaptchaInput token={cap.token} />
+          <Input label="이메일" name="email" type="email" autoComplete="email" required />
+          <Input label="비밀번호" name="password" type="password" autoComplete="new-password" minLength={8} required hint="8자 이상" />
+          <Input label="이름" name="name" autoComplete="name" maxLength={50} required />
+          <Input label="회사명" name="companyName" autoComplete="organization" maxLength={100} required />
+          <SellerKindSelect />
+          {inviteRequired && <InviteInput hint="지금은 초대받은 분만 가입할 수 있어요." />}
+          <Turnstile onToken={cap.setToken} resetKey={pending} />
+          <Message state={state} />
+          <button type="submit" disabled={pending || cap.waiting} className={primaryBtnCls}>
+            {pending ? "가입 중…" : cap.waiting ? "보안 확인 중…" : "가입하기"}
+          </button>
+        </form>
+      </EmailSection>
       <p className="text-center text-sm text-zinc-500">
         이미 계정이 있나요?{" "}
         <Link href="/login" className="font-medium text-violet-700 hover:underline dark:text-violet-400">
@@ -161,11 +194,14 @@ export function SignupForm() {
 
 export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(requestPasswordReset, initial);
+  const cap = useCaptcha();
   return (
     <form action={action} className="flex flex-col gap-3">
+      <CaptchaInput token={cap.token} />
       <Input label="가입한 이메일" name="email" type="email" autoComplete="email" required />
+      <Turnstile onToken={cap.setToken} resetKey={pending} />
       <Message state={state} />
-      <button type="submit" disabled={pending} className={primaryBtnCls}>
+      <button type="submit" disabled={pending || cap.waiting} className={primaryBtnCls}>
         재설정 메일 보내기
       </button>
       <Link href="/login" className="text-center text-sm text-zinc-500 hover:underline">
@@ -189,13 +225,13 @@ export function ResetPasswordForm() {
   );
 }
 
-export function OnboardingForm() {
+export function OnboardingForm({ inviteRequired }: { inviteRequired: boolean }) {
   const [state, action, pending] = useActionState(completeOnboarding, initial);
   return (
     <form action={action} className="flex flex-col gap-3">
       <Input label="회사명" name="companyName" autoComplete="organization" maxLength={100} required />
       <SellerKindSelect />
-      <Input label="초대 코드" name="inviteCode" autoComplete="off" required hint="지금은 초대받은 분만 시작할 수 있어요." />
+      {inviteRequired && <InviteInput hint="지금은 초대받은 분만 시작할 수 있어요." />}
       <Message state={state} />
       <button type="submit" disabled={pending} className={primaryBtnCls}>
         시작하기

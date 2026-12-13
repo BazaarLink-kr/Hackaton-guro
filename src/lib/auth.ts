@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient, isAuthConfigured } from "@/lib/supabase/server";
-import { planMembership, writeBlockReason, type SessionContext, type SignupMeta } from "@/lib/domain/access";
+import { inviteConfigFromEnv, planMembership, writeBlockReason, type SessionContext, type SignupMeta } from "@/lib/domain/access";
 
 export type AuthUser = { id: string; email: string; meta: SignupMeta };
 
@@ -33,7 +33,7 @@ export async function ensureMembership(user: AuthUser): Promise<"ready" | "onboa
   const existing = await prisma.membership.count({ where: { userId: user.id } });
   if (existing > 0) return "ready";
 
-  const plan = planMembership(user.meta, process.env.SIGNUP_INVITE_CODE);
+  const plan = planMembership(user.meta, inviteConfigFromEnv(process.env));
   if (plan.kind === "onboarding") return "onboarding";
   await createSellerOrganization(user.id, plan.name, plan.sellerKind);
   return "ready";

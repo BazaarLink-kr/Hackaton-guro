@@ -4,6 +4,7 @@ import { AuthTitle } from "@/components/auth-title";
 import { SignupForm } from "@/components/auth-forms";
 import { LoadingText } from "@/components/ui";
 import { getAuthUser } from "@/lib/auth";
+import { inviteConfigFromEnv } from "@/lib/domain/access";
 
 export const metadata = { title: "회원가입 — BazaarLink" };
 
@@ -20,5 +21,5 @@ export default function SignupPage() {
 
 async function Signup() {
   if (await getAuthUser()) redirect("/");
-  return <SignupForm />;
+  return <SignupForm inviteRequired={!inviteConfigFromEnv(process.env).open} />;
 }

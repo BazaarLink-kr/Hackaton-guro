@@ -4,6 +4,7 @@ import { AuthTitle } from "@/components/auth-title";
 import { OnboardingForm } from "@/components/auth-forms";
 import { LoadingText } from "@/components/ui";
 import { getAuthUser } from "@/lib/auth";
+import { inviteConfigFromEnv } from "@/lib/domain/access";
 import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "회사 정보 — BazaarLink" };
@@ -26,7 +27,7 @@ async function Onboarding() {
   return (
     <>
       <p className="mb-4 text-sm text-zinc-500">{user.email}</p>
-      <OnboardingForm />
+      <OnboardingForm inviteRequired={!inviteConfigFromEnv(process.env).open} />
     </>
   );
 }

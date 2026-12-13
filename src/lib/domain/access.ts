@@ -22,6 +22,23 @@ export type SessionContext = {
   isAdmin: boolean;
 };
 
+export const INVITE_CODE_REQUIRED = "초대 코드를 입력하세요.";
+export const INVITE_CODE_ERROR = "초대 코드가 올바르지 않습니다.";
+
+/** 가입 제한 설정. SIGNUP_OPEN=true 이면 초대 코드 없이 누구나 가입 (그 외 값·미설정은 닫힘) */
+export type InviteConfig = { code: string | undefined; open: boolean };
+
+export function inviteConfigFromEnv(env: Record<string, string | undefined>): InviteConfig {
+  return { code: env.SIGNUP_INVITE_CODE, open: env.SIGNUP_OPEN?.trim().toLowerCase() === "true" };
+}
+
+/** 초대 코드 검사 결과 문구 (통과하면 null) */
+export function inviteError(input: string | undefined | null, cfg: InviteConfig): string | null {
+  if (cfg.open) return null;
+  if (!(input ?? "").trim()) return INVITE_CODE_REQUIRED;
+  return inviteCodeMatches(input, cfg.code) ? null : INVITE_CODE_ERROR;
+}
+
 /** 초대 코드 일치. 설정이 비어 있으면 누구도 통과하지 못한다 */
 export function inviteCodeMatches(input: string | undefined | null, expected: string | undefined): boolean {
   const want = expected?.trim() ?? "";
@@ -31,7 +48,8 @@ export function inviteCodeMatches(input: string | undefined | null, expected: st
 
 const companyNameSchema = z.string().trim().min(1, "회사명을 입력하세요.").max(100, "회사명은 100자 이하로 입력하세요.");
 const sellerKindSchema = z.enum(SELLER_KINDS, { error: "판매자 유형을 선택하세요." });
-const inviteCodeSchema = z.string().trim().min(1, "초대 코드를 입력하세요.");
+/** 빈 값 허용: 필요 여부는 설정에 따라 inviteError 가 판단 */
+const inviteCodeSchema = z.string().trim();
 
 export const signupSchema = z.object({
   email: z.email("이메일 형식이 올바르지 않습니다."),
@@ -51,9 +69,9 @@ export const onboardingSchema = z.object({
 /** 로그인 직후: 소속 회사가 없을 때 가입 메타데이터로 회사를 만들지, 온보딩 화면으로 보낼지 */
 export function planMembership(
   meta: SignupMeta | null | undefined,
-  expectedCode: string | undefined,
+  invite: InviteConfig,
 ): { kind: "create"; name: string; sellerKind: SellerKindValue } | { kind: "onboarding" } {
-  if (!meta || !inviteCodeMatches(meta.inviteCode, expectedCode)) return { kind: "onboarding" };
+  if (!meta || inviteError(meta.inviteCode, invite)) return { kind: "onboarding" };
   const name = companyNameSchema.safeParse(meta.companyName ?? "");
   const kind = sellerKindSchema.safeParse(meta.sellerKind);
   if (!name.success || !kind.success) return { kind: "onboarding" };
