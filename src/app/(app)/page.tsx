@@ -6,6 +6,7 @@ import { OutreachSummaryTable } from "@/components/outreach-summary-table";
 import { ReorderTable, reorderCycles } from "@/components/reorder-table";
 import { StageCards } from "@/components/stage-cards";
 import { listOrders, toOrderView } from "@/lib/deals";
+import { getSessionContext } from "@/lib/auth";
 import { CheckRepliesButton } from "@/components/check-replies-button";
 import type { SkuItem } from "@/components/sku-score-drawer";
 import { Card, DbNotice, LoadingText, fmtDate } from "@/components/ui";
@@ -94,14 +95,15 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
   const tab = await tabPromise;
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
 
   const [src, assessments, outreaches, activity, orders, stage] = await Promise.all([
-    kpiSource(),
-    listAssessments(),
-    listOutreaches(),
-    activitySource(),
-    listOrders(),
-    tab === "summary" ? stageSource() : null,
+    kpiSource(orgId),
+    listAssessments(orgId),
+    listOutreaches(orgId),
+    activitySource(orgId),
+    listOrders(orgId),
+    tab === "summary" ? stageSource(orgId) : null,
   ]);
   const today = kstDate(new Date());
   const kpi = computeKpi(src.scores, src.outreaches, today);

@@ -7,6 +7,9 @@ import type { ChannelType, Priority } from "@/lib/domain/outreach";
 import type { OutreachRow } from "@/components/outreach-summary-table";
 import { fmtDate } from "@/components/ui";
 import { summarizeCompliance } from "@/lib/domain/compliance";
+import { assessmentScope, buyerScope, outreachScope, productScope, quoteScope, segmentScope } from "@/lib/org-scope";
+
+// 모든 조회는 첫 인자 orgId(로그인한 회사)로 범위를 제한한다. 단건 조회는 다른 회사 id면 null.
 
 const assessmentInclude = {
   product: { include: { complianceChecks: true } },
@@ -16,12 +19,13 @@ const assessmentInclude = {
 
 export type AssessmentRecord = Prisma.DemandAssessmentGetPayload<{ include: typeof assessmentInclude }>;
 
-export function getAssessment(id: string) {
-  return prisma.demandAssessment.findUnique({ where: { id }, include: assessmentInclude });
+export function getAssessment(orgId: string, id: string) {
+  return prisma.demandAssessment.findFirst({ where: { id, ...assessmentScope(orgId) }, include: assessmentInclude });
 }
 
-export function listAssessments(take = 50) {
+export function listAssessments(orgId: string, take = 50) {
   return prisma.demandAssessment.findMany({
+    where: assessmentScope(orgId),
     take,
     orderBy: { createdAt: "desc" },
     select: {
@@ -35,30 +39,32 @@ export function listAssessments(take = 50) {
   });
 }
 
-export function getProduct(id: string) {
-  return prisma.product.findUnique({ where: { id } });
+export function getProduct(orgId: string, id: string) {
+  return prisma.product.findFirst({ where: { id, ...productScope(orgId) } });
 }
 
-export function listSegments() {
+export function listSegments(orgId: string) {
   return prisma.buyerSegment.findMany({
+    where: segmentScope(orgId),
     orderBy: [{ priority: "asc" }, { channelType: "asc" }, { name: "asc" }],
     select: { id: true, name: true, channelType: true, priority: true },
   });
 }
 
 /** CSV 일괄 등록 시 중복 확인용 회사명 목록 */
-export async function listBuyerNames() {
-  const rows = await prisma.buyer.findMany({ select: { companyName: true } });
+export async function listBuyerNames(orgId: string) {
+  const rows = await prisma.buyer.findMany({ where: buyerScope(orgId), select: { companyName: true } });
   return rows.map((r) => r.companyName);
 }
 
 /** 세그먼트별 바이어 (채널·우선순위 필터) */
-export function listBuyerSegments(filter: { channel?: ChannelType; priority?: Priority } = {}) {
+export function listBuyerSegments(orgId: string, filter: { channel?: ChannelType; priority?: Priority } = {}) {
   return prisma.buyerSegment.findMany({
-    where: { channelType: filter.channel, priority: filter.priority },
+    where: { ...segmentScope(orgId), channelType: filter.channel, priority: filter.priority },
     orderBy: [{ priority: "asc" }, { channelType: "asc" }, { name: "asc" }],
     include: {
       buyers: {
+        where: buyerScope(orgId),
         orderBy: { companyName: "asc" },
         include: { _count: { select: { outreaches: true } } },
       },
@@ -66,8 +72,9 @@ export function listBuyerSegments(filter: { channel?: ChannelType; priority?: Pr
   });
 }
 
-export function listBuyers() {
+export function listBuyers(orgId: string) {
   return prisma.buyer.findMany({
+    where: buyerScope(orgId),
     orderBy: [{ segment: { priority: "asc" } }, { companyName: "asc" }],
     select: {
       id: true,
@@ -79,17 +86,17 @@ export function listBuyers() {
 }
 
 /** 이 제품(모든 평가 차수)으로 이미 제안 기록이 있는 바이어 */
-export async function proposedBuyerIds(productId: string) {
+export async function proposedBuyerIds(orgId: string, productId: string) {
   const rows = await prisma.outreachLog.findMany({
-    where: { assessment: { productId } },
+    where: { ...outreachScope(orgId), assessment: { productId, ...assessmentScope(orgId) } },
     select: { buyerId: true },
     distinct: ["buyerId"],
   });
   return rows.map((r) => r.buyerId);
 }
 
-export function getBuyer(id: string) {
-  return prisma.buyer.findUnique({ where: { id }, include: { segment: true } });
+export function getBuyer(orgId: string, id: string) {
+  return prisma.buyer.findFirst({ where: { id, ...buyerScope(orgId) }, include: { segment: true } });
 }
 
 // ───────── 제안 현황 ─────────
@@ -107,19 +114,25 @@ const outreachInclude = {
 
 export type OutreachRecord = Prisma.OutreachLogGetPayload<{ include: typeof outreachInclude }>;
 
-export function listOutreaches(where: Prisma.OutreachLogWhereInput = {}, take = 100) {
-  return prisma.outreachLog.findMany({ where, take, orderBy: { updatedAt: "desc" }, include: outreachInclude });
+export function listOutreaches(orgId: string, where: Prisma.OutreachLogWhereInput = {}, take = 100) {
+  return prisma.outreachLog.findMany({
+    where: { AND: [where, outreachScope(orgId)] },
+    take,
+    orderBy: { updatedAt: "desc" },
+    include: outreachInclude,
+  });
 }
 
-export function getOutreach(id: string) {
-  return prisma.outreachLog.findUnique({ where: { id }, include: outreachInclude });
+export function getOutreach(orgId: string, id: string) {
+  return prisma.outreachLog.findFirst({ where: { id, ...outreachScope(orgId) }, include: outreachInclude });
 }
 
 /** 홈 KPI 원천 데이터 (전체 기준) */
-export async function kpiSource() {
+export async function kpiSource(orgId: string) {
   const [scores, outreaches] = await Promise.all([
-    prisma.demandAssessment.findMany({ select: { score: true } }),
+    prisma.demandAssessment.findMany({ where: assessmentScope(orgId), select: { score: true } }),
     prisma.outreachLog.findMany({
+      where: outreachScope(orgId),
       select: { sendStatus: true, replyStatus: true, followUpStatus: true, responseType: true, nextActionDate: true },
     }),
   ]);
@@ -220,12 +233,12 @@ export const dateOnly = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : 
 export const kstDate = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
 /** 홈 기간별 탭 차트용: 최근 91일간 평가·제안 기록 생성일 (KST 날짜) */
-export async function activitySource() {
+export async function activitySource(orgId: string) {
   const now = new Date();
   const since = new Date(now.getTime() - 91 * 86_400_000);
   const [a, o] = await Promise.all([
-    prisma.demandAssessment.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true } }),
-    prisma.outreachLog.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true } }),
+    prisma.demandAssessment.findMany({ where: { ...assessmentScope(orgId), createdAt: { gte: since } }, select: { createdAt: true } }),
+    prisma.outreachLog.findMany({ where: { ...outreachScope(orgId), createdAt: { gte: since } }, select: { createdAt: true } }),
   ]);
   return {
     today: kstDate(now),
@@ -235,9 +248,10 @@ export async function activitySource() {
 }
 
 /** 1단계 제품 목록 — 제품별 최신 평가(없으면 null)와 제안 기록 수 */
-export async function listProductsWithLatest() {
+export async function listProductsWithLatest(orgId: string) {
   const [products, outreaches] = await Promise.all([
     prisma.product.findMany({
+      where: productScope(orgId),
       orderBy: { updatedAt: "desc" },
       include: {
         assessments: {
@@ -247,7 +261,7 @@ export async function listProductsWithLatest() {
         },
       },
     }),
-    prisma.outreachLog.findMany({ select: { assessment: { select: { productId: true } } } }),
+    prisma.outreachLog.findMany({ where: outreachScope(orgId), select: { assessment: { select: { productId: true } } } }),
   ]);
   const outreachCount = new Map<string, number>();
   for (const o of outreaches) outreachCount.set(o.assessment.productId, (outreachCount.get(o.assessment.productId) ?? 0) + 1);
@@ -266,16 +280,16 @@ export async function listProductsWithLatest() {
 export type ProductListItem = Awaited<ReturnType<typeof listProductsWithLatest>>[number];
 
 /** 제안·시장성 검증의 기준: 제품의 최신 평가 */
-export function latestAssessmentId(productId: string) {
+export function latestAssessmentId(orgId: string, productId: string) {
   return prisma.demandAssessment
-    .findFirst({ where: { productId }, orderBy: { version: "desc" }, select: { id: true } })
+    .findFirst({ where: { productId, ...assessmentScope(orgId) }, orderBy: { version: "desc" }, select: { id: true } })
     .then((a) => a?.id ?? null);
 }
 
-/** 발신자 정보 이어받기: 이 제품의 직전 평가 → 전체 직전 평가 → 빈 값 */
-export async function inheritedSender(productId: string | null): Promise<SenderInfo> {
+/** 발신자 정보 이어받기: 이 제품의 직전 평가 → 같은 회사의 직전 평가 → 빈 값 */
+export async function inheritedSender(orgId: string, productId: string | null): Promise<SenderInfo> {
   const pick = async (where: Prisma.DemandAssessmentWhereInput) =>
-    (await prisma.demandAssessment.findFirst({ where, orderBy: { createdAt: "desc" }, select: { senderInfo: true } }))?.senderInfo;
+    (await prisma.demandAssessment.findFirst({ where: { ...where, ...assessmentScope(orgId) }, orderBy: { createdAt: "desc" }, select: { senderInfo: true } }))?.senderInfo;
   const s = (productId ? await pick({ productId }) : null) ?? (await pick({}));
   return (s as unknown as SenderInfo) ?? { company: null, name: null, title: null, email: null, phone: null, website: null };
 }
@@ -291,12 +305,12 @@ export async function nextDraftVersion(assessmentId: string, language: "KO" | "J
 }
 
 /** 홈 단계 카드용 원자료: 제품(검증·제안 여부), 바이어 제안 수, 세그먼트 수, 견적 상태 */
-export async function stageSource() {
+export async function stageSource(orgId: string) {
   const [products, buyers, segmentCount, quotes] = await Promise.all([
-    listProductsWithLatest(),
-    prisma.buyer.findMany({ select: { _count: { select: { outreaches: true } } } }),
-    prisma.buyerSegment.count(),
-    prisma.quote.findMany({ select: { status: true, validUntil: true } }),
+    listProductsWithLatest(orgId),
+    prisma.buyer.findMany({ where: buyerScope(orgId), select: { _count: { select: { outreaches: true } } } }),
+    prisma.buyerSegment.count({ where: segmentScope(orgId) }),
+    prisma.quote.findMany({ where: quoteScope(orgId), select: { status: true, validUntil: true } }),
   ]);
   return {
     products: products.map((p) => ({ assessed: p.latest !== null, outreachCount: p.outreachCount })),

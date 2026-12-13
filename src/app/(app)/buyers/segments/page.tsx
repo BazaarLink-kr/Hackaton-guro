@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { SegmentEditor } from "@/components/segment-editor";
 import { DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { getSessionContext } from "@/lib/auth";
+import { segmentScope } from "@/lib/org-scope";
 
 export default function SegmentsPage() {
   return (
@@ -29,7 +31,9 @@ export default function SegmentsPage() {
 async function Loader() {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const segments = await prisma.buyerSegment.findMany({
+    where: segmentScope(orgId),
     orderBy: [{ priority: "asc" }, { channelType: "asc" }, { name: "asc" }],
     include: { _count: { select: { buyers: true } } },
   });

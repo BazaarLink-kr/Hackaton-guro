@@ -6,6 +6,7 @@ import { reorderCycles } from "@/components/reorder-table";
 import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle } from "@/components/ui";
 import { kstDate } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { listOrders, toOrderView } from "@/lib/deals";
 import { PAYMENT_LABEL, PAYMENT_STATUSES, derivePayment, formatMoney, summarizeReceivables, type PaymentStatus } from "@/lib/domain/deal";
 import { CHANNEL_LABEL } from "@/lib/domain/outreach";
@@ -31,11 +32,12 @@ export default function OrdersPage({ searchParams }: Props) {
 async function Orders({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
 
   const sp = await searchParams;
   const filter = PAYMENT_STATUSES.find((s) => s === sp.status) as PaymentStatus | undefined;
   const today = kstDate(new Date());
-  const records = await listOrders();
+  const records = await listOrders(orgId);
   const rows = records.map((r) => {
     const view = toOrderView(r);
     return { r, view, pay: derivePayment(view, today) };

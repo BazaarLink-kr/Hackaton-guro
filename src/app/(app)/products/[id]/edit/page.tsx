@@ -5,6 +5,7 @@ import { ProductForm } from "@/components/product-form";
 import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText, PageTitle } from "@/components/ui";
 import { getProduct } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { toProductState } from "@/lib/form-state";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
@@ -25,8 +26,9 @@ export default function EditProductPage({ params }: Props) {
 async function Loader({ params }: Pick<Props, "params">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const { id } = await params;
-  const p = await getProduct(id);
+  const p = await getProduct(orgId, id);
   if (!p) notFound();
   return <ProductForm productId={p.id} initial={toProductState(p)} />;
 }

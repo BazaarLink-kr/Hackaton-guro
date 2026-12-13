@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { BuyerImport } from "@/components/buyer-import";
 import { DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
 import { listBuyerNames, listSegments } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 export default function BuyerImportPage() {
@@ -30,6 +31,7 @@ export default function BuyerImportPage() {
 async function Loader() {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
-  const [segments, names] = await Promise.all([listSegments(), listBuyerNames()]);
+  const { orgId } = await getSessionContext();
+  const [segments, names] = await Promise.all([listSegments(orgId), listBuyerNames(orgId)]);
   return <BuyerImport segments={segments.map(({ id, name }) => ({ id, name }))} existingNames={names} />;
 }

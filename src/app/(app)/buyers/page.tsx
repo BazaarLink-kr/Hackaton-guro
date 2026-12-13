@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Card, DbNotice, LoadingText, pillPrimary, pillSecondary } from "@/components/ui";
 import { listBuyerSegments } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { CHANNEL_LABEL, CHANNEL_TYPES, PRIORITIES, type ChannelType, type Priority } from "@/lib/domain/outreach";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
@@ -48,11 +49,12 @@ export default function BuyersPage({ searchParams }: Props) {
 async function BuyerList({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
 
   const sp = await searchParams;
   const channel = CHANNEL_TYPES.find((c) => c === sp.channel) as ChannelType | undefined;
   const priority = PRIORITIES.find((p) => p === sp.priority) as Priority | undefined;
-  const segments = await listBuyerSegments({ channel, priority });
+  const segments = await listBuyerSegments(orgId, { channel, priority });
   // 세그먼트 순서(우선순위 → 채널 → 이름) 그대로 펼쳐서 한 목록으로
   const buyers = segments.flatMap((s) => s.buyers.map((b) => ({ ...b, segment: s })));
 

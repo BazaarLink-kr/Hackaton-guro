@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getSessionContext } from "@/lib/auth";
 import { connection } from "next/server";
 import { DraftEditor, type DraftView } from "@/components/draft-editor";
 import { ScoreCard } from "@/components/score-card";
@@ -37,9 +38,10 @@ const nf = new Intl.NumberFormat("ko-KR");
 async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">, "params">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
 
   const { id } = await params;
-  const a = await getAssessment(id);
+  const a = await getAssessment(orgId, id);
   if (!a) notFound();
 
   const score = scoreOf(a);
@@ -49,9 +51,9 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
   const appealSet = new Set(appeal.rows.map((r) => r.keyword));
   const drafts = draftsByLanguage(a);
   const [buyers, outreaches, proposed] = await Promise.all([
-    listBuyers(),
-    listOutreaches({ assessmentId: a.id }),
-    proposedBuyerIds(a.productId),
+    listBuyers(orgId),
+    listOutreaches(orgId, { assessmentId: a.id }),
+    proposedBuyerIds(orgId, a.productId),
   ]);
   const recommended = matchBuyersForProduct(
     {

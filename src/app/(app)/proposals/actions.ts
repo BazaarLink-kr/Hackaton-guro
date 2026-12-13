@@ -1,5 +1,6 @@
 "use server";
 
+import { getSessionContext } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
@@ -26,7 +27,7 @@ export async function createProposal(raw: ProposalFormInput): Promise<ActionResu
 
   const sender = senderSchema.safeParse(raw.sender);
   if (!sender.success) return { ok: false, errors: sender.error.issues.map((i) => `발신자 ${i.path.join(".")}: ${i.message}`) };
-  const a = await getAssessment(raw.assessmentId);
+  const a = await getAssessment((await getSessionContext()).orgId, raw.assessmentId); // Task 6에서 교체
   if (!a) return { ok: false, errors: ["시장성 검증 결과를 찾을 수 없습니다. 제품을 다시 선택하세요."] };
 
   const input = { ...toInput(a), sender: sender.data };

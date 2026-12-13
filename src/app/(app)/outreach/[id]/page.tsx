@@ -6,6 +6,7 @@ import { OrderEditor } from "@/components/order-editor";
 import { QuoteEditor } from "@/components/quote-editor";
 import { Card, DbNotice, LoadingText, fmtDate } from "@/components/ui";
 import { dateOnly, kstDate } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { getOutreachDeal, toOrderView } from "@/lib/deals";
 import { QUOTE_LABEL, formatMoney } from "@/lib/domain/deal";
 import { CHANNEL_LABEL, REPLY_LABEL, RESPONSE_LABEL, STAGE_LABEL, deriveOutreachStage } from "@/lib/domain/outreach";
@@ -22,8 +23,9 @@ export default function OutreachPage({ params }: PageProps<"/outreach/[id]">) {
 async function OutreachDetail({ params }: Pick<PageProps<"/outreach/[id]">, "params">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const { id } = await params;
-  const o = await getOutreachDeal(id);
+  const o = await getOutreachDeal(orgId, id);
   if (!o) notFound();
 
   const stage = deriveOutreachStage(o);

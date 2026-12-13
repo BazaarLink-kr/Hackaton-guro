@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { BuyerForm } from "@/components/buyer-form";
 import { DbNotice, LoadingText } from "@/components/ui";
 import { getBuyer, listSegments } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 type Props = PageProps<"/buyers/[id]/edit">;
@@ -24,8 +25,9 @@ export default function EditBuyerPage({ params }: Props) {
 async function Loader({ params }: Pick<Props, "params">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const { id } = await params;
-  const [buyer, segments] = await Promise.all([getBuyer(id), listSegments()]);
+  const [buyer, segments] = await Promise.all([getBuyer(orgId, id), listSegments(orgId)]);
   if (!buyer) notFound();
   return <BuyerForm id={buyer.id} segments={segments} initial={buyer} />;
 }

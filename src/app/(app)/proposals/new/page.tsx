@@ -5,6 +5,7 @@ import { ProposalForm } from "@/components/proposal-form";
 import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText } from "@/components/ui";
 import { getOutreach, inheritedSender, listBuyers, listProductsWithLatest } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 type Props = PageProps<"/proposals/new">;
@@ -32,12 +33,13 @@ export default function NewProposalPage({ searchParams }: Props) {
 async function Loader({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const sp = await searchParams;
-  const parent = param(sp.parentId) ? await getOutreach(param(sp.parentId)!) : null;
+  const parent = param(sp.parentId) ? await getOutreach(orgId, param(sp.parentId)!) : null;
   const productId = parent?.assessment.productId ?? param(sp.productId);
   const buyerId = parent?.buyerId ?? param(sp.buyerId) ?? "";
 
-  const [items, buyers, sender] = await Promise.all([listProductsWithLatest(), listBuyers(), inheritedSender(productId)]);
+  const [items, buyers, sender] = await Promise.all([listProductsWithLatest(orgId), listBuyers(orgId), inheritedSender(orgId, productId)]);
   const products = items
     .filter((i) => i.latest)
     .map((i) => ({ productId: i.product.id, assessmentId: i.latest!.id, name: i.product.name, version: i.latest!.version, score: i.latest!.score }));

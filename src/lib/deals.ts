@@ -5,6 +5,7 @@ import type { OrderView } from "@/components/order-editor";
 import { dateOnly } from "@/lib/assessments";
 import { detectEvidence, type InsightRow } from "@/lib/domain/insights";
 import { selectAppealKeywords } from "@/lib/domain/keywords";
+import { orderScope, outreachScope, quoteScope } from "@/lib/org-scope";
 
 const num = (d: Prisma.Decimal | null) => (d === null ? null : Number(d));
 
@@ -29,9 +30,9 @@ export function toOrderView(o: OrderRecord): OrderView {
 }
 
 /** 제안 기록 상세: 반응 + 견적 + 발주·입금 */
-export function getOutreachDeal(id: string) {
-  return prisma.outreachLog.findUnique({
-    where: { id },
+export function getOutreachDeal(orgId: string, id: string) {
+  return prisma.outreachLog.findFirst({
+    where: { id, ...outreachScope(orgId) },
     include: {
       buyer: { include: { segment: true } },
       assessment: { select: { id: true, version: true, product: { select: { id: true, name: true } } } },
@@ -42,8 +43,9 @@ export function getOutreachDeal(id: string) {
 }
 
 /** 전체 발주 (수주·회수 화면, 재발주 주기 계산) */
-export function listOrders() {
+export function listOrders(orgId: string) {
   return prisma.order.findMany({
+    where: orderScope(orgId),
     orderBy: [{ orderedAt: "desc" }, { createdAt: "desc" }],
     include: {
       ...orderInclude,
@@ -60,8 +62,9 @@ export function listOrders() {
 export type OrderListRecord = Awaited<ReturnType<typeof listOrders>>[number];
 
 /** 전체 견적 (3단계 ① 견적 화면) */
-export function listQuotes() {
+export function listQuotes(orgId: string) {
   return prisma.quote.findMany({
+    where: quoteScope(orgId),
     orderBy: [{ updatedAt: "desc" }],
     include: {
       _count: { select: { orders: true } },
@@ -77,9 +80,10 @@ export function listQuotes() {
 }
 
 /** 성과 검증: 제안 기록 + 세그먼트 + 평가 스냅샷(근거) + 견적·발주 수 → InsightRow */
-export async function insightSource(): Promise<InsightRow[]> {
+export async function insightSource(orgId: string): Promise<InsightRow[]> {
   const [logs, orders] = await Promise.all([
     prisma.outreachLog.findMany({
+      where: outreachScope(orgId),
       select: {
         sendStatus: true,
         replyStatus: true,
@@ -104,7 +108,7 @@ export async function insightSource(): Promise<InsightRow[]> {
         _count: { select: { quotes: true, orders: true } },
       },
     }),
-    prisma.order.findMany({ select: { outreach: { select: { buyerId: true, assessment: { select: { productId: true } } } } } }),
+    prisma.order.findMany({ where: orderScope(orgId), select: { outreach: { select: { buyerId: true, assessment: { select: { productId: true } } } } } }),
   ]);
 
   // 바이어×제품별 발주 수 (다른 제안 기록으로 들어온 재발주도 포함)

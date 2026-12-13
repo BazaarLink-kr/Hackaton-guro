@@ -6,6 +6,8 @@ import { OutreachSummaryTable } from "@/components/outreach-summary-table";
 import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle, pillPrimary } from "@/components/ui";
 import { listBuyers, listOutreaches, toOutreachRow } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
+import { productScope } from "@/lib/org-scope";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 
 type Props = PageProps<"/proposals">;
@@ -33,17 +35,18 @@ export default function ProposalsPage({ searchParams }: Props) {
 async function FollowUps({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
 
   const sp = await searchParams;
   const productId = typeof sp.productId === "string" && sp.productId ? sp.productId : null;
   const productFilter = productId ? { assessment: { productId } } : {};
 
   const [needed, history, products, buyers, product] = await Promise.all([
-    listOutreaches({ ...productFilter, followUpStatus: { in: ["NEEDED", "NEEDS_INFO"] } }),
-    productId ? listOutreaches(productFilter) : Promise.resolve([]),
-    prisma.product.findMany({ where: { assessments: { some: {} } }, orderBy: { updatedAt: "desc" }, select: { id: true, name: true } }),
-    listBuyers(),
-    productId ? prisma.product.findUnique({ where: { id: productId }, select: { name: true } }) : null,
+    listOutreaches(orgId, { ...productFilter, followUpStatus: { in: ["NEEDED", "NEEDS_INFO"] } }),
+    productId ? listOutreaches(orgId, productFilter) : Promise.resolve([]),
+    prisma.product.findMany({ where: { ...productScope(orgId), assessments: { some: {} } }, orderBy: { updatedAt: "desc" }, select: { id: true, name: true } }),
+    listBuyers(orgId),
+    productId ? prisma.product.findFirst({ where: { id: productId, ...productScope(orgId) }, select: { name: true } }) : null,
   ]);
 
   return (

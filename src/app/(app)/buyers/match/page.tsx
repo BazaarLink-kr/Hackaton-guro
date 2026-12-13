@@ -5,6 +5,7 @@ import { inputCls } from "@/components/input-styles";
 import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
 import { getAssessment, listBuyers, listProductsWithLatest, proposedBuyerIds } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { matchBuyersForProduct } from "@/lib/domain/segment-match";
 import { categoryKo, toCategory } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -40,9 +41,10 @@ export default function BuyerMatchPage({ searchParams }: Props) {
 async function Matches({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const sp = await searchParams;
 
-  const [items, buyers] = await Promise.all([listProductsWithLatest(), listBuyers()]);
+  const [items, buyers] = await Promise.all([listProductsWithLatest(orgId), listBuyers(orgId)]);
   const verified = items.filter((i) => i.latest);
   if (verified.length === 0 || buyers.length === 0) {
     return (
@@ -71,7 +73,7 @@ async function Matches({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   const selected = verified.find((i) => i.product.id === sp.productId) ?? verified[0];
-  const [a, proposed] = await Promise.all([getAssessment(selected.latest!.id), proposedBuyerIds(selected.product.id)]);
+  const [a, proposed] = await Promise.all([getAssessment(orgId, selected.latest!.id), proposedBuyerIds(orgId, selected.product.id)]);
   const hasKoreaRecord = !!a && (a.oliveYoungRank !== null || a.reviewCount !== null || a.monthlySales !== null);
   const hasTrendSignal = !!a && !!(a.trendNote || a.newsLine);
   const matches = matchBuyersForProduct({ category: toCategory(selected.product.category), hasKoreaRecord, hasTrendSignal }, buyers, proposed);

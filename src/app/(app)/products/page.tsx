@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText, PageTitle, fmtDate, pillPrimary } from "@/components/ui";
 import { listProductsWithLatest } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { categoryKo } from "@/lib/domain/types";
 import { targetLabel } from "@/lib/domain/target";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -31,7 +32,8 @@ export default function ProductsPage() {
 async function ProductList() {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
-  const items = await listProductsWithLatest();
+  const { orgId } = await getSessionContext();
+  const items = await listProductsWithLatest(orgId);
 
   if (items.length === 0) {
     return (

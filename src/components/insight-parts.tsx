@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Card, DbNotice } from "@/components/ui";
+import { getSessionContext } from "@/lib/auth";
 import { insightSource } from "@/lib/deals";
 import { MIN_SAMPLE, aggregateFunnel, evidenceLabel, rate, scoreBand, type Funnel, type InsightRow } from "@/lib/domain/insights";
 import { CHANNEL_LABEL, type ChannelType } from "@/lib/domain/outreach";
@@ -51,7 +52,8 @@ export const RATE_COLS: { key: keyof Funnel; label: string }[] = [
 export async function loadInsightRows(): Promise<InsightRow[] | null> {
   await connection();
   if (!isDatabaseConfigured) return null;
-  return (await insightSource()).filter((r) => r.sendStatus === "SENT");
+  const { orgId } = await getSessionContext();
+  return (await insightSource(orgId)).filter((r) => r.sendStatus === "SENT");
 }
 
 export function InsightEmpty({ rows }: { rows: InsightRow[] | null }) {

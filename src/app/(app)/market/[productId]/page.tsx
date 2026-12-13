@@ -6,6 +6,7 @@ import { MarketForm } from "@/components/market-form";
 import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText } from "@/components/ui";
 import { getAssessment, getProduct, latestAssessmentId, toInput } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { toFormState, toProductState } from "@/lib/form-state";
 import { categoryKo } from "@/lib/domain/types";
 import { targetLabel } from "@/lib/domain/target";
@@ -27,13 +28,14 @@ export default function MarketInputPage({ params }: Props) {
 async function Loader({ params }: Pick<Props, "params">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const { productId } = await params;
-  const product = await getProduct(productId);
+  const product = await getProduct(orgId, productId);
   if (!product) notFound();
 
   // 직전 평가가 있으면 그 입력값으로 프리필 (재검증)
-  const latestId = await latestAssessmentId(productId);
-  const latest = latestId ? await getAssessment(latestId) : null;
+  const latestId = await latestAssessmentId(orgId, productId);
+  const latest = latestId ? await getAssessment(orgId, latestId) : null;
   const state = toFormState(latest ? toInput(latest) : { product });
 
   return (

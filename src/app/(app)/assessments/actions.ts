@@ -1,5 +1,6 @@
 "use server";
 
+import { getSessionContext } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -35,7 +36,8 @@ export type MarketFormInput = Pick<AssessmentFormInput, "korea" | "keywords" | "
 export async function createAssessment(productId: string, raw: MarketFormInput): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
 
-  const product = await getProduct(productId);
+  const { orgId } = await getSessionContext(); // Task 6에서 requireWritable 로 교체
+  const product = await getProduct(orgId, productId);
   if (!product) return { ok: false, errors: ["제품을 찾을 수 없습니다. 제품등록에서 다시 선택하세요."] };
 
   const parsed = assessmentSchema.safeParse({
@@ -44,7 +46,7 @@ export async function createAssessment(productId: string, raw: MarketFormInput):
     korea: raw.korea,
     keywords: raw.keywords,
     japan: raw.japan,
-    sender: await inheritedSender(productId),
+    sender: await inheritedSender(orgId, productId),
   });
   if (!parsed.success) {
     return {
@@ -154,7 +156,7 @@ export async function setDraftStatus(draftId: string, status: DraftStatus): Prom
 /** 저장된 수치로 템플릿을 다시 적용해 새 버전 생성 */
 export async function regenerateDraft(assessmentId: string, language: "KO" | "JA"): Promise<ActionResult> {
   if (!isDatabaseConfigured) return DB_ERROR;
-  const a = await getAssessment(assessmentId);
+  const a = await getAssessment((await getSessionContext()).orgId, assessmentId); // Task 6에서 교체
   if (!a) return { ok: false, errors: ["평가를 찾을 수 없습니다."] };
 
   const input = toInput(a);

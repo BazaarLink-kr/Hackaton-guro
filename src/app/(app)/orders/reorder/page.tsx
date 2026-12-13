@@ -5,6 +5,7 @@ import { ReorderTable, reorderCycles } from "@/components/reorder-table";
 import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle } from "@/components/ui";
 import { kstDate } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { listOrders } from "@/lib/deals";
 import { REORDER_LABEL, type ReorderStatus } from "@/lib/domain/reorder";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -35,7 +36,8 @@ export default function ReorderPage() {
 async function Reorders() {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
-  const cycles = reorderCycles(await listOrders(), kstDate(new Date()));
+  const { orgId } = await getSessionContext();
+  const cycles = reorderCycles(await listOrders(orgId), kstDate(new Date()));
 
   if (cycles.length === 0) {
     return (

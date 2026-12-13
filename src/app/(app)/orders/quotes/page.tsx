@@ -5,6 +5,7 @@ import { QUOTE_TONE } from "@/components/deal-tones";
 import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle } from "@/components/ui";
 import { dateOnly, kstDate } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { listQuotes } from "@/lib/deals";
 import { QUOTE_LABEL, QUOTE_STATUSES, formatMoney, type QuoteStatus } from "@/lib/domain/deal";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -31,10 +32,11 @@ const dash = <span className="text-zinc-400">미입력</span>;
 async function Quotes({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   const sp = await searchParams;
   const filter = QUOTE_STATUSES.find((s) => s === sp.status) as QuoteStatus | undefined;
   const today = kstDate(new Date());
-  const quotes = await listQuotes();
+  const quotes = await listQuotes(orgId);
 
   if (quotes.length === 0) {
     return (

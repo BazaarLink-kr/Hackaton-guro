@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText, PageTitle, fmtDate, pillSecondary } from "@/components/ui";
 import { listProductsWithLatest } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { scoreGrade } from "@/lib/domain/scoring";
 import { categoryKo } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -37,8 +38,9 @@ export default function MarketPage() {
 async function MarketList() {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
+  const { orgId } = await getSessionContext();
   // 미검증 제품 먼저, 그다음 최근 평가순
-  const items = (await listProductsWithLatest()).sort(
+  const items = (await listProductsWithLatest(orgId)).sort(
     (a, b) => Number(!!a.latest) - Number(!!b.latest) || (b.latest?.createdAt.getTime() ?? 0) - (a.latest?.createdAt.getTime() ?? 0),
   );
 

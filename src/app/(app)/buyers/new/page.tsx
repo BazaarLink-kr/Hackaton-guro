@@ -5,6 +5,7 @@ import { BuyerForm } from "@/components/buyer-form";
 import Link from "next/link";
 import { DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
 import { listSegments } from "@/lib/assessments";
+import { getSessionContext } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 export default function NewBuyerPage() {
@@ -30,5 +31,6 @@ export default function NewBuyerPage() {
 async function Loader() {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
-  return <BuyerForm id={null} segments={await listSegments()} />;
+  const { orgId } = await getSessionContext();
+  return <BuyerForm id={null} segments={await listSegments(orgId)} />;
 }
