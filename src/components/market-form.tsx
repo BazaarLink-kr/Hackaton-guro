@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { createAssessment, type MarketFormInput } from "@/app/assessments/actions";
+import { createAssessment, type MarketFormInput } from "@/app/(app)/assessments/actions";
 import { ScoreCard } from "@/components/score-card";
 import { KeywordRows } from "@/components/keyword-rows";
 import { Area, ErrorList, Field, Grid, Section, primaryBtnCls } from "@/components/form-parts";

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { productSchema, validateProduct, type ProductFormInput } from "@/lib/domain/types";
-import type { ActionResult } from "@/app/assessments/actions";
+import type { ActionResult } from "@/app/(app)/assessments/actions";
 
 const DB_ERROR: ActionResult = {
   ok: false,

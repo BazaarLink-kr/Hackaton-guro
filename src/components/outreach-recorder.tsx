@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { createOutreach } from "@/app/outreach/actions";
+import { createOutreach } from "@/app/(app)/outreach/actions";
 import { inputCls } from "@/components/input-styles";
 import { SEND_LABEL, SEND_STATUSES, type SendStatus } from "@/lib/domain/outreach";
 import { findPlaceholders, gmailComposeUrl, mailtoUrl } from "@/lib/domain/compose";

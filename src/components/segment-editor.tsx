@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveSegment } from "@/app/buyers/actions";
+import { saveSegment } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
 import { CHANNEL_LABEL, CHANNEL_TYPES, PRIORITIES, type ChannelType, type Priority } from "@/lib/domain/outreach";
 

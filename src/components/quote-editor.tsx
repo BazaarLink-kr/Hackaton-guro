@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveQuote } from "@/app/deals/actions";
+import { saveQuote } from "@/app/(app)/deals/actions";
 import { inputCls } from "@/components/input-styles";
 import { QUOTE_TONE as STATUS_TONE } from "@/components/deal-tones";
 import { CURRENCIES, QUOTE_LABEL, QUOTE_STATUSES, formatMoney, type Currency, type QuoteStatus } from "@/lib/domain/deal";

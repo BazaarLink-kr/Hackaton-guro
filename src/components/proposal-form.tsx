@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createProposal } from "@/app/proposals/actions";
+import { createProposal } from "@/app/(app)/proposals/actions";
 import { inputCls } from "@/components/input-styles";
 import { ErrorList, Field, Grid, Section, primaryBtnCls } from "@/components/form-parts";
 import type { SenderInfo } from "@/lib/domain/types";

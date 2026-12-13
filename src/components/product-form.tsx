@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createProduct, updateProduct } from "@/app/products/actions";
+import { createProduct, updateProduct } from "@/app/(app)/products/actions";
 import { ProductUrlImport } from "@/components/product-url-import";
 import { NameJaField } from "@/components/name-ja-field";
 import { TargetFields } from "@/components/target-fields";

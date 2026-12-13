@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { MailCheck } from "lucide-react";
-import { checkReplies } from "@/app/outreach/reply-actions";
+import { checkReplies } from "@/app/(app)/outreach/reply-actions";
 
 /** Gmail 받은편지함(IMAP)에서 바이어 회신을 확인해 기록 */
 export function CheckRepliesButton() {

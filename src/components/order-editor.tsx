@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { addReceipt, deleteReceipt, saveOrder } from "@/app/deals/actions";
+import { addReceipt, deleteReceipt, saveOrder } from "@/app/(app)/deals/actions";
 import { inputCls } from "@/components/input-styles";
 import { CURRENCIES, PAYMENT_LABEL, derivePayment, formatMoney, type Currency, type PaymentStatus } from "@/lib/domain/deal";
 

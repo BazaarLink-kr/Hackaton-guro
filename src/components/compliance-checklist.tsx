@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveComplianceCheck } from "@/app/compliance/actions";
+import { saveComplianceCheck } from "@/app/(app)/compliance/actions";
 import { inputCls } from "@/components/input-styles";
 import {
   COMPLIANCE_ITEMS,

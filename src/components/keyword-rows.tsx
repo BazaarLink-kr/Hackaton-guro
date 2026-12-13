@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { inputCls } from "@/components/input-styles";
-import { lookupYahooJapan } from "@/app/assessments/yahoo-action";
+import { lookupYahooJapan } from "@/app/(app)/assessments/yahoo-action";
 import { YAHOO_SOURCE, isYahooSource, yahooSearchUrl } from "@/lib/domain/yahoo-counts";
 import { effectiveKeywordType, newRow, type FormState, type KeywordRow } from "@/lib/form-state";
 import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL, type KeywordType } from "@/lib/domain/types";

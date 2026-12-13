@@ -84,7 +84,7 @@ const NAV: NavEntry[] = [
  * 페이지 이름은 각 페이지 제목(h1)이 보여주므로 상단 바는 두지 않는다.
  * 데스크톱: 사이드바 하단 [접기]로 아이콘 레일(w-16) ↔ 펼침 전환. 모바일: 햄버거 → 왼쪽 드로어(바깥 클릭·이동 시 닫힘).
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, account }: { children: ReactNode; account: ReactNode }) {
   const [rail, setRail] = useState(false); // 데스크톱: 접기
   const [mobileOpen, setMobileOpen] = useState(false); // 모바일: 드로어
   const closeMobile = () => setMobileOpen(false);

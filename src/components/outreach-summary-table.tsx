@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { updateOutreach } from "@/app/outreach/actions";
+import { updateOutreach } from "@/app/(app)/outreach/actions";
 import {
   CHANNEL_LABEL,
   FOLLOW_UP_LABEL,

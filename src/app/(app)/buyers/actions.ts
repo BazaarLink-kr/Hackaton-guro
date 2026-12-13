@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { buyerSchema, segmentSchema, type BuyerFormInput, type SegmentFormInput } from "@/lib/domain/outreach";
 import { parseBuyerCsv, toBuyerInput } from "@/lib/domain/buyer-csv";
-import type { ActionResult } from "@/app/assessments/actions";
+import type { ActionResult } from "@/app/(app)/assessments/actions";
 
 /** 바이어 등록(id=null) 또는 수정 */
 export async function saveBuyer(id: string | null, raw: BuyerFormInput): Promise<ActionResult> {

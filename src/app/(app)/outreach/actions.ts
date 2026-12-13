@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { outreachCreateSchema, outreachUpdateSchema, replyStatusForResponse } from "@/lib/domain/outreach";
-import type { ActionResult } from "@/app/assessments/actions";
+import type { ActionResult } from "@/app/(app)/assessments/actions";
 
 const DB_ERROR: ActionResult = { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
 

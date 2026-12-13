@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Link2 } from "lucide-react";
-import { extractProductFromUrl, type ExtractResult } from "@/app/assessments/extract-action";
+import { extractProductFromUrl, type ExtractResult } from "@/app/(app)/assessments/extract-action";
 import { inputCls } from "@/components/input-styles";
 import type { FormState } from "@/lib/form-state";
 

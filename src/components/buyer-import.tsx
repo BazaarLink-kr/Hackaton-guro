@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { importBuyers, type ImportMode, type ImportResult } from "@/app/buyers/actions";
+import { importBuyers, type ImportMode, type ImportResult } from "@/app/(app)/buyers/actions";
 import { pillPrimary, pillSecondary } from "@/components/ui";
 import { BUYER_CSV_COLUMNS, BUYER_IMPORT_LIMIT, buyerCsvTemplate, decodeCsvBytes, parseBuyerCsv } from "@/lib/domain/buyer-csv";
 

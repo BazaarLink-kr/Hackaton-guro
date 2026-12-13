@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { COMPLIANCE_ITEM_KEYS, COMPLIANCE_STATUSES } from "@/lib/domain/compliance";
-import type { ActionResult } from "@/app/assessments/actions";
+import type { ActionResult } from "@/app/(app)/assessments/actions";
 
 const schema = z.object({
   productId: z.string().min(1),

@@ -7,7 +7,7 @@ import { getAssessment, nextDraftVersion, toInput } from "@/lib/assessments";
 import { senderSchema, type SenderInfo } from "@/lib/domain/types";
 import { generateKo } from "@/lib/domain/proposal-ko";
 import { generateJa } from "@/lib/domain/proposal-ja";
-import type { ActionResult } from "@/app/assessments/actions";
+import type { ActionResult } from "@/app/(app)/assessments/actions";
 
 export type ProposalFormInput = {
   assessmentId: string;

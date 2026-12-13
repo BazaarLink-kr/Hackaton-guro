@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { translateKoToJa } from "@/app/assessments/translate-action";
+import { translateKoToJa } from "@/app/(app)/assessments/translate-action";
 import { inputCls } from "@/components/input-styles";
 import { googleTranslatePageUrl, papagoPageUrl } from "@/lib/domain/translate";
 

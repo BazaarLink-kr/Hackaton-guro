@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { regenerateDraft, saveDraft, setDraftStatus } from "@/app/assessments/actions";
+import { regenerateDraft, saveDraft, setDraftStatus } from "@/app/(app)/assessments/actions";
 import { CopyButton } from "@/components/copy-button";
 import { findHangulLines } from "@/lib/domain/proposal-ja";
 import { findClaimRisks } from "@/lib/domain/compliance";

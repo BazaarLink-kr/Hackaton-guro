@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { saveBuyer } from "@/app/buyers/actions";
+import { saveBuyer } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
 import { CHANNEL_LABEL, type BuyerFormInput, type ChannelType } from "@/lib/domain/outreach";
 

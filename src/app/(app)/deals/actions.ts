@@ -11,7 +11,7 @@ import {
   type QuoteFormInput,
   type ReceiptFormInput,
 } from "@/lib/domain/deal";
-import type { ActionResult } from "@/app/assessments/actions";
+import type { ActionResult } from "@/app/(app)/assessments/actions";
 
 const DB_ERROR: ActionResult = { ok: false, errors: ["데이터베이스가 연결되지 않았습니다."] };
 const issues = (e: { issues: { message: string }[] }) => [...new Set(e.issues.map((i) => i.message))];
