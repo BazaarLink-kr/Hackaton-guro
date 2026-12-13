@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChartColumn,
+  ChevronDown,
   ChevronsLeft,
   ChevronsRight,
   FileText,
@@ -164,6 +165,38 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 const noopSubscribe = () => () => {};
 
+// 단계 그룹 접기 상태: 브라우저(localStorage)에 접힌 단계 번호 목록으로 저장. 서버 렌더는 모두 펼친 상태.
+const COLLAPSE_KEY = "nav-collapsed-steps";
+const collapseListeners = new Set<() => void>();
+function readCollapsed(): string {
+  try {
+    return localStorage.getItem(COLLAPSE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+function subscribeCollapsed(cb: () => void) {
+  collapseListeners.add(cb);
+  const onStorage = (e: StorageEvent) => e.key === COLLAPSE_KEY && cb();
+  window.addEventListener("storage", onStorage);
+  return () => {
+    collapseListeners.delete(cb);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+function toggleCollapsed(step: number) {
+  const set = new Set(readCollapsed().split(",").filter(Boolean));
+  const key = String(step);
+  if (set.has(key)) set.delete(key);
+  else set.add(key);
+  try {
+    localStorage.setItem(COLLAPSE_KEY, [...set].sort().join(","));
+  } catch {
+    // 저장 불가(사생활 보호 모드 등)면 이번 화면에서만 반영되지 않음
+  }
+  collapseListeners.forEach((l) => l());
+}
+
 function CurrentNavLinks({ compact, onNavigate }: { compact: boolean; onNavigate: () => void }) {
   const pathname = usePathname();
   // 운영(Vercel 캐시)에서 루트 경로의 서버 렌더가 다른 경로로 판정되어 '홈' 활성 표시가 빠지는 경우가 있음.
@@ -173,6 +206,8 @@ function CurrentNavLinks({ compact, onNavigate }: { compact: boolean; onNavigate
 }
 
 function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact: boolean; onNavigate: () => void }) {
+  const uid = useId();
+  const collapsed = new Set(useSyncExternalStore(subscribeCollapsed, readCollapsed, () => "").split(",").filter(Boolean));
   const link = ({ href, label, icon: Icon, match }: NavItem, opts: { step?: number | null; indent?: boolean } = {}) => {
     const active = match(pathname);
     return (
@@ -206,16 +241,33 @@ function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact
             </li>
           );
         }
+        const groupLabel = entry.step ? `${entry.step}단계 ${entry.label}` : entry.label;
+        const folded = !compact && entry.step !== null && collapsed.has(String(entry.step));
+        // 접힌 그룹이라도 현재 화면 메뉴는 남겨 위치를 잃지 않게 한다
+        const shown = folded ? entry.items.filter((item) => item.match(pathname)) : entry.items;
+        const listId = `${uid}-group-${entry.step ?? i}`;
         return (
           <li key={entry.label} className={divider}>
             {!compact && (
-              <p className="flex items-center gap-2.5 px-3 pt-2 pb-1 text-[15px] font-semibold text-zinc-800 dark:text-zinc-200">
+              <button
+                type="button"
+                onClick={() => entry.step !== null && toggleCollapsed(entry.step)}
+                aria-expanded={!folded}
+                aria-controls={listId}
+                title={folded ? "펼치기" : "접기"}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 pt-2 pb-1 text-left text-[15px] font-semibold text-zinc-800 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white"
+              >
                 {entry.step && <StepBadge step={entry.step} />}
                 {entry.label}
-              </p>
+                <ChevronDown
+                  aria-hidden
+                  className={`ml-auto size-4 text-zinc-400 transition-transform ${folded ? "-rotate-90" : ""}`}
+                  strokeWidth={1.75}
+                />
+              </button>
             )}
-            <ul aria-label={entry.step ? `${entry.step}단계 ${entry.label}` : entry.label} className={`flex flex-col gap-1 ${compact ? "items-center" : ""}`}>
-              {entry.items.map((item) => (
+            <ul id={listId} aria-label={groupLabel} className={`flex flex-col gap-1 ${compact ? "items-center" : ""}`}>
+              {shown.map((item) => (
                 <li key={item.href}>{link(item, { indent: true })}</li>
               ))}
             </ul>
