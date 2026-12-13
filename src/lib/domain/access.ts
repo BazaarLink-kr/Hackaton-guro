@@ -1,0 +1,72 @@
+import { z } from "zod";
+
+/** 기존 운영 데이터를 소유하는 데모 회사 (보기 전용) */
+export const DEMO_ORG_ID = "org_demo";
+export const DEMO_READONLY_MESSAGE = "데모 계정은 보기 전용입니다. 가입하면 직접 입력할 수 있어요.";
+/** 다른 회사 데이터에 접근하면 존재 여부를 숨기고 이 문구로 거절 */
+export const NOT_FOUND_MESSAGE = "대상을 찾을 수 없습니다.";
+
+export const SELLER_KINDS = ["MANUFACTURER", "BRAND"] as const;
+export type SellerKindValue = (typeof SELLER_KINDS)[number];
+export const SELLER_KIND_LABEL: Record<SellerKindValue, string> = { MANUFACTURER: "제조사", BRAND: "브랜드사" };
+
+/** Supabase 가입 시 user_metadata 에 담는 값 (사용자가 조작할 수 있으므로 신뢰하지 않고 다시 검사) */
+export type SignupMeta = { name?: string; companyName?: string; sellerKind?: string; inviteCode?: string };
+
+export type SessionContext = {
+  userId: string;
+  email: string;
+  orgId: string;
+  orgName: string;
+  isDemo: boolean;
+  isAdmin: boolean;
+};
+
+/** 초대 코드 일치. 설정이 비어 있으면 누구도 통과하지 못한다 */
+export function inviteCodeMatches(input: string | undefined | null, expected: string | undefined): boolean {
+  const want = expected?.trim() ?? "";
+  if (!want) return false;
+  return (input ?? "").trim() === want;
+}
+
+const companyNameSchema = z.string().trim().min(1, "회사명을 입력하세요.").max(100, "회사명은 100자 이하로 입력하세요.");
+const sellerKindSchema = z.enum(SELLER_KINDS, { error: "판매자 유형을 선택하세요." });
+const inviteCodeSchema = z.string().trim().min(1, "초대 코드를 입력하세요.");
+
+export const signupSchema = z.object({
+  email: z.email("이메일 형식이 올바르지 않습니다."),
+  password: z.string().min(8, "비밀번호는 8자 이상이어야 합니다."),
+  name: z.string().trim().min(1, "이름을 입력하세요.").max(50, "이름은 50자 이하로 입력하세요."),
+  companyName: companyNameSchema,
+  sellerKind: sellerKindSchema,
+  inviteCode: inviteCodeSchema,
+});
+
+export const onboardingSchema = z.object({
+  companyName: companyNameSchema,
+  sellerKind: sellerKindSchema,
+  inviteCode: inviteCodeSchema,
+});
+
+/** 로그인 직후: 소속 회사가 없을 때 가입 메타데이터로 회사를 만들지, 온보딩 화면으로 보낼지 */
+export function planMembership(
+  meta: SignupMeta | null | undefined,
+  expectedCode: string | undefined,
+): { kind: "create"; name: string; sellerKind: SellerKindValue } | { kind: "onboarding" } {
+  if (!meta || !inviteCodeMatches(meta.inviteCode, expectedCode)) return { kind: "onboarding" };
+  const name = companyNameSchema.safeParse(meta.companyName ?? "");
+  const kind = sellerKindSchema.safeParse(meta.sellerKind);
+  if (!name.success || !kind.success) return { kind: "onboarding" };
+  return { kind: "create", name: name.data, sellerKind: kind.data };
+}
+
+/** 쓰기 차단 사유. 데모 회사는 보기 전용 */
+export function writeBlockReason(ctx: Pick<SessionContext, "isDemo">): string | null {
+  return ctx.isDemo ? DEMO_READONLY_MESSAGE : null;
+}
+
+/** 로그인 후 돌아갈 경로. 앱 내부 경로만 허용 (외부 사이트로 튕기는 open redirect 방지) */
+export function safeNextPath(next: string | null | undefined): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return "/";
+  return next;
+}
