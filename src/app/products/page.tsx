@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ProductSteps } from "@/components/product-steps";
+import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText, PageTitle, fmtDate, pillPrimary } from "@/components/ui";
 import { listProductsWithLatest } from "@/lib/assessments";
 import { categoryKo } from "@/lib/domain/types";
@@ -11,7 +11,7 @@ import { isDatabaseConfigured } from "@/lib/prisma";
 export default function ProductsPage() {
   return (
     <>
-      <ProductSteps current="register" />
+      <StageSteps stage="product" current="register" />
       <PageTitle
         title="제품등록"
         desc="수출할 제품(SKU)의 기본 정보를 등록·관리합니다. 등록한 제품은 시장성 검증과 제안에서 불러옵니다."

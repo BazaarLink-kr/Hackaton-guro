@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { StageSteps } from "@/components/stage-steps";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Card, DbNotice, LoadingText, pillPrimary, pillSecondary } from "@/components/ui";
@@ -17,11 +18,12 @@ type Props = PageProps<"/buyers">;
 export default function BuyersPage({ searchParams }: Props) {
   return (
     <>
+      <StageSteps stage="buyer" current="register" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold tracking-tight">바이어 관리</h1>
+          <h1 className="text-[28px] font-bold tracking-tight">바이어 등록</h1>
           <p className="text-sm text-zinc-500">
-            등록된 바이어를 세그먼트 우선순위순으로 보여줍니다. 바이어별로 제안을 작성하거나 정보를 수정할 수 있습니다.
+            바이어를 수동·CSV로 등록하고, 세그먼트 우선순위순으로 관리합니다. 바이어별로 제안을 작성하거나 정보를 수정할 수 있습니다.
           </p>
         </div>
         <div className="flex gap-2">
@@ -31,8 +33,8 @@ export default function BuyersPage({ searchParams }: Props) {
           <Link href="/buyers/import" className={pillSecondary}>
             CSV 일괄 등록
           </Link>
-          <Link href="/buyers/segments" className={pillSecondary}>
-            세그먼트 관리
+          <Link href="/buyers/match" className={pillSecondary}>
+            바이어 매칭 →
           </Link>
         </div>
       </div>

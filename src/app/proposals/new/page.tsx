@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ProposalForm } from "@/components/proposal-form";
-import { ProductSteps } from "@/components/product-steps";
+import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText } from "@/components/ui";
 import { getOutreach, inheritedSender, listBuyers, listProductsWithLatest } from "@/lib/assessments";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -15,13 +15,13 @@ const param = (v: string | string[] | undefined) => (typeof v === "string" && v 
  * 진입 경로:
  * - (없음)        제품·바이어를 직접 선택
  * - ?productId=   해당 제품 선택된 상태
- * - ?buyerId=     해당 바이어 선택된 상태 (바이어 관리에서 진입)
+ * - ?buyerId=     해당 바이어 선택된 상태 (바이어 등록·매칭에서 진입)
  * - ?parentId=    신규 제안 — 원 제안의 제품·바이어로 고정하고 체인으로 연결
  */
 export default function NewProposalPage({ searchParams }: Props) {
   return (
     <>
-      <ProductSteps current="proposal" />
+      <StageSteps stage="product" current="proposal" />
       <Suspense fallback={<LoadingText />}>
         <Loader searchParams={searchParams} />
       </Suspense>

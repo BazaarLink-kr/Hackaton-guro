@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { StageSteps } from "@/components/stage-steps";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { BuyerForm } from "@/components/buyer-form";
@@ -11,6 +12,7 @@ type Props = PageProps<"/buyers/[id]/edit">;
 export default function EditBuyerPage({ params }: Props) {
   return (
     <>
+      <StageSteps stage="buyer" current="register" />
       <h1 className="text-[28px] font-bold tracking-tight">바이어 수정</h1>
       <Suspense fallback={<LoadingText />}>
         <Loader params={params} />

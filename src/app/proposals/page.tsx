@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { inputCls } from "@/components/input-styles";
 import { OutreachSummaryTable } from "@/components/outreach-summary-table";
-import { ProductSteps } from "@/components/product-steps";
+import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle, pillPrimary } from "@/components/ui";
 import { listBuyers, listOutreaches, toOutreachRow } from "@/lib/assessments";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
@@ -13,7 +13,7 @@ type Props = PageProps<"/proposals">;
 export default function ProposalsPage({ searchParams }: Props) {
   return (
     <>
-      <ProductSteps current="proposal" />
+      <StageSteps stage="product" current="proposal" />
       <PageTitle
         title="제안"
         desc="시장성 검증을 마친 제품으로 바이어별 제안서 초안을 만들고, 회신에 따라 신규 제안을 이어갑니다."

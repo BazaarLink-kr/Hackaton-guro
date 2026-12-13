@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { StageSteps } from "@/components/stage-steps";
 import Link from "next/link";
 import { connection } from "next/server";
 import { SegmentEditor } from "@/components/segment-editor";
@@ -8,12 +9,13 @@ import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 export default function SegmentsPage() {
   return (
     <>
+      <StageSteps stage="buyer" current="segments" />
       <PageTitle
-        title="바이어 세그먼트"
+        title="세그먼트"
         desc="세그먼트는 이후 '어떤 세그먼트에 어떤 수요 근거가 통했는지'를 검증하는 기준입니다. 타겟 적합도 메모는 추천 바이어 매칭에도 쓰입니다."
         actions={
           <Link href="/buyers" className={pillSecondary}>
-            바이어 목록
+            바이어 등록 →
           </Link>
         }
       />

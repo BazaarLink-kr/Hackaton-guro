@@ -143,8 +143,8 @@ async function HomeBody({ tab: tabPromise }: { tab: Promise<Tab> }) {
         actions={
           <div className="flex items-center gap-3">
             <CheckRepliesButton />
-            <Link href="/buyers" className="whitespace-nowrap text-sm font-medium hover:underline">
-              바이어 관리
+            <Link href="/buyers/match" className="whitespace-nowrap text-sm font-medium hover:underline">
+              바이어 매칭
             </Link>
           </div>
         }

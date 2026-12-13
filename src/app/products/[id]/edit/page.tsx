@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ProductForm } from "@/components/product-form";
-import { ProductSteps } from "@/components/product-steps";
+import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText, PageTitle } from "@/components/ui";
 import { getProduct } from "@/lib/assessments";
 import { toProductState } from "@/lib/form-state";
@@ -13,7 +13,7 @@ type Props = PageProps<"/products/[id]/edit">;
 export default function EditProductPage({ params }: Props) {
   return (
     <>
-      <ProductSteps current="register" />
+      <StageSteps stage="product" current="register" />
       <PageTitle title="제품 정보 수정" />
       <Suspense fallback={<LoadingText />}>
         <Loader params={params} />

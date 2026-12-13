@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ProductSteps } from "@/components/product-steps";
+import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText, PageTitle, fmtDate, pillSecondary } from "@/components/ui";
 import { listProductsWithLatest } from "@/lib/assessments";
 import { scoreGrade } from "@/lib/domain/scoring";
@@ -17,7 +17,7 @@ const GRADE_CLS = {
 export default function MarketPage() {
   return (
     <>
-      <ProductSteps current="market" />
+      <StageSteps stage="product" current="market" />
       <PageTitle
         title="시장성 검증"
         desc="등록한 제품별로 한국 실적·일본 검색 수요·화제성을 입력해 수요 스코어를 매깁니다. 검증이 안 된 제품이 위에 옵니다."

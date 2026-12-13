@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { StageSteps } from "@/components/stage-steps";
 import { connection } from "next/server";
 import { BuyerForm } from "@/components/buyer-form";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { isDatabaseConfigured } from "@/lib/prisma";
 export default function NewBuyerPage() {
   return (
     <>
+      <StageSteps stage="buyer" current="register" />
       <PageTitle
         title="바이어 등록"
         desc="여러 바이어를 한 번에 등록하려면 CSV 일괄 등록을 이용하세요."

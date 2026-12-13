@@ -8,6 +8,7 @@ import {
   ChartColumn,
   ChevronsLeft,
   ChevronsRight,
+  Handshake,
   House,
   Menu,
   PackagePlus,
@@ -38,8 +39,14 @@ const NAV: NavEntry[] = [
     step: 2,
     label: "바이어",
     items: [
-      { href: "/buyers", label: "바이어 관리", icon: Users, match: (p) => p.startsWith("/buyers") && !p.startsWith("/buyers/segments") },
       { href: "/buyers/segments", label: "세그먼트", icon: Tags, match: (p) => p.startsWith("/buyers/segments") },
+      {
+        href: "/buyers",
+        label: "바이어 등록",
+        icon: Users,
+        match: (p) => p.startsWith("/buyers") && !p.startsWith("/buyers/segments") && !p.startsWith("/buyers/match"),
+      },
+      { href: "/buyers/match", label: "바이어 매칭", icon: Handshake, match: (p) => p.startsWith("/buyers/match") },
     ],
   },
   { step: 3, label: "수주·회수", items: [{ href: "/orders", label: "수주·회수", icon: ReceiptText, match: (p) => p.startsWith("/orders") }] },

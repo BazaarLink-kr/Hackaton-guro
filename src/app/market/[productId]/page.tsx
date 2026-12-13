@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { MarketForm } from "@/components/market-form";
-import { ProductSteps } from "@/components/product-steps";
+import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText } from "@/components/ui";
 import { getAssessment, getProduct, latestAssessmentId, toInput } from "@/lib/assessments";
 import { toFormState, toProductState } from "@/lib/form-state";
@@ -16,7 +16,7 @@ type Props = PageProps<"/market/[productId]">;
 export default function MarketInputPage({ params }: Props) {
   return (
     <>
-      <ProductSteps current="market" />
+      <StageSteps stage="product" current="market" />
       <Suspense fallback={<LoadingText />}>
         <Loader params={params} />
       </Suspense>

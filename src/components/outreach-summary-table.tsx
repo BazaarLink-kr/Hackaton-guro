@@ -130,7 +130,7 @@ export function OutreachSummaryTable({
   if (rows.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        아직 제안 기록이 없습니다. 평가 상세 화면의 &lsquo;제안 기록&rsquo;에서 바이어를 선택해 기록하거나, 바이어 관리에서 제안을
+        아직 제안 기록이 없습니다. 평가 상세 화면의 &lsquo;제안 기록&rsquo;에서 바이어를 선택해 기록하거나, 바이어 매칭에서 제안을
         작성하세요.
       </p>
     );
