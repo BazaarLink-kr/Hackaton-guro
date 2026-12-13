@@ -26,6 +26,14 @@ const STAGES = {
       { key: "reorder", label: "재발주", href: "/orders/reorder" },
     ],
   },
+  insights: {
+    label: "4단계 성과 검증",
+    steps: [
+      { key: "overview", label: "전체 퍼널", href: "/insights" },
+      { key: "segments", label: "세그먼트 성과", href: "/insights/segments" },
+      { key: "evidence", label: "수요 근거 성과", href: "/insights/evidence" },
+    ],
+  },
 } as const;
 
 type Stage = keyof typeof STAGES;

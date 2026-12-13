@@ -9,8 +9,10 @@ import {
   ChevronsLeft,
   ChevronsRight,
   FileText,
+  Funnel,
   Handshake,
   House,
+  Lightbulb,
   Menu,
   PackagePlus,
   ReceiptText,
@@ -65,7 +67,15 @@ const NAV: NavEntry[] = [
       { href: "/orders/reorder", label: "재발주", icon: Repeat, match: (p) => p.startsWith("/orders/reorder") },
     ],
   },
-  { step: 4, label: "성과 검증", items: [{ href: "/insights", label: "성과 검증", icon: ChartColumn, match: (p) => p.startsWith("/insights") }] },
+  {
+    step: 4,
+    label: "성과 검증",
+    items: [
+      { href: "/insights", label: "전체 퍼널", icon: Funnel, match: (p) => p === "/insights" },
+      { href: "/insights/segments", label: "세그먼트 성과", icon: ChartColumn, match: (p) => p.startsWith("/insights/segments") },
+      { href: "/insights/evidence", label: "수요 근거 성과", icon: Lightbulb, match: (p) => p.startsWith("/insights/evidence") },
+    ],
+  },
 ];
 
 /**
