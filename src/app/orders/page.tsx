@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { PaymentBadge } from "@/components/order-editor";
-import { ReorderTable, reorderCycles } from "@/components/reorder-table";
+import { reorderCycles } from "@/components/reorder-table";
+import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle } from "@/components/ui";
 import { kstDate } from "@/lib/assessments";
 import { listOrders, toOrderView } from "@/lib/deals";
@@ -15,9 +16,10 @@ type Props = PageProps<"/orders">;
 export default function OrdersPage({ searchParams }: Props) {
   return (
     <>
+      <StageSteps stage="deal" current="orders" />
       <PageTitle
-        title="수주·회수"
-        desc="발주·출고·청구·입금 현황입니다. 발주와 입금은 홈 Summary에서 바이어명을 눌러 제안 기록 상세에서 입력합니다."
+        title="발주·회수"
+        desc="발주·출고·청구·입금 현황입니다. 발주와 입금은 제안 기록 상세(바이어명 클릭)에서 입력합니다."
       />
       <Suspense fallback={<LoadingText />}>
         <Orders searchParams={searchParams} />
@@ -43,6 +45,7 @@ async function Orders({ searchParams }: Pick<Props, "searchParams">) {
     today,
   );
   const shown = filter ? rows.filter((x) => x.pay.status === filter) : rows;
+  const reorderDue = reorderCycles(records, today).filter((c) => c.cycle.status === "DUE" || c.cycle.status === "UPCOMING").length;
 
   if (rows.length === 0) {
     return (
@@ -81,9 +84,17 @@ async function Orders({ searchParams }: Pick<Props, "searchParams">) {
         ))}
       </div>
 
-      <Card title="재발주 주기" subtitle="바이어×제품별 발주 이력에서 계산 — 리마인드가 급한 순">
-        <ReorderTable cycles={reorderCycles(records, today)} />
-      </Card>
+      {reorderDue > 0 && (
+        <Link
+          href="/orders/reorder"
+          className="flex items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-200 dark:hover:bg-amber-900"
+        >
+          <span>
+            재발주 예상일이 지났거나 14일 이내인 바이어×제품 <b>{reorderDue}건</b>
+          </span>
+          <span className="whitespace-nowrap font-medium">재발주 보기 →</span>
+        </Link>
+      )}
 
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <span className="w-14 text-zinc-500">입금 상태</span>

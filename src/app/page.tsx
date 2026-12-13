@@ -227,8 +227,8 @@ function ReorderReminders({ orders, today }: { orders: Awaited<ReturnType<typeof
       title={`재발주 리마인드 (${due.length})`}
       subtitle="과거 발주 간격으로 본 예상 재발주일이 지났거나 다가온 바이어"
       actions={
-        <Link href="/orders" className="text-sm font-medium hover:underline">
-          수주·회수
+        <Link href="/orders/reorder" className="text-sm font-medium hover:underline">
+          재발주 전체
         </Link>
       }
     >

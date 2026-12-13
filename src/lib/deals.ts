@@ -59,6 +59,23 @@ export function listOrders() {
 }
 export type OrderListRecord = Awaited<ReturnType<typeof listOrders>>[number];
 
+/** 전체 견적 (3단계 ① 견적 화면) */
+export function listQuotes() {
+  return prisma.quote.findMany({
+    orderBy: [{ updatedAt: "desc" }],
+    include: {
+      _count: { select: { orders: true } },
+      outreach: {
+        select: {
+          id: true,
+          buyer: { select: { companyName: true, segment: { select: { name: true } } } },
+          assessment: { select: { product: { select: { name: true } } } },
+        },
+      },
+    },
+  });
+}
+
 /** 성과 검증: 제안 기록 + 세그먼트 + 평가 스냅샷(근거) + 견적·발주 수 → InsightRow */
 export async function insightSource(): Promise<InsightRow[]> {
   const [logs, orders] = await Promise.all([

@@ -18,6 +18,14 @@ const STAGES = {
       { key: "match", label: "바이어 매칭", href: "/buyers/match" },
     ],
   },
+  deal: {
+    label: "3단계 수주·회수",
+    steps: [
+      { key: "quotes", label: "견적", href: "/orders/quotes" },
+      { key: "orders", label: "발주·회수", href: "/orders" },
+      { key: "reorder", label: "재발주", href: "/orders/reorder" },
+    ],
+  },
 } as const;
 
 type Stage = keyof typeof STAGES;

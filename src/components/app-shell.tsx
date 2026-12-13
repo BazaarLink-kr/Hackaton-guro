@@ -8,11 +8,13 @@ import {
   ChartColumn,
   ChevronsLeft,
   ChevronsRight,
+  FileText,
   Handshake,
   House,
   Menu,
   PackagePlus,
   ReceiptText,
+  Repeat,
   SearchCheck,
   Send,
   Tags,
@@ -49,7 +51,20 @@ const NAV: NavEntry[] = [
       { href: "/buyers/match", label: "바이어 매칭", icon: Handshake, match: (p) => p.startsWith("/buyers/match") },
     ],
   },
-  { step: 3, label: "수주·회수", items: [{ href: "/orders", label: "수주·회수", icon: ReceiptText, match: (p) => p.startsWith("/orders") }] },
+  {
+    step: 3,
+    label: "수주·회수",
+    items: [
+      { href: "/orders/quotes", label: "견적", icon: FileText, match: (p) => p.startsWith("/orders/quotes") },
+      {
+        href: "/orders",
+        label: "발주·회수",
+        icon: ReceiptText,
+        match: (p) => p.startsWith("/orders") && !p.startsWith("/orders/quotes") && !p.startsWith("/orders/reorder"),
+      },
+      { href: "/orders/reorder", label: "재발주", icon: Repeat, match: (p) => p.startsWith("/orders/reorder") },
+    ],
+  },
   { step: 4, label: "성과 검증", items: [{ href: "/insights", label: "성과 검증", icon: ChartColumn, match: (p) => p.startsWith("/insights") }] },
 ];
 
