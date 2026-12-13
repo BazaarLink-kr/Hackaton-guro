@@ -1,5 +1,6 @@
 import { aggregateKeywords } from "./keywords";
 import type { AssessmentInput } from "./types";
+import { targetLabel } from "./target";
 
 /**
  * 규칙 기반 수요 스코어링 설정 (총 100점).
@@ -155,7 +156,7 @@ export function scoreAssessment(input: AssessmentInput): ScoreResult {
 
   if (product.targetAge) {
     f.score += C.fit.targetAge;
-    f.reasons.push(`타겟 연령대 명시 (${product.targetAge}) → ${C.fit.targetAge}점`);
+    f.reasons.push(`타겟 연령대 명시 (${targetLabel(product.targetAge, product.targetGender, "ko")}) → ${C.fit.targetAge}점`);
   } else missing.push("타겟 연령대");
 
   if (product.targetNeeds) {

@@ -15,6 +15,7 @@ import { scoreAssessment } from "@/lib/domain/scoring";
 import { KeywordRows } from "@/components/keyword-rows";
 import { ProductUrlImport } from "@/components/product-url-import";
 import { NameJaField } from "@/components/name-ja-field";
+import { TargetFields } from "@/components/target-fields";
 import { inputCls } from "@/components/input-styles";
 import type { FormState } from "@/lib/form-state";
 import {
@@ -139,7 +140,12 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
           <Grid>
             <Area label="핵심 기능 *" value={form.product.keyFunctions} onChange={setProduct("keyFunctions")} hint="일본어 제안서에 그대로 들어가므로 일본어 입력 권장" />
             <Area label="주요 성분 *" value={form.product.keyIngredients} onChange={setProduct("keyIngredients")} hint="예: CICA(ツボクサエキス)、ヒアルロン酸" />
-            <Field label="주 타겟 연령대" value={form.product.targetAge} onChange={setProduct("targetAge")} hint="예: 20〜30代女性" />
+            <TargetFields
+              age={form.product.targetAge}
+              gender={form.product.targetGender}
+              onAge={setProduct("targetAge")}
+              onGender={setProduct("targetGender")}
+            />
             <Field label="타겟 니즈" value={form.product.targetNeeds} onChange={setProduct("targetNeeds")} hint="예: 肌荒れ・ゆらぎ肌ケア" />
           </Grid>
         </Section>

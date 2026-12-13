@@ -6,7 +6,8 @@ import { extractProductFromUrl, type ExtractResult } from "@/app/assessments/ext
 import { inputCls } from "@/components/input-styles";
 import type { FormState } from "@/lib/form-state";
 
-type ProductFields = FormState["product"];
+// URL에서 채우는 텍스트 필드 (성별은 페이지에서 추정하지 않고 직접 고름)
+type ProductFields = Omit<FormState["product"], "targetGender">;
 type Extracted = Extract<ExtractResult, { ok: true }>;
 
 const LABEL: Record<keyof ProductFields, string> = {

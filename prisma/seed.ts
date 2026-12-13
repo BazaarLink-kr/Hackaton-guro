@@ -58,7 +58,8 @@ async function main() {
           category: "skincare",
           keyFunctions: "鎮静、保湿、肌荒れケア",
           keyIngredients: "CICA（ツボクサエキス）、パンテノール、ヒアルロン酸",
-          targetAge: "20〜30代女性",
+          targetAge: "20〜30代",
+          targetGender: "FEMALE",
           targetNeeds: "マスク荒れ・ゆらぎ肌の鎮静ケア",
         },
         korea: {

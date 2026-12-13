@@ -23,13 +23,20 @@ model Product {
   category       String // skincare | cleansing | derma_functional | mask_special | makeup | other
   keyFunctions   String // 핵심 기능 (쉼표/줄바꿈 구분)
   keyIngredients String // 주요 성분 (쉼표/줄바꿈 구분)
-  targetAge      String? // 주 타겟 연령대
+  targetAge      String? // 주 타겟 연령대 — 선택 칩 결과 ("20〜30代", "20代・40代", "50代以上")
+  targetGender   TargetGender? // 주 타겟 성별 (연령대와 별도 선택)
   targetNeeds    String? // 타겟 니즈
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   assessments      DemandAssessment[]
   complianceChecks ComplianceCheck[]
+}
+
+enum TargetGender {
+  FEMALE // 여성
+  MALE // 남성
+  UNISEX // 남녀 공용
 }
 
 // ───────────────────────── 3단계: 성분·표기·규제 점검 ─────────────────────────

@@ -146,6 +146,7 @@ export function toInput(a: AssessmentRecord): AssessmentInput {
       keyFunctions: p.keyFunctions,
       keyIngredients: p.keyIngredients,
       targetAge: p.targetAge,
+      targetGender: p.targetGender,
       targetNeeds: p.targetNeeds,
     },
     korea: {

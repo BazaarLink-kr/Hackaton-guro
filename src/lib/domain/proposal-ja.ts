@@ -10,6 +10,7 @@ import {
 } from "./types";
 import { aggregateKeywords, selectAppealKeywords } from "./keywords";
 import { isYahooSource } from "./yahoo-counts";
+import { targetLabel } from "./target";
 
 export type ProposalText = { subject: string; body: string };
 
@@ -84,6 +85,8 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
   const t = (ja: string, ko: string) => (lang === "ja" ? ja : ko);
   const nf = new Intl.NumberFormat(lang === "ja" ? "ja-JP" : "ko-KR");
   const { product: p, korea: k, japan, sender: s } = input;
+  // 주 타겟: 연령대 + 성별 (둘 다 비면 해당 줄 생략)
+  const target = { ja: targetLabel(p.targetAge, p.targetGender, "ja"), ko: targetLabel(p.targetAge, p.targetGender, "ko") };
   const productName = p.nameJa || p.name;
   // 번역본에는 한국어 제품명을 괄호로 병기해 검토를 돕는다
   const productLabel = lang === "ko" && p.nameJa && p.nameJa !== p.name ? `${productName}(${p.name})` : productName;
@@ -133,7 +136,7 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
       t("韓国市場で需要が検証された製品による、ラインナップの強化", "한국 시장에서 수요가 검증된 제품으로 라인업 강화"),
     withVol.length > 0 &&
       t("日本国内で検索需要が確認されている成分・機能による集客", "일본 내 검색 수요가 확인된 성분·기능을 통한 집객"),
-    p.targetAge && t(`${p.targetAge}を中心とした新規顧客の取り込み`, `${p.targetAge} 중심의 신규 고객 유입`),
+    target.ja && t(`${target.ja}を中心とした新規顧客の取り込み`, `${target.ko} 중심의 신규 고객 유입`),
   ].filter((m): m is string => !!m);
 
   const body = joinLines([
@@ -158,7 +161,7 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
       t(`・カテゴリ：${category}`, `・카테고리: ${category}`),
       t(`・主な機能：${p.keyFunctions}`, `・주요 기능: ${p.keyFunctions}`),
       t(`・主要成分：${p.keyIngredients}`, `・주요 성분: ${p.keyIngredients}`),
-      p.targetAge && t(`・ターゲット：${p.targetAge}`, `・타겟: ${p.targetAge}`),
+      target.ja && t(`・ターゲット：${target.ja}`, `・타겟: ${target.ko}`),
       p.targetNeeds && t(`・ニーズ：${p.targetNeeds}`, `・니즈: ${p.targetNeeds}`),
     ]),
     section(t("■ 韓国での販売実績", "■ 한국 내 판매 실적"), [

@@ -22,7 +22,8 @@ const full: AssessmentFormInput = {
     category: "skincare",
     keyFunctions: "保湿、鎮静",
     keyIngredients: "CICA、ヒアルロン酸",
-    targetAge: "20〜30代女性",
+    targetAge: "20〜30代",
+    targetGender: "FEMALE",
     targetNeeds: "肌荒れケア",
   },
   korea: {
@@ -135,6 +136,21 @@ describe("proposal templates", () => {
     expect(body).not.toContain("日本での検索需要");
     expect(body).toContain("【会社名】");
     expect(body).not.toMatch(/undefined|null|NaN/);
+  });
+
+  it("주 타겟: 연령대·성별을 합쳐 표기하고, 둘 다 없으면 타겟 줄을 생략한다", () => {
+    const ja = generateJa(parse(full)).body;
+    expect(ja).toContain("・ターゲット：20〜30代女性");
+    expect(ja).toContain("20〜30代女性を中心とした新規顧客の取り込み");
+    expect(generateKo(parse(full)).body).toContain("・타겟: 20~30대 여성");
+
+    const genderOnly = generateJa(parse({ ...full, product: { ...full.product, targetAge: "", targetGender: "UNISEX" } })).body;
+    expect(genderOnly).toContain("・ターゲット：男女");
+
+    const none = parse({ ...full, product: { ...full.product, targetAge: "", targetGender: "" } });
+    expect(none.product.targetGender).toBeNull();
+    expect(generateJa(none).body).not.toContain("ターゲット：");
+    expect(scoreAssessment(none).missing).toContain("타겟 연령대");
   });
 
   it("일본어: 입력된 수치를 포함한다", () => {

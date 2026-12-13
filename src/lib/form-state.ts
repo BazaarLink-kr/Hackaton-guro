@@ -1,4 +1,5 @@
 import { CATEGORY_OPTIONS, type AssessmentInput, type KeywordType } from "@/lib/domain/types";
+import type { TargetGender } from "@/lib/domain/target";
 
 // ───────── 폼 상태: 모든 입력을 문자열로 보관하고 제출/미리보기 시 변환 ─────────
 
@@ -26,6 +27,8 @@ export type FormState = {
     keyFunctions: string;
     keyIngredients: string;
     targetAge: string;
+    /** "" = 미선택 */
+    targetGender: "" | TargetGender;
     targetNeeds: string;
   };
   korea: {
@@ -72,6 +75,7 @@ export function toFormState(init: Partial<AssessmentInput> | null): FormState {
       keyFunctions: s(p?.keyFunctions),
       keyIngredients: s(p?.keyIngredients),
       targetAge: s(p?.targetAge),
+      targetGender: p?.targetGender ?? "",
       targetNeeds: s(p?.targetNeeds),
     },
     korea: {

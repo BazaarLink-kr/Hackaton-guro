@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TARGET_GENDERS } from "./target";
 
 export const KEYWORD_TYPES = ["PRODUCT_NAME", "INGREDIENT", "FUNCTION"] as const;
 export type KeywordType = (typeof KEYWORD_TYPES)[number];
@@ -115,6 +116,7 @@ export const assessmentSchema = z.object({
     keyFunctions: z.string().trim().max(2000),
     keyIngredients: z.string().trim().max(2000),
     targetAge: text(100),
+    targetGender: z.preprocess((v) => (v === "" ? null : v), z.enum(TARGET_GENDERS).nullish()).transform((v) => v ?? null),
     targetNeeds: text(1000),
   }),
   korea: z.object({
