@@ -1,5 +1,6 @@
 import { CATEGORY_OPTIONS, type AssessmentInput, type KeywordType } from "@/lib/domain/types";
 import type { TargetGender } from "@/lib/domain/target";
+import { inferKeywordType } from "@/lib/domain/keyword-type";
 
 // ───────── 폼 상태: 모든 입력을 문자열로 보관하고 제출/미리보기 시 변환 ─────────
 
@@ -14,7 +15,10 @@ export type KeywordRow = {
   yahooWebHits: string;
   yahooShoppingHits: string;
   yahooCheckedAt: string;
+  /** 화면에서 더는 지정하지 않음 (자동 추천만). 저장 스키마 호환용으로 항상 false */
   appealFlag: boolean;
+  /** true면 유형을 제품 정보로 자동 판정 (판정 불가 시 type 유지). 상세에서 직접 고르면 false */
+  typeAuto: boolean;
 };
 
 export type FormState = {
@@ -56,7 +60,22 @@ export const newRow = (type: KeywordType = "INGREDIENT"): KeywordRow => ({
   yahooShoppingHits: "",
   yahooCheckedAt: "",
   appealFlag: false,
+  typeAuto: true,
 });
+
+/** 저장·점수에 쓰는 유형: 자동이면 제품 정보로 판정, 판정 불가면 행의 기본 유형 */
+export function effectiveKeywordType(row: KeywordRow, product: FormState["product"]): { type: KeywordType; inferred: boolean } {
+  if (!row.typeAuto) return { type: row.type, inferred: false };
+  const t = inferKeywordType(row.keyword, product);
+  return t ? { type: t, inferred: true } : { type: row.type, inferred: false };
+}
+
+/** 사용자 기기 기준 오늘 (YYYY-MM-DD) — 검색량을 입력한 날을 조회일로 기록 */
+export function todayLocal(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 
 const s = (v: string | number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 
@@ -98,7 +117,10 @@ export function toFormState(init: Partial<AssessmentInput> | null): FormState {
           yahooWebHits: s(r.yahooWebHits),
           yahooShoppingHits: s(r.yahooShoppingHits),
           yahooCheckedAt: s(r.yahooCheckedAt),
-          appealFlag: r.appealFlag ?? false,
+          // 직접 지정 기능을 없앴으므로 예전 지정값은 버리고 자동 추천을 따른다
+          appealFlag: false,
+          // 저장된 유형이 자동 판정과 같으면 자동으로 두고, 다르면 사람이 고른 값으로 보존
+          typeAuto: p ? inferKeywordType(r.keyword, p) === r.type : false,
         }))
       : [newRow("PRODUCT_NAME"), newRow("INGREDIENT"), newRow("FUNCTION")],
     japan: {

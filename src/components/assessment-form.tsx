@@ -17,7 +17,7 @@ import { ProductUrlImport } from "@/components/product-url-import";
 import { NameJaField } from "@/components/name-ja-field";
 import { TargetFields } from "@/components/target-fields";
 import { inputCls } from "@/components/input-styles";
-import type { FormState } from "@/lib/form-state";
+import { effectiveKeywordType, todayLocal, type FormState } from "@/lib/form-state";
 import {
   CATEGORY_OPTIONS,
   assessmentSchema,
@@ -40,11 +40,12 @@ function toRaw(f: FormState): AssessmentFormInput {
     },
     keywords: f.keywords.map((r) => ({
       keyword: r.keyword,
-      type: r.type,
+      type: effectiveKeywordType(r, f.product).type,
       monthlyVolume: num(r.monthlyVolume),
       yoyChangePct: num(r.yoyChangePct),
       source: r.source,
-      checkedAt: r.checkedAt,
+      // 조회일 칸은 없앴음: 검색량을 새로 입력·수정한 행은 오늘 날짜로 기록 (불러온 값·Yahoo 조회값은 유지)
+      checkedAt: r.checkedAt || (r.monthlyVolume.trim() ? todayLocal() : ""),
       yahooWebHits: num(r.yahooWebHits),
       yahooShoppingHits: num(r.yahooShoppingHits),
       yahooCheckedAt: r.yahooCheckedAt,
@@ -165,7 +166,7 @@ export function AssessmentForm({ initial, link = null }: { initial: FormState; l
           title="3. 일본 검색 수요 (키워드별)"
           desc="제품명·성분·기능 기준으로 별도 집계한 월간 검색량을 키워드별로 입력하면 자동 합산됩니다. 제안서에는 핵심 키워드 최대 3개만 노출됩니다."
         >
-          <KeywordRows rows={form.keywords} onChange={(keywords) => setForm((f) => ({ ...f, keywords }))} />
+          <KeywordRows rows={form.keywords} product={form.product} onChange={(keywords) => setForm((f) => ({ ...f, keywords }))} />
         </Section>
 
         <Section title="4. 일본 내 화제성 · 취급 메리트 · 수요 뉴스">

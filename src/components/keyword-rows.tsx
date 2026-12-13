@@ -1,15 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { inputCls } from "@/components/input-styles";
 import { lookupYahooJapan } from "@/app/assessments/yahoo-action";
 import { YAHOO_SOURCE, isYahooSource, yahooSearchUrl } from "@/lib/domain/yahoo-counts";
-import { newRow, type KeywordRow } from "@/lib/form-state";
-import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL } from "@/lib/domain/types";
+import { effectiveKeywordType, newRow, type FormState, type KeywordRow } from "@/lib/form-state";
+import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL, type KeywordType } from "@/lib/domain/types";
 import { APPEAL_MAX, selectAppealKeywords } from "@/lib/domain/keywords";
 
-/** 일본 검색 키워드 행 추가·삭제 및 유형/검색량/증감률/출처/조회일 입력 */
-export function KeywordRows({ rows, onChange }: { rows: KeywordRow[]; onChange: (rows: KeywordRow[]) => void }) {
+/**
+ * 일본 검색 키워드 행: 기본은 키워드·월 검색량·출처만.
+ * 유형은 제품 정보로 자동 판정, 전년비와 유형 직접 선택은 [상세]에서. 조회일은 검색량을 입력한 날로 자동 기록.
+ */
+export function KeywordRows({
+  rows,
+  product,
+  onChange,
+}: {
+  rows: KeywordRow[];
+  product: FormState["product"];
+  onChange: (rows: KeywordRow[]) => void;
+}) {
   const setRow = (rowId: string, key: keyof KeywordRow, value: string) =>
     onChange(
       rows.map((r) => {
@@ -32,91 +43,31 @@ export function KeywordRows({ rows, onChange }: { rows: KeywordRow[]; onChange: 
                   }
                 : {}),
             };
-        return { ...r, [key]: value, ...reset };
+        // 검색량을 새로 적으면 조회일은 저장 시 오늘 날짜로 다시 기록
+        const redate = key === "monthlyVolume" && value !== r.monthlyVolume ? { checkedAt: "" } : {};
+        return { ...r, [key]: value, ...reset, ...redate };
       }),
     );
   const patchRow = (rowId: string, patch: Partial<KeywordRow>) =>
     onChange(rows.map((r) => (r.rowId === rowId ? { ...r, ...patch } : r)));
 
-  const flaggedCount = rows.filter((r) => r.appealFlag).length;
-
   return (
-    <div className="flex flex-col gap-2">
-      <div className="hidden grid-cols-[88px_minmax(0,1.6fr)_88px_68px_minmax(0,1fr)_132px_36px_28px] gap-2 text-xs text-zinc-500 md:grid">
-        <span>유형</span>
+    <div className="flex flex-col gap-3">
+      <div className={`hidden gap-2 text-xs text-zinc-500 md:grid ${GRID}`}>
         <span>키워드 (일본어)</span>
         <span>월 검색량</span>
-        <span>전년비 %</span>
         <span>출처</span>
-        <span>조회일</span>
-        <span title={`제안서에 노출할 핵심 키워드 직접 지정 (최대 ${APPEAL_MAX}개)`}>어필</span>
         <span />
       </div>
       {rows.map((r) => (
-        <div key={r.rowId} className="flex flex-col gap-1">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-[88px_minmax(0,1.6fr)_88px_68px_minmax(0,1fr)_132px_36px_28px]">
-            <select className={inputCls} value={r.type} onChange={(e) => setRow(r.rowId, "type", e.target.value)}>
-              {KEYWORD_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {KEYWORD_TYPE_LABEL[t].ko}
-                </option>
-              ))}
-            </select>
-            <input
-              className={inputCls}
-              placeholder="例: シカ 美容液"
-              value={r.keyword}
-              onChange={(e) => setRow(r.rowId, "keyword", e.target.value)}
-            />
-            <input
-              className={inputCls}
-              inputMode="numeric"
-              placeholder="12,000"
-              value={r.monthlyVolume}
-              onChange={(e) => setRow(r.rowId, "monthlyVolume", e.target.value)}
-            />
-            <input
-              className={inputCls}
-              inputMode="decimal"
-              placeholder="+35"
-              value={r.yoyChangePct}
-              onChange={(e) => setRow(r.rowId, "yoyChangePct", e.target.value)}
-            />
-            <input
-              className={inputCls}
-              placeholder="Google Keyword Planner"
-              value={r.source}
-              onChange={(e) => setRow(r.rowId, "source", e.target.value)}
-            />
-            <input
-              className={inputCls}
-              type="date"
-              value={r.checkedAt}
-              onChange={(e) => setRow(r.rowId, "checkedAt", e.target.value)}
-            />
-            <label
-              className="flex items-center justify-center gap-1 text-xs text-zinc-500"
-              title={`제안서에 노출할 핵심 키워드로 지정 (최대 ${APPEAL_MAX}개)`}
-            >
-              <input
-                type="checkbox"
-                checked={r.appealFlag}
-                disabled={!r.appealFlag && flaggedCount >= APPEAL_MAX}
-                onChange={(e) => patchRow(r.rowId, { appealFlag: e.target.checked })}
-              />
-              <span className="md:sr-only">어필</span>
-            </label>
-            <button
-              type="button"
-              aria-label="행 삭제"
-              className="rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-red-600 dark:hover:bg-zinc-800"
-              onClick={() => onChange(rows.filter((x) => x.rowId !== r.rowId))}
-            >
-              ✕
-            </button>
-          </div>
-          <YahooLookup row={r} onResult={(patch) => patchRow(r.rowId, patch)} />
-        </div>
+        <KeywordRowItem
+          key={r.rowId}
+          row={r}
+          product={product}
+          onField={(key, value) => setRow(r.rowId, key, value)}
+          onPatch={(patch) => patchRow(r.rowId, patch)}
+          onRemove={() => onChange(rows.filter((x) => x.rowId !== r.rowId))}
+        />
       ))}
       <button
         type="button"
@@ -130,40 +81,143 @@ export function KeywordRows({ rows, onChange }: { rows: KeywordRow[]; onChange: 
   );
 }
 
+const GRID = "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_28px] md:grid-cols-[minmax(0,1.6fr)_120px_minmax(0,1fr)_28px]";
+
+function KeywordRowItem({
+  row: r,
+  product,
+  onField,
+  onPatch,
+  onRemove,
+}: {
+  row: KeywordRow;
+  product: FormState["product"];
+  onField: (key: keyof KeywordRow, value: string) => void;
+  onPatch: (patch: Partial<KeywordRow>) => void;
+  onRemove: () => void;
+}) {
+  // 직접 고른 유형이나 전년비가 있으면 처음부터 펼쳐 보여줌
+  const [open, setOpen] = useState(!r.typeAuto || r.yoyChangePct !== "");
+  const detailId = useId();
+  const eff = effectiveKeywordType(r, product);
+  const typeText = KEYWORD_TYPE_LABEL[eff.type].ko;
+  const typeNote = !r.typeAuto ? "직접 선택" : eff.inferred ? "자동" : r.keyword.trim() ? "자동 판정 불가 · 기본값" : "기본값";
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className={`grid gap-2 ${GRID}`}>
+        <input
+          className={`${inputCls} col-span-2 md:col-span-1`}
+          aria-label="키워드 (일본어)"
+          placeholder="例: シカ 美容液"
+          value={r.keyword}
+          onChange={(e) => onField("keyword", e.target.value)}
+        />
+        <button
+          type="button"
+          aria-label="행 삭제"
+          className="rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-red-600 md:order-last dark:hover:bg-zinc-800"
+          onClick={onRemove}
+        >
+          ✕
+        </button>
+        <input
+          className={inputCls}
+          aria-label="월 검색량"
+          inputMode="numeric"
+          placeholder="월 검색량"
+          value={r.monthlyVolume}
+          onChange={(e) => onField("monthlyVolume", e.target.value)}
+        />
+        <input
+          className={inputCls}
+          aria-label="출처"
+          placeholder="출처 (예: Keyword Planner)"
+          value={r.source}
+          onChange={(e) => onField("source", e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs">
+        <span className="text-zinc-600 dark:text-zinc-300">
+          유형 <b className="font-medium">{typeText}</b>
+          <span className="text-zinc-400"> · {typeNote}</span>
+        </span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={detailId}
+          onClick={() => setOpen((v) => !v)}
+          className="text-zinc-500 underline decoration-dotted underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          상세 {open ? "▾" : "▸"}
+        </button>
+        <YahooLookup row={r} onResult={onPatch} />
+        {r.monthlyVolume.trim() && (
+          <span className="text-zinc-400">조회일 {r.checkedAt || "저장 시 오늘 날짜"}</span>
+        )}
+      </div>
+
+      {open && (
+        <div id={detailId} className="flex flex-wrap items-end gap-3 rounded-lg bg-zinc-50 p-2.5 text-xs dark:bg-zinc-900">
+          <label className="flex w-44 flex-col gap-1">
+            <span className="text-zinc-500">유형</span>
+            <select
+              className={inputCls}
+              value={r.typeAuto ? "AUTO" : r.type}
+              onChange={(e) =>
+                onPatch(
+                  e.target.value === "AUTO"
+                    ? { typeAuto: true }
+                    : { typeAuto: false, type: e.target.value as KeywordType },
+                )
+              }
+            >
+              <option value="AUTO">자동 ({typeText})</option>
+              {KEYWORD_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {KEYWORD_TYPE_LABEL[t].ko}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex w-28 flex-col gap-1">
+            <span className="text-zinc-500">전년비 % (선택)</span>
+            <input
+              className={inputCls}
+              inputMode="decimal"
+              placeholder="+35"
+              value={r.yoyChangePct}
+              onChange={(e) => onField("yoyChangePct", e.target.value)}
+            />
+          </label>
+          <span className="pb-1.5 text-zinc-400">유형·전년비는 수요 점수에 반영되고, 전년비는 제안서에 「前年比」로 표기됩니다.</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const toNum = (v: string) =>
   v.trim() === "" || Number.isNaN(Number(v.replace(/[,\s]/g, ""))) ? null : Number(v.replace(/[,\s]/g, ""));
 
-/** 제안서에 노출될 핵심 키워드 미리보기 (직접 지정 > 자동 추천) */
+/** 제안서에 노출될 핵심 키워드 미리보기 (자동 추천) */
 function AppealSummary({ rows }: { rows: KeywordRow[] }) {
-  const { rows: picked, mode } = selectAppealKeywords(
+  const { rows: picked } = selectAppealKeywords(
     rows.map((r) => ({
       keyword: r.keyword,
       monthlyVolume: toNum(r.monthlyVolume),
       yoyChangePct: toNum(r.yoyChangePct),
       source: r.source || null,
       checkedAt: r.checkedAt || null,
-      appealFlag: r.appealFlag,
+      appealFlag: false,
     })),
   );
-  const flaggedNoVolume = rows.filter((r) => r.appealFlag && toNum(r.monthlyVolume) === null && r.keyword.trim());
   return (
     <div className="rounded-lg bg-violet-50 p-3 text-xs text-violet-900 dark:bg-violet-950 dark:text-violet-200">
-      <p>
-        <span className="font-medium">제안서 노출 핵심 키워드</span>{" "}
-        {picked.length ? picked.map((r) => r.keyword).join(" · ") : "없음 (검색량이 입력된 키워드가 없습니다)"}
-        <span className="text-violet-600 dark:text-violet-400">
-          {" "}
-          — {mode === "manual" ? "직접 지정" : `자동 추천 (월 검색량 → 전년비 → 출처·조회일 순, 최대 ${APPEAL_MAX}개)`}
-        </span>
-      </p>
-      {mode === "auto" && picked.length > 0 && (
-        <p className="mt-0.5 text-violet-600 dark:text-violet-400">바꾸려면 [어필]에 직접 체크하세요.</p>
-      )}
-      {flaggedNoVolume.length > 0 && (
-        <p className="mt-0.5 text-amber-700 dark:text-amber-300">
-          검색량이 없는 키워드는 제안서에 표시되지 않습니다: {flaggedNoVolume.map((r) => r.keyword).join(", ")}
-        </p>
-      )}
+      <span className="font-medium">제안서 노출 핵심 키워드</span>{" "}
+      {picked.length ? picked.map((r) => r.keyword).join(" · ") : "없음 (검색량이 입력된 키워드가 없습니다)"}
+      <span className="text-violet-600 dark:text-violet-400"> — 월 검색량이 큰 순으로 자동 선택 (최대 {APPEAL_MAX}개)</span>
     </div>
   );
 }
@@ -216,7 +270,7 @@ function YahooLookup({ row, onResult }: { row: KeywordRow; onResult: (patch: Par
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-1 text-xs md:pl-[96px]">
+    <span className="contents">
       <button
         type="button"
         disabled={!keyword || pending}
@@ -247,6 +301,6 @@ function YahooLookup({ row, onResult }: { row: KeywordRow; onResult: (patch: Par
         </a>
       )}
       {error && <span className="text-red-600">{error}</span>}
-    </div>
+    </span>
   );
 }
