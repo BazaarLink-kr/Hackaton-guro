@@ -12,11 +12,75 @@ datasource db {
   provider = "postgresql"
 }
 
+// ───────────────────────── 회사 · 회원 (1단계 인증) ─────────────────────────
+
+enum OrgType {
+  SELLER // 판매자
+  BUYER // 구매자 (3단계에서 사용)
+}
+
+enum SellerKind {
+  MANUFACTURER // 제조사
+  BRAND // 브랜드사
+}
+
+enum BuyerKind {
+  WHOLESALER // 도매상
+  RETAIL_OFFLINE // 소매상(오프라인)
+  RETAIL_ONLINE // 소매상(온라인)
+  IMPORTER // 수입상
+  OTHER // 기타
+}
+
+enum MemberRole {
+  OWNER
+  MEMBER
+}
+
+/// 회사(조직). 데이터 소유 단위. 기존 데이터는 데모 회사(org_demo, 보기 전용) 소유
+model Organization {
+  id         String         @id @default(cuid())
+  name       String
+  type       OrgType
+  sellerKind SellerKind?
+  buyerKind  BuyerKind?
+  isDemo     Boolean        @default(false)
+  createdAt  DateTime       @default(now())
+  members    Membership[]
+  products   Product[]
+  buyers     Buyer[]
+  segments   BuyerSegment[]
+}
+
+/// Supabase Auth 사용자와 1:1 (id = auth.users.id)
+model AppUser {
+  id          String       @id
+  email       String       @unique
+  name        String?
+  isAdmin     Boolean      @default(false) // 플랫폼 관리자. 가입 화면에서는 지정 불가
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+}
+
+model Membership {
+  userId         String
+  organizationId String
+  role           MemberRole   @default(OWNER)
+  createdAt      DateTime     @default(now())
+  user           AppUser      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, organizationId])
+  @@index([organizationId])
+}
+
 // ───────────────────────── 제품 ─────────────────────────
 
 /// 수출 대상 품목 마스터
 model Product {
-  id             String   @id @default(cuid())
+  id             String        @id @default(cuid())
+  organizationId String        @default("org_demo")
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
   nameJa         String?
   brand          String?
@@ -26,11 +90,13 @@ model Product {
   targetAge      String? // 주 타겟 연령대 — 선택 칩 결과 ("20〜30代", "20代・40代", "50代以上")
   targetGender   TargetGender? // 주 타겟 성별 (연령대와 별도 선택)
   targetNeeds    String? // 타겟 니즈
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   assessments      DemandAssessment[]
   complianceChecks ComplianceCheck[]
+
+  @@index([organizationId])
 }
 
 enum TargetGender {
@@ -177,7 +243,9 @@ enum BuyerPriority {
 /// 바이어 세그먼트 — 이후 발송·회신·전환 데이터 검증의 기준 축
 model BuyerSegment {
   id                 String        @id @default(cuid())
-  name               String        @unique
+  organizationId     String        @default("org_demo")
+  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name               String
   channelType        ChannelType
   categoryPreference String?
   priority           BuyerPriority
@@ -187,24 +255,29 @@ model BuyerSegment {
   updatedAt          DateTime      @updatedAt
 
   buyers Buyer[]
+
+  @@unique([organizationId, name])
 }
 
 model Buyer {
-  id            String        @id @default(cuid())
-  companyName   String        @unique
-  companyNameJa String?
-  segmentId     String
-  segment       BuyerSegment  @relation(fields: [segmentId], references: [id])
-  outreaches    OutreachLog[]
-  contactName   String?
-  email         String?
-  website       String?
-  region        String?
-  source        String? // 확보 경로
-  notes         String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id             String        @id @default(cuid())
+  organizationId String        @default("org_demo")
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  companyName    String
+  companyNameJa  String?
+  segmentId      String
+  segment        BuyerSegment  @relation(fields: [segmentId], references: [id])
+  outreaches     OutreachLog[]
+  contactName    String?
+  email          String?
+  website        String?
+  region         String?
+  source         String? // 확보 경로
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
+  @@unique([organizationId, companyName])
   @@index([segmentId])
 }
 

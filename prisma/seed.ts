@@ -28,9 +28,21 @@ async function main() {
       { name: "SNS·D2C 셀러", channelType: "EC_PLATFORM", priority: "B", categoryPreference: "화제성 제품", description: "SNS 기반 D2C·편집숍 셀러" },
     ] as const;
 
+    // 예시 데이터는 모두 데모 회사(보기 전용) 소유
+    const organizationId = "org_demo";
+    await prisma.organization.upsert({
+      where: { id: organizationId },
+      update: {},
+      create: { id: organizationId, name: "데모 판매자", type: "SELLER", sellerKind: "BRAND", isDemo: true },
+    });
+
     const segIds: Record<string, string> = {};
     for (const s of segments) {
-      const row = await prisma.buyerSegment.upsert({ where: { name: s.name }, update: s, create: s });
+      const row = await prisma.buyerSegment.upsert({
+        where: { organizationId_name: { organizationId, name: s.name } },
+        update: s,
+        create: { ...s, organizationId },
+      });
       segIds[s.name] = row.id;
     }
 
@@ -42,13 +54,17 @@ async function main() {
       { companyName: "[예시] 드럭스토어 D사", segment: "드럭스토어 바이어", region: "名古屋", source: "예시 데이터" },
     ];
     for (const { segment, ...b } of buyers) {
-      const data = { ...b, segmentId: segIds[segment], notes: "실제 바이어가 아닌 예시입니다." };
-      await prisma.buyer.upsert({ where: { companyName: b.companyName }, update: data, create: data });
+      const data = { ...b, organizationId, segmentId: segIds[segment], notes: "실제 바이어가 아닌 예시입니다." };
+      await prisma.buyer.upsert({
+        where: { organizationId_companyName: { organizationId, companyName: b.companyName } },
+        update: data,
+        create: data,
+      });
     }
 
     // ── [예시] 평가 1건 (없을 때만) ──
     const sampleName = "[예시] 시카 진정 세럼";
-    const exists = await prisma.product.findFirst({ where: { name: sampleName } });
+    const exists = await prisma.product.findFirst({ where: { name: sampleName, organizationId } });
     if (!exists) {
       const input = assessmentSchema.parse({
         product: {
@@ -82,6 +98,7 @@ async function main() {
       await prisma.product.create({
         data: {
           ...input.product,
+          organizationId,
           assessments: {
             create: {
               ...input.korea,

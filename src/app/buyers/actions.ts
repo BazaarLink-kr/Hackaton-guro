@@ -81,8 +81,10 @@ export async function importBuyers(csvText: string, mode: ImportMode): Promise<I
   await prisma.$transaction([
     prisma.buyer.createMany({ data: toCreate.map(data), skipDuplicates: true }),
     ...toUpdate.map((r) => {
-      const where = { companyName: dbName.get(norm(r.values.companyName))! };
-      return prisma.buyer.update({ where, data: { ...data(r), companyName: where.companyName } });
+      const companyName = dbName.get(norm(r.values.companyName))!;
+      // Task 6에서 로그인한 회사 id로 교체 (지금은 기존 데이터 소유자인 데모 회사)
+      const where = { organizationId_companyName: { organizationId: "org_demo", companyName } };
+      return prisma.buyer.update({ where, data: { ...data(r), companyName } });
     }),
   ]);
 
