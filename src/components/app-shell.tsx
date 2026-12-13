@@ -103,12 +103,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           )}
         </Link>
-        <Suspense fallback={<NavLinks pathname="" compact={compact} onNavigate={closeMobile} />}>
-          <CurrentNavLinks compact={compact} onNavigate={closeMobile} />
-        </Suspense>
+        {/* 메뉴가 화면보다 길면 이 영역만 스크롤해 하단 [접기/펼치기] 버튼이 항상 보이게 한다 */}
+        <div className={`-my-1 min-h-0 flex-1 overflow-y-auto py-1 [scrollbar-width:thin] ${compact ? "w-full" : ""}`}>
+          <Suspense fallback={<NavLinks pathname="" compact={compact} onNavigate={closeMobile} />}>
+            <CurrentNavLinks compact={compact} onNavigate={closeMobile} />
+          </Suspense>
+        </div>
 
         {variant === "desktop" && (
-          <div className={`mt-auto border-t border-zinc-200 pt-3 dark:border-zinc-800 ${compact ? "flex justify-center" : ""}`}>
+          <div className={`shrink-0 border-t border-zinc-200 pt-3 dark:border-zinc-800 ${compact ? "flex justify-center" : ""}`}>
             <button
               type="button"
               onClick={() => setRail((r) => !r)}
@@ -242,13 +245,31 @@ function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact
           );
         }
         const groupLabel = entry.step ? `${entry.step}단계 ${entry.label}` : entry.label;
-        const folded = !compact && entry.step !== null && collapsed.has(String(entry.step));
-        // 접힌 그룹이라도 현재 화면 메뉴는 남겨 위치를 잃지 않게 한다
-        const shown = folded ? entry.items.filter((item) => item.match(pathname)) : entry.items;
+        const folded = entry.step !== null && collapsed.has(String(entry.step));
+        const hasActive = entry.items.some((item) => item.match(pathname));
+        // 펼친 사이드바: 접힌 그룹이라도 현재 화면 메뉴는 남겨 위치를 잃지 않게 한다.
+        // 아이콘 레일: 접힌 그룹은 단계 버튼만 보이고, 현재 화면이 그 안에 있으면 단계 버튼을 활성으로 표시한다.
+        const shown = !folded ? entry.items : compact ? [] : entry.items.filter((item) => item.match(pathname));
         const listId = `${uid}-group-${entry.step ?? i}`;
         return (
-          <li key={entry.label} className={divider}>
-            {!compact && (
+          <li key={entry.label} className={`${divider} ${compact ? "flex flex-col items-center gap-1" : ""}`}>
+            {compact ? (
+              <button
+                type="button"
+                onClick={() => entry.step !== null && toggleCollapsed(entry.step)}
+                aria-expanded={!folded}
+                aria-controls={listId}
+                aria-label={`${groupLabel} ${folded ? "펼치기" : "접기"}`}
+                title={`${entry.label} · ${folded ? "펼치기" : "접기"}`}
+                className={`flex items-center justify-center rounded-lg p-2.5 transition-colors ${
+                  folded && hasActive
+                    ? "border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                    : "border border-transparent hover:bg-zinc-200/50 dark:hover:bg-zinc-800/60"
+                }`}
+              >
+                {entry.step && <StepBadge step={entry.step} />}
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={() => entry.step !== null && toggleCollapsed(entry.step)}
@@ -266,7 +287,7 @@ function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact
                 />
               </button>
             )}
-            <ul id={listId} aria-label={groupLabel} className={`flex flex-col gap-1 ${compact ? "items-center" : ""}`}>
+            <ul id={listId} aria-label={groupLabel} className={`flex flex-col gap-1 ${compact ? "items-center" : ""} ${shown.length === 0 ? "hidden" : ""}`}>
               {shown.map((item) => (
                 <li key={item.href}>{link(item, { indent: true })}</li>
               ))}
