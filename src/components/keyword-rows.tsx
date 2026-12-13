@@ -229,11 +229,13 @@ const localDate = (iso: string) => {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
+/** 조회 시각 표시. 시간대를 고정해야 서버(UTC) 렌더와 브라우저 렌더가 같아진다 (React #418 방지) */
 const fmtTime = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
     ? ""
     : d.toLocaleString("ko-KR", {
+        timeZone: "Asia/Seoul",
         month: "numeric",
         day: "numeric",
         hour: "2-digit",
