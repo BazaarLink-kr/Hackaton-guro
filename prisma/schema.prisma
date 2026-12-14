@@ -90,6 +90,13 @@ model Product {
   targetAge      String? // 주 타겟 연령대 — 선택 칩 결과 ("20〜30代", "20代・40代", "50代以上")
   targetGender   TargetGender? // 주 타겟 성별 (연령대와 별도 선택)
   targetNeeds    String? // 타겟 니즈
+  // 브랜드 스토리 (제안서 하단, 항목당 한 줄 · 선택): ① 개발 계기 ② 핵심 성분·차별화 ③ 타겟·일상 속 쓰임
+  storyOrigin    String?
+  storyOriginJa  String?
+  storyPoint     String?
+  storyPointJa   String?
+  storyUsage     String?
+  storyUsageJa   String?
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 

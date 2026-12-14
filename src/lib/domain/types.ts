@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TARGET_GENDERS } from "./target";
+import { STORY_ITEMS, STORY_MAX } from "./brand-story";
 
 export const KEYWORD_TYPES = ["PRODUCT_NAME", "INGREDIENT", "FUNCTION"] as const;
 export type KeywordType = (typeof KEYWORD_TYPES)[number];
@@ -99,6 +100,16 @@ export const senderSchema = z.object({
   website: text(300),
 });
 
+/** 브랜드 스토리 한 줄 (선택). 길이 초과는 항목 이름과 함께 안내 */
+const storyLine = (label: string, lang: "ko" | "ja") =>
+  z
+    .string()
+    .trim()
+    .max(STORY_MAX[lang], `브랜드 스토리 ${label}${lang === "ja" ? "(일본어)" : ""}은(는) ${STORY_MAX[lang]}자 이내로 입력하세요.`)
+    .nullish()
+    .transform((v) => (v ? v : null));
+const [origin, point, usage] = STORY_ITEMS.map((i) => i.label);
+
 /** 제품 마스터 (제품등록 화면). 필수 여부는 `validateProduct()`로 검사 */
 export const productSchema = z.object({
   name: z.string().trim().max(200),
@@ -110,6 +121,12 @@ export const productSchema = z.object({
   targetAge: text(100),
   targetGender: z.preprocess((v) => (v === "" ? null : v), z.enum(TARGET_GENDERS).nullish()).transform((v) => v ?? null),
   targetNeeds: text(1000),
+  storyOrigin: storyLine(origin, "ko"),
+  storyOriginJa: storyLine(origin, "ja"),
+  storyPoint: storyLine(point, "ko"),
+  storyPointJa: storyLine(point, "ja"),
+  storyUsage: storyLine(usage, "ko"),
+  storyUsageJa: storyLine(usage, "ja"),
 });
 export type ProductFormInput = z.input<typeof productSchema>;
 export type ProductInput = z.output<typeof productSchema>;

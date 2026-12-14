@@ -5,9 +5,10 @@ import { Link2 } from "lucide-react";
 import { extractProductFromUrl, type ExtractResult } from "@/app/(app)/assessments/extract-action";
 import { inputCls } from "@/components/input-styles";
 import type { FormState } from "@/lib/form-state";
+import type { StoryKey } from "@/lib/domain/brand-story";
 
-// URL에서 채우는 텍스트 필드 (성별은 페이지에서 추정하지 않고 직접 고름)
-type ProductFields = Omit<FormState["product"], "targetGender">;
+// URL에서 채우는 텍스트 필드 (성별은 페이지에서 추정하지 않고 직접 고름, 브랜드 스토리는 직접 작성)
+type ProductFields = Omit<FormState["product"], "targetGender" | StoryKey | `${StoryKey}Ja`>;
 type Extracted = Extract<ExtractResult, { ok: true }>;
 
 const LABEL: Record<keyof ProductFields, string> = {

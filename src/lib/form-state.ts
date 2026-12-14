@@ -34,6 +34,12 @@ export type FormState = {
     /** "" = 미선택 */
     targetGender: "" | TargetGender;
     targetNeeds: string;
+    storyOrigin: string;
+    storyOriginJa: string;
+    storyPoint: string;
+    storyPointJa: string;
+    storyUsage: string;
+    storyUsageJa: string;
   };
   korea: {
     oliveYoungRank: string;
@@ -93,6 +99,12 @@ export function toProductState(p: Partial<AssessmentInput["product"]> | null | u
     targetAge: s(p?.targetAge),
     targetGender: p?.targetGender ?? "",
     targetNeeds: s(p?.targetNeeds),
+    storyOrigin: s(p?.storyOrigin),
+    storyOriginJa: s(p?.storyOriginJa),
+    storyPoint: s(p?.storyPoint),
+    storyPointJa: s(p?.storyPointJa),
+    storyUsage: s(p?.storyUsage),
+    storyUsageJa: s(p?.storyUsageJa),
   };
 }
 

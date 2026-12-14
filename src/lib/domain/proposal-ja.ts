@@ -11,6 +11,7 @@ import {
 import { aggregateKeywords, selectAppealKeywords } from "./keywords";
 import { isYahooSource } from "./yahoo-counts";
 import { targetLabel } from "./target";
+import { storyLines } from "./brand-story";
 
 export type ProposalText = { subject: string; body: string };
 
@@ -75,7 +76,7 @@ export const CATEGORY_HOOK: Record<Category, { ja: string; ko: string }> = {
  * 본문 순서 (spec 업데이트안 §4):
  *   1) 첫 줄 헤드라인 + 카테고리 분기 문장  2) 제품·타겟 개요  3) 한국 내 검증 실적
  *   4) 일본 내 핵심 키워드 검색 수요(최대 3개, 출처·조회일)  5) 뉴스 한 줄 + 화제성 + 취급 메리트
- *   6) 상세 검토 유도 CTA
+ *   6) 브랜드 스토리(입력 시, 최대 3줄)  7) 상세 검토 유도 CTA
  * - 미입력 수치는 해당 줄을 생략하고(지어내지 않음), 발신자 미입력은 【】 플레이스홀더로 표시.
  * - ko는 ja와 줄 구성이 1:1로 같다. 사용자가 직접 입력한 문구(성분·기능·메모)는 원문 그대로 둔다.
  * - Yahoo 검색 결과 수는 "월간 검색수"가 아니므로 바이어에게는 검색 결과 건수로 표기한다.
@@ -201,6 +202,11 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
       japan.trendNote && `・${japan.trendNote}`,
       ...merits.map((m) => `・${m}`),
     ]),
+    // 브랜드 스토리: 입력한 줄만(최대 3줄), 정리된 순수 텍스트로 (brand-story.ts)
+    section(
+      t("■ ブランドストーリー", "■ 브랜드 스토리"),
+      storyLines(p, lang).map((l) => `・${l}`),
+    ),
     t(
       "詳細資料・全成分表・サンプル・お取引条件をご案内できます。",
       "상세 자료·전 성분표·샘플·거래 조건을 안내해 드릴 수 있습니다.",

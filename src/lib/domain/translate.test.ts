@@ -33,6 +33,8 @@ describe("제품명 번역 보정", () => {
     expect(applyNameGlossary("벨모나 퓨어 비타씨13 밸런스 앰플")).toBe("벨모나 퓨어 ビタC13 밸런스 앰플");
     expect(applyNameGlossary("아누아 어성초 77 수딩 토너")).toBe("アヌア ドクダミ 77 スージング 토너");
     expect(applyNameGlossary("라운드랩 1025 독도 토너")).toBe("ラウンドラボ 1025 독도 토너");
+    // 브랜드 스토리 문장에도 쓰인다: "병풀"이 "びん"으로 오역되는 문제
+    expect(applyNameGlossary("병풀 추출물 중심의 처방")).toBe("ツボクサ 추출물 중심의 처방");
   });
 
   it("제품명이 한국어 브랜드로 시작할 때만 브랜드/나머지로 나눈다", () => {

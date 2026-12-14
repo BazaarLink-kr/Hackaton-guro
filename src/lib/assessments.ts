@@ -161,6 +161,12 @@ export function toInput(a: AssessmentRecord): AssessmentInput {
       targetAge: p.targetAge,
       targetGender: p.targetGender,
       targetNeeds: p.targetNeeds,
+      storyOrigin: p.storyOrigin,
+      storyOriginJa: p.storyOriginJa,
+      storyPoint: p.storyPoint,
+      storyPointJa: p.storyPointJa,
+      storyUsage: p.storyUsage,
+      storyUsageJa: p.storyUsageJa,
     },
     korea: {
       oliveYoungRank: a.oliveYoungRank,

@@ -11,6 +11,12 @@ const product = {
   targetAge: "",
   targetGender: "" as const,
   targetNeeds: "",
+  storyOrigin: "",
+  storyOriginJa: "",
+  storyPoint: "",
+  storyPointJa: "",
+  storyUsage: "",
+  storyUsageJa: "",
 };
 
 describe("effectiveKeywordType", () => {
@@ -27,7 +33,7 @@ describe("effectiveKeywordType", () => {
 describe("toFormState keywords", () => {
   const base = { keyword: "", monthlyVolume: 1000, yoyChangePct: null, source: null, checkedAt: "2026-11-01", yahooWebHits: null, yahooShoppingHits: null, yahooCheckedAt: null };
   const state = toFormState({
-    product: { ...product, nameJa: product.nameJa, brand: product.brand, targetAge: null, targetGender: null, targetNeeds: null },
+    product: { ...product, nameJa: product.nameJa, brand: product.brand, targetAge: null, targetGender: null, targetNeeds: null, storyOrigin: null, storyOriginJa: null, storyPoint: null, storyPointJa: null, storyUsage: null, storyUsageJa: null },
     keywords: [
       { ...base, keyword: "ヒアルロン酸", type: "INGREDIENT", appealFlag: true },
       { ...base, keyword: "ヒアルロン酸 化粧水", type: "FUNCTION", appealFlag: false },

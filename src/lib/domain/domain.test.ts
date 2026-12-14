@@ -230,6 +230,45 @@ describe("proposal templates", () => {
     expect(legacy).toContain(CATEGORY_HOOK.other.ja);
   });
 
+  it("브랜드 스토리: 메리트 섹션 다음·상세 자료 안내 앞에 채운 줄만 ・ 불릿으로, 장식 기호·느낌표 없이", () => {
+    const story = {
+      ...full,
+      product: {
+        ...full.product,
+        storyOrigin: "피부과 상담 고객의 요청으로 개발!!",
+        storyOriginJa: "皮膚科の相談で寄せられた声から開発しました！★",
+        storyPoint: "",
+        storyPointJa: "",
+        storyUsage: "아침저녁 스킨케어 첫 단계",
+        storyUsageJa: "朝晩のスキンケアの最初のステップに",
+      },
+    };
+    const ja = generateJa(parse(story)).body;
+    const lines = ja.split("\n");
+    const at = lines.indexOf("■ ブランドストーリー");
+    expect(at).toBeGreaterThan(lines.findIndex((l) => l.startsWith("■ 日本市場の動き")));
+    expect(lines.slice(at + 1, at + 3)).toEqual(["・皮膚科の相談で寄せられた声から開発しました", "・朝晩のスキンケアの最初のステップに"]);
+    expect(lines[at + 3]).toBe("");
+    expect(lines[at + 4]).toContain("詳細資料");
+    expect(ja).not.toMatch(/[！!★]/);
+
+    const ko = generateKo(parse(story)).body;
+    expect(ko).toContain("■ 브랜드 스토리\n・피부과 상담 고객의 요청으로 개발\n・아침저녁 스킨케어 첫 단계\n");
+    expect(ko.split("\n")).toHaveLength(lines.length);
+  });
+
+  it("브랜드 스토리: 하나도 입력하지 않으면 섹션을 생략한다", () => {
+    expect(generateJa(parse(full)).body).not.toContain("ブランドストーリー");
+    expect(generateKo(parse(full)).body).not.toContain("브랜드 스토리");
+  });
+
+  it("브랜드 스토리: 한 줄 길이 제한 (한국어 60자, 일본어 80자)", () => {
+    const tooLong = productSchema.safeParse({ ...full.product, storyOrigin: "가".repeat(61) });
+    expect(tooLong.success).toBe(false);
+    expect(productSchema.safeParse({ ...full.product, storyOrigin: "가".repeat(60), storyOriginJa: "あ".repeat(80) }).success).toBe(true);
+    expect(productSchema.safeParse({ ...full.product, storyUsageJa: "あ".repeat(81) }).success).toBe(false);
+  });
+
   it("스팸 회피: ★ 등 장식 기호를 쓰지 않고 평점은 점수로 표기", () => {
     const ja = generateJa(parse(full)).body;
     expect(ja).not.toMatch(/[★☆🔥]|!!!/);

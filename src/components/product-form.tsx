@@ -6,6 +6,7 @@ import { createProduct, updateProduct } from "@/app/(app)/products/actions";
 import { ProductUrlImport } from "@/components/product-url-import";
 import { NameJaField } from "@/components/name-ja-field";
 import { TargetFields } from "@/components/target-fields";
+import { BrandStoryFields } from "@/components/brand-story-fields";
 import { inputCls } from "@/components/input-styles";
 import { Area, ErrorList, Field, Grid, Section, primaryBtnCls } from "@/components/form-parts";
 import { CATEGORY_OPTIONS } from "@/lib/domain/types";
@@ -62,6 +63,13 @@ export function ProductForm({ initial, productId = null }: { initial: ProductSta
           <TargetFields age={product.targetAge} gender={product.targetGender} onAge={set("targetAge")} onGender={set("targetGender")} />
           <Field label="타겟 니즈" value={product.targetNeeds} onChange={set("targetNeeds")} hint="예: 肌荒れ・ゆらぎ肌ケア" />
         </Grid>
+      </Section>
+
+      <Section
+        title="브랜드 스토리 (선택)"
+        desc="제안서 맨 아래에 항목당 한 줄로 들어갑니다. 장황한 연혁·미사여구 대신 실제 개발 배경·성분 선택 이유·특징만 짧게 적어 주세요. 느낌표·장식 기호는 제안서에서 자동으로 빠집니다."
+      >
+        <BrandStoryFields values={product} onChange={(key, value) => set(key)(value)} />
       </Section>
 
       <ErrorList errors={errors} />
