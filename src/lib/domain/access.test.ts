@@ -79,6 +79,12 @@ describe("planMembership", () => {
     expect(planMembership(null, { code: "c", open: false })).toEqual({ kind: "onboarding" });
     expect(planMembership(undefined, { code: "c", open: false })).toEqual({ kind: "onboarding" });
   });
+  it("attaches the demo account to the demo company instead of creating one or onboarding", () => {
+    expect(planMembership(null, { code: "c", open: false }, { isDemo: true })).toEqual({ kind: "demo" });
+    expect(planMembership({ companyName: "A사", sellerKind: "BRAND", inviteCode: "c" }, { code: "c", open: false }, { isDemo: true })).toEqual({
+      kind: "demo",
+    });
+  });
   it("creates the company without a code when signup is open", () => {
     expect(planMembership({ companyName: "A사", sellerKind: "BRAND" }, { code: undefined, open: true })).toEqual({
       kind: "create",

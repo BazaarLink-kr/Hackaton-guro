@@ -153,6 +153,7 @@ export async function updatePassword(_: AuthState, fd: FormData): Promise<AuthSt
 export async function completeOnboarding(_: AuthState, fd: FormData): Promise<AuthState> {
   const user = await getAuthUser();
   if (!user) redirect("/login");
+  if (isDemoEmail(user.email, process.env.DEMO_EMAIL)) return { errors: [DEMO_READONLY_MESSAGE] };
   const parsed = onboardingSchema.safeParse({
     companyName: str(fd, "companyName"),
     sellerKind: str(fd, "sellerKind"),

@@ -66,11 +66,16 @@ export const onboardingSchema = z.object({
   inviteCode: inviteCodeSchema,
 });
 
-/** 로그인 직후: 소속 회사가 없을 때 가입 메타데이터로 회사를 만들지, 온보딩 화면으로 보낼지 */
+/**
+ * 로그인 직후: 소속 회사가 없을 때 가입 메타데이터로 회사를 만들지, 온보딩 화면으로 보낼지.
+ * 데모 계정은 메타데이터와 상관없이 데모 회사에 붙인다(데모 계정으로 일반 회사가 생기지 않게).
+ */
 export function planMembership(
   meta: SignupMeta | null | undefined,
   invite: InviteConfig,
-): { kind: "create"; name: string; sellerKind: SellerKindValue } | { kind: "onboarding" } {
+  account: { isDemo: boolean } = { isDemo: false },
+): { kind: "create"; name: string; sellerKind: SellerKindValue } | { kind: "onboarding" } | { kind: "demo" } {
+  if (account.isDemo) return { kind: "demo" };
   if (!meta || inviteError(meta.inviteCode, invite)) return { kind: "onboarding" };
   const name = companyNameSchema.safeParse(meta.companyName ?? "");
   const kind = sellerKindSchema.safeParse(meta.sellerKind);

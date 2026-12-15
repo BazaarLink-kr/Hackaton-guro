@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient, isAuthConfigured } from "@/lib/supabase/server";
-import { inviteConfigFromEnv, planMembership, writeBlockReason, type SessionContext, type SignupMeta } from "@/lib/domain/access";
+import { inviteConfigFromEnv, isDemoEmail, planMembership, writeBlockReason, type SessionContext, type SignupMeta } from "@/lib/domain/access";
 
 export type AuthUser = { id: string; email: string; meta: SignupMeta };
 
@@ -33,7 +33,13 @@ export async function ensureMembership(user: AuthUser): Promise<"ready" | "onboa
   const existing = await prisma.membership.count({ where: { userId: user.id } });
   if (existing > 0) return "ready";
 
-  const plan = planMembership(user.meta, inviteConfigFromEnv(process.env));
+  const plan = planMembership(user.meta, inviteConfigFromEnv(process.env), { isDemo: isDemoEmail(user.email, process.env.DEMO_EMAIL) });
+  if (plan.kind === "demo") {
+    const demoOrg = await prisma.organization.findFirst({ where: { isDemo: true }, orderBy: { createdAt: "asc" }, select: { id: true } });
+    if (!demoOrg) return "onboarding";
+    await prisma.membership.create({ data: { userId: user.id, organizationId: demoOrg.id, role: "OWNER" } });
+    return "ready";
+  }
   if (plan.kind === "onboarding") return "onboarding";
   await createSellerOrganization(user.id, plan.name, plan.sellerKind);
   return "ready";
