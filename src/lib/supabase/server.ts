@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 
 export const isAuthConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
@@ -10,6 +11,8 @@ export const isAuthConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && 
  */
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
+  // 세션 만료 확인에 Date.now()를 쓰므로 프리렌더에서 빼낸다 (Cache Components: blocking-prerender-current-time)
+  await io();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll() {
