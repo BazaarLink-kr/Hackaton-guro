@@ -79,7 +79,7 @@ model Membership {
 /// 수출 대상 품목 마스터
 model Product {
   id             String        @id @default(cuid())
-  organizationId String        @default("org_demo")
+  organizationId String
   organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name           String
   nameJa         String?
@@ -243,7 +243,7 @@ enum BuyerPriority {
 /// 바이어 세그먼트 — 이후 발송·회신·전환 데이터 검증의 기준 축
 model BuyerSegment {
   id                 String        @id @default(cuid())
-  organizationId     String        @default("org_demo")
+  organizationId     String
   organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   name               String
   channelType        ChannelType
@@ -261,7 +261,7 @@ model BuyerSegment {
 
 model Buyer {
   id             String        @id @default(cuid())
-  organizationId String        @default("org_demo")
+  organizationId String
   organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   companyName    String
   companyNameJa  String?
