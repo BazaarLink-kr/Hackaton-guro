@@ -5,10 +5,12 @@ import { lastInviteAt, lastLeadAt, saveInvite, saveLead } from "@/lib/leads-stor
 import { isDatabaseConfigured } from "@/lib/prisma";
 import { verifyTurnstile } from "@/lib/turnstile-verify";
 
-export type LeadFormState = { status: "idle" | "done" | "error"; errors: string[] };
+/** fields: 입력 검사에서 걸린 필드 이름 — 단계별 화면이 그 단계로 돌아가는 데 쓴다 */
+export type LeadFormState = { status: "idle" | "done" | "error"; errors: string[]; fields: string[] };
 
-const DONE: LeadFormState = { status: "done", errors: [] };
-const fail = (errors: string[]): LeadFormState => ({ status: "error", errors: [...new Set(errors)] });
+const DONE: LeadFormState = { status: "done", errors: [], fields: [] };
+const fail = (errors: string[], fields: string[] = []): LeadFormState => ({ status: "error", errors: [...new Set(errors)], fields: [...new Set(fields)] });
+const issueFields = (issues: { path: PropertyKey[] }[]) => issues.map((i) => String(i.path[0] ?? ""));
 const str = (fd: FormData, k: string) => {
   const v = fd.get(k);
   return typeof v === "string" ? v : undefined;
@@ -32,7 +34,7 @@ export async function submitInviteRequest(_: LeadFormState, fd: FormData): Promi
     message: str(fd, "message"),
     consent: str(fd, "consent"),
   });
-  if (!parsed.success) return fail(parsed.error.issues.map((i) => inviteFieldErrorKo(String(i.path[0] ?? ""))));
+  if (!parsed.success) return fail(parsed.error.issues.map((i) => inviteFieldErrorKo(String(i.path[0] ?? ""))), issueFields(parsed.error.issues));
 
   const now = new Date();
   try {
@@ -61,7 +63,7 @@ export async function submitBuyerLead(_: LeadFormState, fd: FormData): Promise<L
     consentMail: str(fd, "consentMail"),
     consentShare: str(fd, "consentShare"),
   });
-  if (!parsed.success) return fail(parsed.error.issues.map((i) => leadFieldErrorJa(String(i.path[0] ?? ""))));
+  if (!parsed.success) return fail(parsed.error.issues.map((i) => leadFieldErrorJa(String(i.path[0] ?? ""))), issueFields(parsed.error.issues));
 
   const now = new Date();
   try {

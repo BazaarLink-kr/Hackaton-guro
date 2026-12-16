@@ -11,7 +11,7 @@ import { CHANNEL_LABEL_JA } from "@/lib/domain/leads";
 import { CHANNEL_TYPES } from "@/lib/domain/outreach";
 import { CATEGORY_OPTIONS } from "@/lib/domain/types";
 
-const initial: LeadFormState = { status: "idle", errors: [] };
+const initial: LeadFormState = { status: "idle", errors: [], fields: [] };
 
 /** 바이어 담당자 등록 (일본어) */
 export function BuyerLeadForm() {

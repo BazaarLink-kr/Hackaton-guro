@@ -122,3 +122,24 @@ export function planConnection(args: { alreadyLinked: boolean; existingBuyerId: 
   if (args.existingBuyerId) return { kind: "link-existing", buyerId: args.existingBuyerId };
   return { kind: "create" };
 }
+
+/** 단계별 등록 화면의 단계. fields 는 폼 입력 이름(= 스키마 필드) */
+export type WizardStep = { id: string; title: string; fields: readonly string[] };
+
+export const BUYER_STEPS: readonly WizardStep[] = [
+  { id: "company", title: "会社情報", fields: ["companyName", "channelType"] },
+  { id: "contact", title: "ご担当者", fields: ["contactName", "email", "phone"] },
+  { id: "interest", title: "ご関心", fields: ["categories", "conditionNote"] },
+  { id: "confirm", title: "確認・送信", fields: ["consentMail", "consentShare"] },
+];
+
+export const INVITE_STEPS: readonly WizardStep[] = [
+  { id: "company", title: "회사 정보", fields: ["companyName", "sellerKind"] },
+  { id: "contact", title: "담당자", fields: ["contactName", "email", "phone"] },
+  { id: "confirm", title: "확인·요청", fields: ["message", "consent"] },
+];
+
+/** 오류 필드가 들어 있는 첫 단계 index. 없으면 -1 */
+export function firstStepWithField(steps: readonly WizardStep[], fields: readonly string[]): number {
+  return steps.findIndex((s) => s.fields.some((f) => fields.includes(f)));
+}

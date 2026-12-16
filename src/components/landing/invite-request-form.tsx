@@ -8,7 +8,7 @@ import { Consent, DoneMessage, Field, Honeypot, TextArea } from "@/components/la
 import { Turnstile, useCaptcha } from "@/components/turnstile";
 import { SELLER_KINDS, SELLER_KIND_LABEL } from "@/lib/domain/access";
 
-const initial: LeadFormState = { status: "idle", errors: [] };
+const initial: LeadFormState = { status: "idle", errors: [], fields: [] };
 
 /** 판매자 초대 코드 요청 (한국어) */
 export function InviteRequestForm() {
