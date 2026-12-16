@@ -50,6 +50,7 @@ model Organization {
   products   Product[]
   buyers     Buyer[]
   segments   BuyerSegment[]
+  leadLinks  BuyerLeadLink[]
 }
 
 /// Supabase Auth 사용자와 1:1 (id = auth.users.id)
@@ -275,6 +276,7 @@ model Buyer {
   segmentId      String
   segment        BuyerSegment  @relation(fields: [segmentId], references: [id])
   outreaches     OutreachLog[]
+  leadLinks      BuyerLeadLink[]
   contactName    String?
   email          String?
   website        String?
@@ -417,4 +419,75 @@ model PaymentRecord {
   receivedAt DateTime @db.Date
   note       String?
   createdAt  DateTime @default(now())
+}
+
+// ───────────────────────── 서비스 안내 접수 (플랫폼 데이터, 운영자만 열람) ─────────────────────────
+
+enum InviteStatus {
+  NEW // 신규
+  INVITED // 초대함
+  DECLINED // 보류
+}
+
+enum LeadStatus {
+  NEW // 신규
+  CONNECTED // 판매자에 연결함
+  CLOSED // 종료
+}
+
+/// 판매자 초대 코드 요청 (안내 페이지)
+model InviteRequest {
+  id          String       @id @default(cuid())
+  companyName String
+  contactName String
+  email       String
+  phone       String?
+  sellerKind  SellerKind
+  message     String?
+  consentAt   DateTime // 수집·이용 동의 시각
+  status      InviteStatus @default(NEW)
+  adminNote   String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+}
+
+/// 바이어 담당자 등록 (안내 페이지). 운영자가 맞는 판매자 회사의 바이어 목록으로 연결한다
+model BuyerLead {
+  id             String          @id @default(cuid())
+  companyName    String
+  contactName    String
+  email          String
+  phone          String?
+  channelType    ChannelType // 업태
+  categories     String[] // 관심 카테고리 (제품 카테고리 값)
+  conditionNote  String? // 희망 조건
+  consentMailAt  DateTime // 제안 메일 수신 동의 시각
+  consentShareAt DateTime // 판매자 제공 동의 시각
+  consentVersion String // 동의 문구 버전
+  locale         String          @default("ja")
+  status         LeadStatus      @default(NEW)
+  adminNote      String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  links          BuyerLeadLink[]
+
+  @@index([email, createdAt])
+  @@index([status, createdAt])
+}
+
+/// 바이어 접수 → 판매자 회사 바이어 연결 기록
+model BuyerLeadLink {
+  leadId         String
+  lead           BuyerLead    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  buyerId        String
+  buyer          Buyer        @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@id([leadId, organizationId])
+  @@index([buyerId])
 }
