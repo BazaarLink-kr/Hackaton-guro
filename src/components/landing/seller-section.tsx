@@ -1,5 +1,15 @@
 import Link from "next/link";
 import { BarChart3, Handshake, PackageCheck, ReceiptText } from "lucide-react";
+import { Screen, btnPrimary, btnSecondary, cardCls } from "@/components/landing/screen";
+import type { DockItem } from "@/components/landing/section-dock";
+
+export const SELLER_DOCK: DockItem[] = [
+  { id: "intro", label: "소개" },
+  { id: "features", label: "기능" },
+  { id: "flow", label: "흐름" },
+  { id: "pricing", label: "요금" },
+  { id: "start", label: "시작하기" },
+];
 
 const STAGES = [
   {
@@ -36,41 +46,50 @@ const PRICING = [
   { title: "물류·통관·성분분석 등은 실비 청구", desc: "필요한 부대 업무는 실제 든 비용만 청구합니다." },
 ];
 
-/** 판매자(한국 제조사·브랜드사)용 안내 */
+function StartButtons() {
+  return (
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+      <Link href="/login" className={btnSecondary}>
+        데모로 둘러보기
+      </Link>
+      <Link href="/signup" className={btnPrimary}>
+        회원가입
+      </Link>
+    </div>
+  );
+}
+
+/** 판매자(한국 제조사·브랜드사)용 안내 — 한 화면에 한 주제 */
 export function SellerSection() {
   return (
-    <div className="flex flex-col gap-14 break-keep">
-      <section className="flex flex-col gap-5 pt-6 text-center sm:pt-10">
-        <p className="text-sm font-medium text-violet-700 dark:text-violet-300">한국 화장품 제조사·브랜드사를 위한</p>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          K-뷰티 일본 수출을
-          <br className="sm:hidden" /> 단계별로 관리하세요
-        </h1>
-        <p className="mx-auto max-w-xl text-zinc-600 dark:text-zinc-400">
-          제품의 일본 시장성 점검부터 일본어 제안서, 바이어 제안 기록, 견적·발주·입금까지 한곳에서 이어서 관리합니다.
-        </p>
-        <div className="flex flex-col justify-center gap-2 sm:flex-row">
-          <Link href="/login" className="rounded-lg border border-zinc-300 bg-white px-5 py-3 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800">
-            데모로 둘러보기
-          </Link>
-          <Link href="/welcome/request" className="rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
-            초대 코드 요청
-          </Link>
-        </div>
+    <div className="break-keep">
+      <Screen
+        id="intro"
+        hero
+        center
+        eyebrow="한국 화장품 제조사·브랜드사를 위한"
+        title={
+          <>
+            K-뷰티 일본 수출을
+            <br /> 단계별로 관리하세요
+          </>
+        }
+        desc="제품의 일본 시장성 점검부터 일본어 제안서, 바이어 제안 기록, 견적·발주·입금까지 한곳에서 이어서 관리합니다."
+      >
+        <StartButtons />
         <p className="text-xs text-zinc-500">데모는 로그인 화면의 &lsquo;데모로 둘러보기&rsquo;로 들어가며, 보기 전용입니다.</p>
-      </section>
+      </Screen>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold tracking-tight">제공하는 기능</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <Screen id="features" eyebrow="02 기능" title="수출 단계마다 필요한 일을 한곳에서" desc="제품 준비부터 성과 확인까지, 단계별 메뉴로 이어집니다.">
+        <div className="grid gap-4 sm:grid-cols-2">
           {STAGES.map((s) => (
-            <div key={s.step} className="rounded-2xl border border-zinc-200 bg-panel p-5 dark:border-zinc-800">
-              <div className="mb-3 flex items-center gap-2">
-                <span className="flex size-6 items-center justify-center rounded-full bg-violet-600 text-xs font-semibold text-white">{s.step}</span>
-                <s.icon className="size-4 text-zinc-500" aria-hidden />
-                <h3 className="font-semibold">{s.title}</h3>
+            <div key={s.step} className={cardCls}>
+              <div className="mb-4 flex items-center gap-2.5">
+                <span className="flex size-7 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white">{s.step}</span>
+                <s.icon className="size-5 text-zinc-500" aria-hidden />
+                <h3 className="text-lg font-semibold">{s.title}</h3>
               </div>
-              <ul className="flex flex-col gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+              <ul className="flex flex-col gap-2 text-[15px] text-zinc-600 dark:text-zinc-400">
                 {s.items.map((i) => (
                   <li key={i}>・{i}</li>
                 ))}
@@ -78,61 +97,50 @@ export function SellerSection() {
             </div>
           ))}
         </div>
-      </section>
+      </Screen>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold tracking-tight">이용 흐름</h2>
-        <ol className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <Screen id="flow" eyebrow="03 흐름" title="등록에서 성과 확인까지 6단계" desc="앞 단계에서 입력한 내용이 다음 단계로 이어집니다.">
+        <ol className="grid gap-3 sm:grid-cols-3">
           {FLOW.map((f, i) => (
-            <li key={f} className="flex items-center gap-2 text-sm">
-              <span className="rounded-full border border-zinc-300 px-3 py-1.5 dark:border-zinc-700">
-                <span className="mr-1.5 text-xs text-zinc-500">{i + 1}</span>
-                {f}
-              </span>
-              {i < FLOW.length - 1 && (
-                <span className="hidden text-zinc-400 sm:inline" aria-hidden>
-                  →
-                </span>
-              )}
+            <li key={f} className={`${cardCls} flex items-center gap-4`}>
+              <span className="text-2xl font-bold text-violet-600 tabular-nums dark:text-violet-400">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-semibold">{f}</span>
             </li>
           ))}
         </ol>
-      </section>
+      </Screen>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold tracking-tight">이용요금</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+      <Screen id="pricing" eyebrow="04 요금" title="기본 이용은 무료입니다" desc="요금은 판매자에게만 적용되며, 바이어는 이용료가 없습니다.">
+        <div className="grid gap-4 sm:grid-cols-3">
           {PRICING.map((p) => (
-            <div key={p.title} className="rounded-2xl border border-zinc-200 bg-panel p-5 dark:border-zinc-800">
-              <h3 className="font-semibold">{p.title}</h3>
-              <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">{p.desc}</p>
+            <div key={p.title} className={cardCls}>
+              <h3 className="text-lg font-semibold">{p.title}</h3>
+              <p className="mt-2 text-[15px] text-zinc-600 dark:text-zinc-400">{p.desc}</p>
             </div>
           ))}
         </div>
-        <p className="text-xs text-zinc-500">요금은 판매자에게만 적용되며, 바이어는 이용료가 없습니다.</p>
-      </section>
+      </Screen>
 
-      <section id="invite" className="flex scroll-mt-20 flex-col gap-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight">초대 코드 요청</h2>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            지금은 초대받은 판매자만 가입할 수 있습니다. 아래 정보를 남겨 주시면 확인 후 이메일로 초대 코드를 보내 드립니다.
+      <Screen
+        id="start"
+        center
+        eyebrow="05 시작하기"
+        title="데모로 먼저 둘러보세요"
+        desc="데모는 보기 전용으로 모든 메뉴를 살펴볼 수 있습니다. 지금은 초대받은 판매자만 가입할 수 있습니다."
+      >
+        <StartButtons />
+        <div className="flex flex-col items-center gap-2 text-sm">
+          <Link href="/welcome/request" className="font-medium text-violet-700 hover:underline dark:text-violet-400">
+            초대 코드가 없나요? 초대 코드 요청 →
+          </Link>
+          <p className="text-zinc-600 dark:text-zinc-400">
+            이미 계정이 있나요?{" "}
+            <Link href="/login" className="font-medium underline">
+              로그인
+            </Link>
           </p>
         </div>
-        <Link href="/welcome/request" className="self-start rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
-          초대 코드 요청하기 →
-        </Link>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          이미 초대 코드가 있으신가요?{" "}
-          <Link href="/signup" className="font-medium underline">
-            회원가입
-          </Link>
-          {" · "}
-          <Link href="/login" className="font-medium underline">
-            로그인
-          </Link>
-        </p>
-      </section>
+      </Screen>
     </div>
   );
 }

@@ -41,3 +41,19 @@ body {
 :lang(ja) {
   font-family: "Pretendard JP Variable", "Pretendard Variable", "Hiragino Sans", "Meiryo", system-ui, sans-serif;
 }
+
+/* 일본어 제목은 문절 단위로 줄바꿈 (지원 브라우저만, 나머지는 기본 동작) */
+:lang(ja) :is(h1, h2, h3) {
+  word-break: auto-phrase;
+}
+
+/* 서비스 안내(/welcome): 화면 단위로 가볍게 맞춰 멈춘다 (스크롤 가로채기 없음) */
+html:has(.landing-snap) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 4rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-snap) {
+    scroll-behavior: smooth;
+  }
+}
