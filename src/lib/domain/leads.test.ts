@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyerLeadSchema, inviteRequestSchema, isRecentDuplicate } from "./leads";
+import { buyerLeadSchema, inviteRequestSchema, inviteFieldErrorKo, isRecentDuplicate, leadFieldErrorJa } from "./leads";
 
 describe("inviteRequestSchema", () => {
   const ok = { companyName: " A사 ", contactName: "홍길동", email: "a@b.co", sellerKind: "BRAND", consent: "on" };
@@ -45,5 +45,21 @@ describe("isRecentDuplicate", () => {
     expect(isRecentDuplicate(new Date("2026-12-16T00:00:00Z"), now)).toBe(true);
     expect(isRecentDuplicate(new Date("2026-12-15T11:59:00Z"), now)).toBe(false);
     expect(isRecentDuplicate(null, now)).toBe(false);
+  });
+});
+
+describe("leadFieldErrorJa", () => {
+  it("maps buyer field paths to Japanese messages", () => {
+    expect(leadFieldErrorJa("companyName")).toBe("「会社名」を確認してください。");
+    expect(leadFieldErrorJa("categories")).toBe("「関心カテゴリ」を1つ以上選んでください。");
+    expect(leadFieldErrorJa("consentShare")).toBe("販売者への提供への同意が必要です。");
+  });
+});
+
+describe("inviteFieldErrorKo", () => {
+  it("maps seller field paths to Korean messages", () => {
+    expect(inviteFieldErrorKo("email")).toBe("이메일 주소를 확인하세요.");
+    expect(inviteFieldErrorKo("consent")).toBe("개인정보 수집·이용에 동의해 주세요.");
+    expect(inviteFieldErrorKo("unknown")).toBe("입력 내용을 확인하세요.");
   });
 });

@@ -76,3 +76,33 @@ export function isRecentDuplicate(lastCreatedAt: Date | null, now: Date, hours =
   if (!lastCreatedAt) return false;
   return now.getTime() - lastCreatedAt.getTime() < hours * 60 * 60 * 1000;
 }
+
+const LEAD_FIELD_JA: Record<string, string> = {
+  companyName: "「会社名」を確認してください。",
+  contactName: "「ご担当者名」を確認してください。",
+  email: "「メールアドレス」を確認してください。",
+  phone: "「電話番号」を確認してください。",
+  channelType: "「業態」を選んでください。",
+  categories: "「関心カテゴリ」を1つ以上選んでください。",
+  conditionNote: "「ご希望の条件」は1000文字以内でご入力ください。",
+  consentMail: "提案メール受信への同意が必要です。",
+  consentShare: "販売者への提供への同意が必要です。",
+};
+/** 바이어 폼 검증 오류(필드 경로) → 일본어 안내 */
+export function leadFieldErrorJa(path: string): string {
+  return LEAD_FIELD_JA[path] ?? "入力内容をご確認ください。";
+}
+
+const INVITE_FIELD_KO: Record<string, string> = {
+  companyName: "회사명을 확인하세요(100자 이내).",
+  contactName: "담당자 이름을 확인하세요(50자 이내).",
+  email: "이메일 주소를 확인하세요.",
+  phone: "연락처를 확인하세요(30자 이내).",
+  sellerKind: "판매자 유형을 선택하세요.",
+  message: "문의 내용은 1000자 이내로 입력하세요.",
+  consent: "개인정보 수집·이용에 동의해 주세요.",
+};
+/** 초대 코드 요청 폼 검증 오류(필드 경로) → 한국어 안내 */
+export function inviteFieldErrorKo(path: string): string {
+  return INVITE_FIELD_KO[path] ?? "입력 내용을 확인하세요.";
+}
