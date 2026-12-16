@@ -15,7 +15,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-panel: var(--panel);
-  --font-sans: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", "Pretendard", "Pretendard JP Variable", "Apple SD Gothic Neo", "Hiragino Sans", "Malgun Gothic", "Meiryo",
+    system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -36,3 +37,7 @@ body {
   font-family: var(--font-sans);
 }
 
+/* 일본어 영역은 Pretendard JP 우선 — 한국어판과 문장부호·가나 폭이 다르다 */
+:lang(ja) {
+  font-family: "Pretendard JP Variable", "Pretendard Variable", "Hiragino Sans", "Meiryo", system-ui, sans-serif;
+}
