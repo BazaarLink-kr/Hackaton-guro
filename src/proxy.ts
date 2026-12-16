@@ -1,8 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { landingRewrite } from "@/lib/domain/access";
 
 /** 로그인 없이 열리는 경로 (접두사 일치) */
 export const PUBLIC_PATHS = [
+  "/welcome",
   "/login",
   "/signup",
   "/forgot-password",
@@ -16,7 +18,9 @@ export const PUBLIC_PATHS = [
 const isPublic = (path: string) => PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**
- * 1) Supabase 세션 쿠키 갱신 (@supabase/ssr 표준 방식)  2) 비로그인 요청을 /login?next=… 으로 보냄.
+ * 1) Supabase 세션 쿠키 갱신 (@supabase/ssr 표준 방식)
+ * 2) 비로그인 첫 주소(/)는 주소를 유지한 채 서비스 안내(/welcome)를 보여 줌
+ * 3) 그 밖의 비로그인 요청은 /login?next=… 으로 보냄.
  * 여기서는 빠른 1차 확인만 한다 — 실제 권한·회사 확인은 각 화면과 server action(src/lib/auth.ts)이 한다.
  */
 export async function proxy(request: NextRequest) {
@@ -44,6 +48,13 @@ export async function proxy(request: NextRequest) {
     signedIn = Boolean(data?.claims?.sub);
   }
 
+  if (landingRewrite(path, signedIn)) {
+    const target = request.nextUrl.clone(); // ?for=buyer 같은 쿼리를 유지
+    target.pathname = "/welcome";
+    const rewritten = NextResponse.rewrite(target);
+    for (const c of response.cookies.getAll()) rewritten.cookies.set(c);
+    return rewritten;
+  }
   if (!signedIn && !isPublic(path)) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";

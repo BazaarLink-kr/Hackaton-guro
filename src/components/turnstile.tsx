@@ -21,7 +21,7 @@ declare global {
  * 보안 확인 위젯. 토큰은 한 번만 쓸 수 있으므로 resetKey(폼의 제출 중 여부)가 바뀌면 새 토큰을 받는다.
  * 토큰은 Supabase Auth 가 검증한다 (Authentication → Attack Protection).
  */
-export function Turnstile({ onToken, resetKey }: { onToken: (token: string) => void; resetKey?: unknown }) {
+export function Turnstile({ onToken, resetKey, language = "ko" }: { onToken: (token: string) => void; resetKey?: unknown; language?: "ko" | "ja" }) {
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -36,7 +36,7 @@ export function Turnstile({ onToken, resetKey }: { onToken: (token: string) => v
     const id = api.render(box.current, {
       sitekey: TURNSTILE_SITE_KEY,
       theme: "auto",
-      language: "ko",
+      language,
       callback: (t: string) => tokenCb.current(t),
       "expired-callback": () => tokenCb.current(""),
       "error-callback": () => tokenCb.current(""),
@@ -46,7 +46,7 @@ export function Turnstile({ onToken, resetKey }: { onToken: (token: string) => v
       api.remove(id);
       widget.current = null;
     };
-  }, [ready]);
+  }, [ready, language]);
 
   const first = useRef(true);
   useEffect(() => {
