@@ -5,9 +5,10 @@ import { useEffect, useRef } from "react";
 
 type Audience = "seller" | "buyer";
 
-const TABS: { audience: Audience; href: string; label: string; lang?: string }[] = [
-  { audience: "seller", href: "/welcome", label: "판매자" },
-  { audience: "buyer", href: "/welcome?for=buyer", label: "バイヤーの方", lang: "ja" },
+// 바이어 안내는 화면 전체를 일본어로 — 판매자 탭 이름도 일본어로 보인다
+const TABS: { audience: Audience; href: string; label: Record<Audience, string>; lang?: Record<Audience, string> }[] = [
+  { audience: "seller", href: "/welcome", label: { seller: "판매자", buyer: "販売者の方" }, lang: { seller: "ko", buyer: "ja" } },
+  { audience: "buyer", href: "/welcome?for=buyer", label: { seller: "バイヤーの方", buyer: "バイヤーの方" }, lang: { seller: "ja", buyer: "ja" } },
 ];
 
 /**
@@ -26,14 +27,14 @@ export function AudienceTabs({ audience }: { audience: Audience }) {
   }, [audience]);
 
   return (
-    <nav aria-label="대상 선택" className="flex rounded-lg bg-zinc-100 p-1 text-sm dark:bg-zinc-900">
+    <nav aria-label={audience === "buyer" ? "対象の選択" : "대상 선택"} className="flex rounded-lg bg-zinc-100 p-1 text-sm dark:bg-zinc-900">
       {TABS.map((t) => {
         const active = t.audience === audience;
         return (
           <Link
             key={t.audience}
             href={t.href}
-            lang={t.lang}
+            lang={t.lang?.[audience]}
             scroll={false}
             aria-current={active ? "page" : undefined}
             onClick={(e) => {
@@ -43,7 +44,7 @@ export function AudienceTabs({ audience }: { audience: Audience }) {
             }}
             className={`rounded-md px-3 py-1.5 font-medium whitespace-nowrap ${active ? "bg-white shadow-sm dark:bg-zinc-800" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
           >
-            {t.label}
+            {t.label[audience]}
           </Link>
         );
       })}

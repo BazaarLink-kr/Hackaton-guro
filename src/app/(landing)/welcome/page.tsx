@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AudienceTabs } from "@/components/landing/audience-tabs";
 import { BUYER_DOCK, BuyerSection } from "@/components/landing/buyer-section";
+import { LandingFooter } from "@/components/landing/landing-footer";
 import { SectionDock } from "@/components/landing/section-dock";
 import { SELLER_DOCK, SellerSection } from "@/components/landing/seller-section";
 import { getAuthUser } from "@/lib/auth";
@@ -36,14 +37,14 @@ async function Content({ searchParams }: Pick<PageProps<"/welcome">, "searchPara
 function Shell({ audience }: { audience: Audience }) {
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 border-b border-zinc-200 bg-white/85 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/85">
+      <header lang={audience === "buyer" ? "ja" : undefined} className="sticky top-0 z-30 h-16 border-b border-zinc-200 bg-white/85 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/85">
         {/* 탭은 오른쪽 버튼 폭과 관계없이 같은 자리: md 이상은 가운데(양옆 같은 폭), 그 아래는 로고 옆 */}
         <div className="mx-auto flex h-full max-w-6xl items-center gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link href={audience === "buyer" ? "/?for=buyer" : "/"} className="flex shrink-0 items-center gap-2 justify-self-start">
             <Image src="/logo.png" alt="" width={32} height={32} priority className="size-8 rounded-full" />
             <span className="hidden flex-col leading-tight lg:flex">
               <span className="font-semibold tracking-tight">BazaarLink</span>
-              <span className="text-[11px] tracking-tight text-zinc-500">K-뷰티 일본 수출 AGENT</span>
+              <span className="text-[11px] tracking-tight text-zinc-500">{audience === "buyer" ? "韓国コスメ 日本向けご提案" : "K-뷰티 일본 수출 AGENT"}</span>
             </span>
           </Link>
           <AudienceTabs audience={audience} />
@@ -55,24 +56,11 @@ function Shell({ audience }: { audience: Audience }) {
         </div>
       </header>
       <main className="landing-snap mx-auto max-w-5xl px-4">{audience === "buyer" ? <BuyerSection /> : <SellerSection />}</main>
-      {audience === "buyer" ? <SectionDock items={BUYER_DOCK} label="ページ内メニュー" /> : <SectionDock items={SELLER_DOCK} label="화면 이동" />}
-      <footer className="border-t border-zinc-200 pt-6 pb-24 text-center text-xs text-zinc-500 dark:border-zinc-800">
-        <Link href="/privacy" className="hover:underline">
-          개인정보처리방침
-        </Link>
-        {" · "}
-        <Link href="/terms" className="hover:underline">
-          이용약관
-        </Link>
-        {" · "}
-        <Link href="/privacy#ja" lang="ja" className="hover:underline">
-          個人情報の取り扱い
-        </Link>
-      </footer>
+      {audience === "buyer" ? <SectionDock items={BUYER_DOCK} label="ページ内メニュー" topLabel="ページの先頭へ" /> : <SectionDock items={SELLER_DOCK} label="화면 이동" topLabel="맨 위로" />}
+      <LandingFooter audience={audience} />
     </>
   );
 }
-
 
 /** 상단 오른쪽 버튼 — 로그인 상태면 홈으로. 판매자: 데모·로그인·회원가입, 바이어: 담당자 등록 */
 async function HeaderActions({ audience }: { audience: Audience }) {
