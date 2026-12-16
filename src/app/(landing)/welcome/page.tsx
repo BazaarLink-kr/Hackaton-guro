@@ -36,8 +36,9 @@ function Shell({ audience }: { audience: Audience }) {
   return (
     <>
       <header className="sticky top-0 z-30 h-16 border-b border-zinc-200 bg-white/85 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/85">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-4">
-          <Link href="/" className="flex shrink-0 items-center gap-2">
+        {/* 탭은 오른쪽 버튼 폭과 관계없이 같은 자리: md 이상은 가운데(양옆 같은 폭), 그 아래는 로고 옆 */}
+        <div className="mx-auto flex h-full max-w-6xl items-center gap-2 px-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <Link href={audience === "buyer" ? "/?for=buyer" : "/"} className="flex shrink-0 items-center gap-2 justify-self-start">
             <Image src="/logo.png" alt="" width={32} height={32} priority className="size-8 rounded-full" />
             <span className="hidden flex-col leading-tight lg:flex">
               <span className="font-semibold tracking-tight">BazaarLink</span>
@@ -52,9 +53,11 @@ function Shell({ audience }: { audience: Audience }) {
               バイヤーの方
             </AudienceTab>
           </nav>
-          <Suspense fallback={<span className="w-24" />}>
-            <HeaderActions audience={audience} />
-          </Suspense>
+          <div className="ml-auto flex justify-end">
+            <Suspense fallback={null}>
+              <HeaderActions audience={audience} />
+            </Suspense>
+          </div>
         </div>
       </header>
       <main className="landing-snap mx-auto max-w-5xl px-4">{audience === "buyer" ? <BuyerSection /> : <SellerSection />}</main>
