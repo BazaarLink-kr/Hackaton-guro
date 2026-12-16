@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BarChart3, Handshake, PackageCheck, ReceiptText } from "lucide-react";
-import { InviteRequestForm } from "@/components/landing/invite-request-form";
 
 const STAGES = [
   {
@@ -54,9 +53,9 @@ export function SellerSection() {
           <Link href="/login" className="rounded-lg border border-zinc-300 bg-white px-5 py-3 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800">
             데모로 둘러보기
           </Link>
-          <a href="#invite" className="rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+          <Link href="/welcome/request" className="rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
             초대 코드 요청
-          </a>
+          </Link>
         </div>
         <p className="text-xs text-zinc-500">데모는 로그인 화면의 &lsquo;데모로 둘러보기&rsquo;로 들어가며, 보기 전용입니다.</p>
       </section>
@@ -120,9 +119,9 @@ export function SellerSection() {
             지금은 초대받은 판매자만 가입할 수 있습니다. 아래 정보를 남겨 주시면 확인 후 이메일로 초대 코드를 보내 드립니다.
           </p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-panel p-5 sm:p-6 dark:border-zinc-800">
-          <InviteRequestForm />
-        </div>
+        <Link href="/welcome/request" className="self-start rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+          초대 코드 요청하기 →
+        </Link>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           이미 초대 코드가 있으신가요?{" "}
           <Link href="/signup" className="font-medium underline">

@@ -1,78 +1,108 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { submitBuyerLead, type LeadFormState } from "@/app/(landing)/welcome/actions";
-import { ErrorList, primaryBtnCls } from "@/components/form-parts";
-import { inputCls } from "@/components/input-styles";
-import { Consent, DoneMessage, Field, Honeypot, TextArea } from "@/components/landing/lead-form-parts";
-import { Turnstile, useCaptcha } from "@/components/turnstile";
-import { CHANNEL_LABEL_JA } from "@/lib/domain/leads";
-import { CHANNEL_TYPES } from "@/lib/domain/outreach";
+import { submitBuyerLead } from "@/app/(landing)/welcome/actions";
+import { ChoiceCard, Consent, DoneMessage, Field, TextArea } from "@/components/landing/lead-form-parts";
+import { StepHeading, StepWizard, Summary, type WizardValues } from "@/components/landing/step-wizard";
+import { BUYER_STEPS, CHANNEL_LABEL_JA } from "@/lib/domain/leads";
+import { CHANNEL_TYPES, type ChannelType } from "@/lib/domain/outreach";
 import { CATEGORY_OPTIONS } from "@/lib/domain/types";
 
-const initial: LeadFormState = { status: "idle", errors: [], fields: [] };
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+const many = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? [v] : []);
 
-/** 바이어 담당자 등록 (일본어) */
+/** 바이어 담당자 등록 — 4단계 (일본어) */
 export function BuyerLeadForm() {
-  const [state, action, pending] = useActionState(submitBuyerLead, initial);
-  const cap = useCaptcha();
-
-  if (state.status === "done") {
-    return <DoneMessage>ご登録ありがとうございます。BazaarLink より、ご入力のメールアドレスへご連絡いたします。</DoneMessage>;
-  }
   return (
-    <form action={action} className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="会社名" name="companyName" required maxLength={200} autoComplete="organization" />
-        <Field label="ご担当者名" name="contactName" required maxLength={100} autoComplete="name" />
-        <Field label="メールアドレス" name="email" type="email" required maxLength={200} autoComplete="email" hint="ご提案メールの送付先" />
-        <Field label="電話番号" name="phone" maxLength={30} autoComplete="tel" />
-      </div>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">
-          業態<span className="text-violet-600"> *</span>
-        </span>
-        <select name="channelType" required defaultValue="" className={inputCls}>
-          <option value="" disabled>
-            選択してください
-          </option>
-          {CHANNEL_TYPES.map((c) => (
-            <option key={c} value={c}>
-              {CHANNEL_LABEL_JA[c]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <fieldset className="flex flex-col gap-1 text-sm">
-        <legend className="mb-1 font-medium">
-          関心カテゴリ<span className="text-violet-600"> *</span>
-          <span className="ml-1 text-xs font-normal text-zinc-500">（複数選択可）</span>
-        </legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-          {CATEGORY_OPTIONS.map((c) => (
-            <label key={c.value} className="flex items-center gap-1.5">
-              <input type="checkbox" name="categories" value={c.value} />
-              {c.ja}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <TextArea label="ご希望の条件など" name="conditionNote" maxLength={1000} placeholder="価格帯、ロット、納期、取り扱い中のブランドなど" />
-      <Consent name="consentMail">BazaarLink および BazaarLink が紹介する韓国の販売者から、商品提案メールを受け取ることに同意します。</Consent>
-      <Consent name="consentShare">
-        入力した情報を、BazaarLink が紹介する韓国の販売者へ提供することに同意します。{" "}
-        <Link href="/privacy#ja" className="text-zinc-500 underline">
-          個人情報の取り扱い
-        </Link>
-      </Consent>
-      <Honeypot />
-      <input type="hidden" name="captchaToken" value={cap.token} />
-      <Turnstile onToken={cap.setToken} resetKey={pending} language="ja" />
-      <ErrorList errors={state.errors} />
-      <button type="submit" disabled={pending || cap.waiting} className={primaryBtnCls}>
-        {pending ? "送信中..." : "提案を受け取る"}
-      </button>
-    </form>
+    <StepWizard
+      lang="ja"
+      steps={BUYER_STEPS}
+      action={submitBuyerLead}
+      guideHref="/welcome?for=buyer"
+      labels={{
+        back: "戻る",
+        next: "次へ",
+        submit: "提案を受け取る",
+        submitting: "送信中...",
+        backToGuide: "ご案内に戻る",
+        progress: (c, t) => `ステップ ${c} / ${t}`,
+      }}
+      validateStep={(id, form) =>
+        id === "interest" && new FormData(form).getAll("categories").length === 0 ? "関心カテゴリを1つ以上選んでください。" : null
+      }
+      renderStep={(id, values) => <BuyerStep id={id} values={values} />}
+      done={<DoneMessage>ご登録ありがとうございます。BazaarLink より、ご入力のメールアドレスへご連絡いたします。</DoneMessage>}
+    />
   );
+}
+
+function BuyerStep({ id, values }: { id: string; values: WizardValues }) {
+  switch (id) {
+    case "company":
+      return (
+        <>
+          <StepHeading title="会社について教えてください" desc="ご関心に合う韓国の販売者をご紹介するために使います。" />
+          <Field label="会社名" name="companyName" required maxLength={200} autoComplete="organization" />
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">
+              業態<span className="text-violet-600"> *</span>
+            </legend>
+            {CHANNEL_TYPES.map((c) => (
+              <ChoiceCard key={c} type="radio" name="channelType" value={c} label={CHANNEL_LABEL_JA[c]} required />
+            ))}
+          </fieldset>
+        </>
+      );
+    case "contact":
+      return (
+        <>
+          <StepHeading title="ご担当者様の連絡先" desc="ご提案メールはこちらのアドレスへお送りします。" />
+          <Field label="ご担当者名" name="contactName" required maxLength={100} autoComplete="name" />
+          <Field label="メールアドレス" name="email" type="email" required maxLength={200} autoComplete="email" />
+          <Field label="電話番号（任意）" name="phone" type="tel" maxLength={30} autoComplete="tel" />
+        </>
+      );
+    case "interest":
+      return (
+        <>
+          <StepHeading title="ご関心のカテゴリを選んでください" desc="複数選択できます。ご希望の条件があればあわせてご記入ください。" />
+          <fieldset className="grid gap-2 sm:grid-cols-2">
+            <legend className="sr-only">関心カテゴリ</legend>
+            {CATEGORY_OPTIONS.map((c) => (
+              <ChoiceCard key={c.value} type="checkbox" name="categories" value={c.value} label={c.ja} />
+            ))}
+          </fieldset>
+          <TextArea label="ご希望の条件など（任意）" name="conditionNote" maxLength={1000} placeholder="価格帯、ロット、納期、取り扱い中のブランドなど" />
+        </>
+      );
+    default: {
+      const channel = one(values.channelType) as ChannelType;
+      const cats = many(values.categories).map((v) => CATEGORY_OPTIONS.find((o) => o.value === v)?.ja ?? v);
+      return (
+        <>
+          <StepHeading title="内容をご確認ください" desc="修正する場合は「戻る」で前のステップに戻れます。" />
+          <Summary
+            rows={[
+              ["会社名", one(values.companyName)],
+              ["業態", CHANNEL_LABEL_JA[channel] ?? ""],
+              ["ご担当者名", one(values.contactName)],
+              ["メールアドレス", one(values.email)],
+              ["電話番号", one(values.phone)],
+              ["関心カテゴリ", cats.join("、")],
+              ["ご希望の条件", one(values.conditionNote)],
+            ]}
+          />
+          <div className="flex flex-col gap-3">
+            <Consent name="consentMail">BazaarLink および BazaarLink が紹介する韓国の販売者から、商品提案メールを受け取ることに同意します。</Consent>
+            <Consent name="consentShare">
+              入力した情報を、BazaarLink が紹介する韓国の販売者へ提供することに同意します。{" "}
+              <Link href="/privacy#ja" target="_blank" className="text-zinc-500 underline">
+                個人情報の取り扱い
+              </Link>
+            </Consent>
+          </div>
+        </>
+      );
+    }
+  }
 }

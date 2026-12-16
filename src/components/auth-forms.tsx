@@ -188,6 +188,11 @@ export function SignupForm({ inviteRequired }: { inviteRequired: boolean }) {
           로그인
         </Link>
       </p>
+      {inviteRequired && (
+        <Link href="/welcome/request" className="text-center text-sm text-violet-700 hover:underline dark:text-violet-400">
+          초대 코드가 없나요? 초대 코드 요청 →
+        </Link>
+      )}
     </div>
   );
 }
@@ -236,6 +241,11 @@ export function OnboardingForm({ inviteRequired }: { inviteRequired: boolean }) 
       <button type="submit" disabled={pending} className={primaryBtnCls}>
         시작하기
       </button>
+      {inviteRequired && (
+        <Link href="/welcome/request" className="text-center text-sm text-violet-700 hover:underline dark:text-violet-400">
+          초대 코드가 없나요? 초대 코드 요청 →
+        </Link>
+      )}
     </form>
   );
 }

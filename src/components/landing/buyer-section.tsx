@@ -1,5 +1,5 @@
 import { FileText, Mail, MessagesSquare, UserPlus } from "lucide-react";
-import { BuyerLeadForm } from "@/components/landing/buyer-lead-form";
+import Link from "next/link";
 
 const CAN_DO = [
   {
@@ -34,9 +34,9 @@ export function BuyerSection() {
           ご担当者様の情報とご関心のカテゴリをご登録いただくと、BazaarLink が条件に合う韓国の販売者をご紹介し、商品提案をお届けします。
         </p>
         <div className="flex justify-center">
-          <a href="#lead" className="rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+          <Link href="/welcome/register" className="rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
             担当者を登録する
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -66,9 +66,9 @@ export function BuyerSection() {
           <h2 className="text-xl font-semibold tracking-tight">ご担当者の登録</h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">ご登録内容は BazaarLink が確認し、条件に合う販売者をご紹介する際に使用します。</p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-panel p-5 sm:p-6 dark:border-zinc-800">
-          <BuyerLeadForm />
-        </div>
+        <Link href="/welcome/register" className="self-start rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+          ご担当者を登録する →
+        </Link>
       </section>
 
       <section className="rounded-2xl border border-dashed border-zinc-300 p-5 dark:border-zinc-700">
