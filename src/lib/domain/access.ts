@@ -102,3 +102,8 @@ export function safeNextPath(next: string | null | undefined): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || CONTROL_CHARS.test(next)) return "/";
   return next;
 }
+
+/** 비로그인 방문자가 첫 주소(/)로 오면 주소는 그대로 두고 서비스 안내(/welcome)를 보여 준다 */
+export function landingRewrite(path: string, signedIn: boolean): boolean {
+  return !signedIn && path === "/";
+}

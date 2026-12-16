@@ -7,11 +7,21 @@ import {
   inviteConfigFromEnv,
   inviteError,
   isDemoEmail,
+  landingRewrite,
   planMembership,
   safeNextPath,
   signupSchema,
   writeBlockReason,
 } from "./access";
+
+describe("landingRewrite", () => {
+  it("serves the landing only to signed-out visitors of /", () => {
+    expect(landingRewrite("/", false)).toBe(true);
+    expect(landingRewrite("/", true)).toBe(false);
+    expect(landingRewrite("/products", false)).toBe(false);
+    expect(landingRewrite("/welcome", false)).toBe(false);
+  });
+});
 
 describe("inviteCodeMatches", () => {
   it("accepts the configured code, ignoring surrounding spaces", () => {
