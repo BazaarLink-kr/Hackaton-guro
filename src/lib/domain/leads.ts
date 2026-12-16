@@ -10,6 +10,8 @@ export const INVITE_STATUSES = ["NEW", "INVITED", "DECLINED"] as const;
 export const LEAD_STATUSES = ["NEW", "CONNECTED", "CLOSED"] as const;
 export type InviteStatusValue = (typeof INVITE_STATUSES)[number];
 export type LeadStatusValue = (typeof LEAD_STATUSES)[number];
+export const INVITE_STATUS_LABEL: Record<InviteStatusValue, string> = { NEW: "신규", INVITED: "초대함", DECLINED: "보류" };
+export const LEAD_STATUS_LABEL: Record<LeadStatusValue, string> = { NEW: "신규", CONNECTED: "연결됨", CLOSED: "종료" };
 
 /** 바이어 업태(= 기존 채널 유형) 일본어 라벨 */
 export const CHANNEL_LABEL_JA: Record<ChannelType, string> = {
@@ -105,4 +107,18 @@ const INVITE_FIELD_KO: Record<string, string> = {
 /** 초대 코드 요청 폼 검증 오류(필드 경로) → 한국어 안내 */
 export function inviteFieldErrorKo(path: string): string {
   return INVITE_FIELD_KO[path] ?? "입력 내용을 확인하세요.";
+}
+
+export type ConnectionPlan =
+  | { kind: "reject"; reason: string }
+  | { kind: "noop" }
+  | { kind: "link-existing"; buyerId: string }
+  | { kind: "create" };
+
+/** 바이어 접수를 판매자 회사에 연결할 때 할 일을 정한다. 동의 → 중복 연결 → 같은 회사명 바이어 순으로 본다. */
+export function planConnection(args: { alreadyLinked: boolean; existingBuyerId: string | null; consentShare: boolean }): ConnectionPlan {
+  if (!args.consentShare) return { kind: "reject", reason: "판매자 제공 동의가 없는 접수입니다." };
+  if (args.alreadyLinked) return { kind: "noop" };
+  if (args.existingBuyerId) return { kind: "link-existing", buyerId: args.existingBuyerId };
+  return { kind: "create" };
 }

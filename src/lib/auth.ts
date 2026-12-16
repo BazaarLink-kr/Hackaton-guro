@@ -2,7 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient, isAuthConfigured } from "@/lib/supabase/server";
-import { inviteConfigFromEnv, isDemoEmail, planMembership, writeBlockReason, type SessionContext, type SignupMeta } from "@/lib/domain/access";
+import { NOT_FOUND_MESSAGE, inviteConfigFromEnv, isDemoEmail, planMembership, writeBlockReason, type SessionContext, type SignupMeta } from "@/lib/domain/access";
 
 export type AuthUser = { id: string; email: string; meta: SignupMeta };
 
@@ -80,5 +80,12 @@ export async function requireWritable(): Promise<{ ok: true; ctx: SessionContext
   const ctx = await getSessionContext();
   const blocked = writeBlockReason(ctx);
   if (blocked) return { ok: false, errors: [blocked] };
+  return { ok: true, ctx };
+}
+
+/** 운영자 전용 server action 첫 줄: 플랫폼 관리자가 아니면 거부한다 (화면은 notFound() 처리) */
+export async function requireAdmin(): Promise<{ ok: true; ctx: SessionContext } | { ok: false; errors: string[] }> {
+  const ctx = await getSessionContext();
+  if (!ctx.isAdmin) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
   return { ok: true, ctx };
 }

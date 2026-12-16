@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyerLeadSchema, inviteRequestSchema, inviteFieldErrorKo, isRecentDuplicate, leadFieldErrorJa } from "./leads";
+import { buyerLeadSchema, inviteRequestSchema, inviteFieldErrorKo, isRecentDuplicate, leadFieldErrorJa, planConnection } from "./leads";
 
 describe("inviteRequestSchema", () => {
   const ok = { companyName: " A사 ", contactName: "홍길동", email: "a@b.co", sellerKind: "BRAND", consent: "on" };
@@ -62,4 +62,15 @@ describe("inviteFieldErrorKo", () => {
     expect(inviteFieldErrorKo("consent")).toBe("개인정보 수집·이용에 동의해 주세요.");
     expect(inviteFieldErrorKo("unknown")).toBe("입력 내용을 확인하세요.");
   });
+});
+
+describe("planConnection", () => {
+  it("rejects without share consent", () =>
+    expect(planConnection({ alreadyLinked: false, existingBuyerId: null, consentShare: false })).toEqual({ kind: "reject", reason: "판매자 제공 동의가 없는 접수입니다." }));
+  it("is a no-op when already linked to that seller", () =>
+    expect(planConnection({ alreadyLinked: true, existingBuyerId: "b1", consentShare: true })).toEqual({ kind: "noop" }));
+  it("links to the seller's existing buyer with the same company name", () =>
+    expect(planConnection({ alreadyLinked: false, existingBuyerId: "b1", consentShare: true })).toEqual({ kind: "link-existing", buyerId: "b1" }));
+  it("creates a buyer otherwise", () =>
+    expect(planConnection({ alreadyLinked: false, existingBuyerId: null, consentShare: true })).toEqual({ kind: "create" }));
 });
