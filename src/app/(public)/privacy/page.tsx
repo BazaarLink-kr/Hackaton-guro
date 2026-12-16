@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <h2>3. 보관과 삭제</h2>
       <p>
         회원 탈퇴를 요청하면 계정과 회사 데이터를 지체 없이 삭제합니다. 접수 정보(초대 코드 요청·바이어 등록)는 접수 후 1년 또는 삭제
-        요청 시까지 보관합니다. 탈퇴·열람·정정·삭제는 운영자에게 요청할 수 있으며, 테스트 단계에서는 운영자에게 직접 연락해 주세요.
+        요청 시까지 보관합니다. 탈퇴·열람·정정·삭제는 <a href="mailto:info@bazaarlink.co.kr" className="underline">info@bazaarlink.co.kr</a> 로 요청해 주세요.
       </p>
       <h2>4. 처리 위탁</h2>
       <ul>
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         <h3>5. 委託先</h3>
         <p>Supabase（データ保管）、Vercel（ホスティング）、Cloudflare（セキュリティ確認）</p>
         <h3>6. お問い合わせ</h3>
-        <p>開示・訂正・削除のご依頼やお問い合わせは、BazaarLink の運営者までご連絡ください。</p>
+        <p>開示・訂正・削除のご依頼やお問い合わせは、<a href="mailto:info@bazaarlink.co.kr" className="underline">info@bazaarlink.co.kr</a> までご連絡ください。</p>
       </section>
     </>
   );
