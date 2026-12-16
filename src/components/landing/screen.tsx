@@ -15,8 +15,9 @@ export function Screen({ id, eyebrow, title, desc, center, hero, children }: {
   return (
     <section
       id={id}
+      tabIndex={-1}
       aria-labelledby={`${id}-title`}
-      className={`flex min-h-[calc(100dvh-4rem)] snap-start flex-col justify-center gap-8 pt-14 pb-32 ${center ? "items-center text-center" : ""}`}
+      className={`flex outline-none min-h-[calc(100dvh-4rem)] snap-start flex-col justify-center gap-8 pt-14 pb-32 ${center ? "items-center text-center" : ""}`}
     >
       <div className={`flex flex-col gap-3 ${center ? "items-center" : ""}`}>
         {eyebrow && <p className="text-sm font-semibold tracking-wide text-violet-700 dark:text-violet-400">{eyebrow}</p>}

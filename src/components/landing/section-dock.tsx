@@ -24,6 +24,16 @@ export function SectionDock({ items, label }: { items: DockItem[]; label: string
   }, [items]);
 
   const last = items.length - 1;
+
+  // 주소에 #섹션을 남기지 않고 이동한다(브라우저 '뒤로'가 섹션 사이를 오가지 않게). 부드러운 이동은 CSS(scroll-behavior)가 정한다
+  function goTo(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    const el = document.getElementById(id);
+    if (!el || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    el.scrollIntoView({ block: "start" });
+    el.focus({ preventScroll: true }); // 키보드 사용자는 이동한 화면에서 이어서 Tab
+    setActive(id);
+  }
   return (
     <nav aria-label={label} className="fixed inset-x-0 bottom-3 z-20 flex justify-center px-3 sm:bottom-5">
       <ol className="flex max-w-full items-stretch gap-1 overflow-x-auto rounded-2xl bg-zinc-900/90 p-1.5 shadow-lg ring-1 ring-black/5 backdrop-blur dark:bg-zinc-800/90">
@@ -34,6 +44,7 @@ export function SectionDock({ items, label }: { items: DockItem[]; label: string
             <li key={it.id} className="shrink-0">
               <a
                 href={`#${it.id}`}
+                onClick={(e) => goTo(e, it.id)}
                 aria-current={on ? "true" : undefined}
                 className={`flex h-full items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-4 sm:text-sm ${
                   cta

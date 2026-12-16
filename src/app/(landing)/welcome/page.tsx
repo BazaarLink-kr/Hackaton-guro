@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AudienceTabs } from "@/components/landing/audience-tabs";
 import { BUYER_DOCK, BuyerSection } from "@/components/landing/buyer-section";
 import { SectionDock } from "@/components/landing/section-dock";
 import { SELLER_DOCK, SellerSection } from "@/components/landing/seller-section";
@@ -45,14 +46,7 @@ function Shell({ audience }: { audience: Audience }) {
               <span className="text-[11px] tracking-tight text-zinc-500">K-뷰티 일본 수출 AGENT</span>
             </span>
           </Link>
-          <nav aria-label="대상 선택" className="flex rounded-lg bg-zinc-100 p-1 text-sm dark:bg-zinc-900">
-            <AudienceTab href="/welcome" active={audience === "seller"}>
-              판매자
-            </AudienceTab>
-            <AudienceTab href="/welcome?for=buyer" active={audience === "buyer"} lang="ja">
-              バイヤーの方
-            </AudienceTab>
-          </nav>
+          <AudienceTabs audience={audience} />
           <div className="ml-auto flex justify-end">
             <Suspense fallback={null}>
               <HeaderActions audience={audience} />
@@ -79,18 +73,6 @@ function Shell({ audience }: { audience: Audience }) {
   );
 }
 
-function AudienceTab({ href, active, lang, children }: { href: string; active: boolean; lang?: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      lang={lang}
-      aria-current={active ? "page" : undefined}
-      className={`rounded-md px-3 py-1.5 font-medium ${active ? "bg-white shadow-sm dark:bg-zinc-800" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"}`}
-    >
-      {children}
-    </Link>
-  );
-}
 
 /** 상단 오른쪽 버튼 — 로그인 상태면 홈으로. 판매자: 데모·로그인·회원가입, 바이어: 담당자 등록 */
 async function HeaderActions({ audience }: { audience: Audience }) {
