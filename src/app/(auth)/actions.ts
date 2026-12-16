@@ -174,5 +174,5 @@ export async function signOut(): Promise<void> {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut({ scope: "local" }); // 이 브라우저만 (공유 데모 계정의 다른 방문자 세션은 유지)
   }
-  redirect("/login");
+  redirect("/"); // 로그아웃 상태의 / 는 서비스 안내 첫 화면(proxy 가 /welcome 으로 rewrite)
 }
