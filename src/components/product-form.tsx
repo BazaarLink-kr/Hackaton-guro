@@ -73,12 +73,14 @@ export function ProductForm({
         if (res && !res.ok) setErrors(res.errors);
         return;
       }
-      const res = await createProduct(product);
+      const res = await createProduct(product).catch(() => null);
+      if (!res) return setErrors(["저장 중 연결이 끊겼습니다. 제품 목록에서 저장되었는지 확인한 뒤 다시 시도하세요."]);
       if (!res.ok) return setErrors(res.errors);
-      // 고른 이미지는 제품 저장 직후 차례로 올린다. 하나라도 실패하면 수정 화면에서 다시 올리게 안내
+      // 고른 이미지는 제품 저장 직후 차례로 올린다. 하나라도 실패(네트워크 끊김 등 포함)하면
+      // 제품은 이미 저장됐으므로 다시 등록하지 않도록 수정 화면으로 보내 이미지만 다시 올리게 한다
       for (const img of pending) {
-        const up = await uploadProductImage(res.id, imageFormData(img));
-        if (!up.ok) return router.push(`/products/${res.id}/edit?images=failed`);
+        const up = await uploadProductImage(res.id, imageFormData(img)).catch(() => null);
+        if (!up?.ok) return router.push(`/products/${res.id}/edit?images=failed`);
       }
       router.push(`/market/${res.id}`);
     });

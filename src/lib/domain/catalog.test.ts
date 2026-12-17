@@ -4,6 +4,7 @@ import {
   certLabels,
   envLabels,
   imageExt,
+  sniffImageType,
   ingredientsToKeyText,
   isOwnedImagePath,
   isSheetToken,
@@ -82,5 +83,16 @@ describe("catalog", () => {
     expect(imageExt("image/png")).toBeNull();
     expect(isOwnedImagePath("o1/p1/3f2a-9c.jpg", "o1", "p1")).toBe(true);
     expect(isOwnedImagePath("o1/p1/3f2a-9c.png", "o1", "p1")).toBe(false);
+  });
+
+  it("sniffImageType: 파일 앞부분으로 webp·jpeg 판별 (선언된 형식을 믿지 않음)", () => {
+    const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50]);
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    expect(sniffImageType(webp)).toBe("image/webp");
+    expect(sniffImageType(jpeg)).toBe("image/jpeg");
+    expect(sniffImageType(png)).toBeNull();
+    expect(sniffImageType(new TextEncoder().encode("<script>alert(1)</script>"))).toBeNull();
+    expect(sniffImageType(new Uint8Array([0x52, 0x49]))).toBeNull();
   });
 });

@@ -130,6 +130,14 @@ export const IMAGE_BUCKET = "product-images";
 export const IMAGE_TYPES = { "image/webp": "webp", "image/jpeg": "jpg" } as const;
 export const imageExt = (type: string): string | null => IMAGE_TYPES[type as keyof typeof IMAGE_TYPES] ?? null;
 
+/** 파일 앞부분(매직 바이트)으로 실제 형식 판별. 클라이언트가 붙인 형식(file.type)은 믿지 않는다 */
+export function sniffImageType(b: Uint8Array): keyof typeof IMAGE_TYPES | null {
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
+  if (b.length >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  return null;
+}
+
 export const publicImageUrl = (supabaseUrl: string, path: string) =>
   `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${IMAGE_BUCKET}/${path}`;
 

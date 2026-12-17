@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, Star, X } from "lucide-react";
 import { removeProductImage, setCoverImage, uploadProductImage, type ImageActionResult } from "@/app/(app)/products/image-actions";
 import { MAX_IMAGES, publicImageUrl, type ProductImage } from "@/lib/domain/catalog";
@@ -36,18 +37,24 @@ export function ProductImages(
   const [busy, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null);
 
-  const apply = (r: ImageActionResult) => {
+  const router = useRouter();
+  const apply = (r: ImageActionResult | null) => {
+    if (!r) return setError("연결이 끊겼습니다. 잠시 후 다시 시도하세요.");
     if (!r.ok) return setError(r.errors.join(" "));
     setSaved(r.images);
     if (props.productId !== null) props.onCount?.(r.images.length);
+    // 신규 등록 때 실패해 「이미지 일부를 올리지 못했습니다」 안내로 들어온 경우, 성공하면 안내를 내린다
+    if (new URLSearchParams(window.location.search).has("images")) router.replace(window.location.pathname, { scroll: false });
   };
+  // server action이 응답 대신 오류를 던질 때(네트워크 끊김·본문 크기 초과)도 화면에 안내
+  const call = (fn: () => Promise<ImageActionResult>) => startTransition(async () => apply(await fn().catch(() => null)));
 
   const tiles: Tile[] = props.productId !== null
     ? saved.map((img, i) => ({
         key: img.path,
         src: publicImageUrl(SUPABASE_URL, img.path),
-        onRemove: () => startTransition(async () => apply(await removeProductImage(props.productId, img.path))),
-        onCover: i > 0 ? () => startTransition(async () => apply(await setCoverImage(props.productId, img.path))) : undefined,
+        onRemove: () => call(() => removeProductImage(props.productId, img.path)),
+        onCover: i > 0 ? () => call(() => setCoverImage(props.productId, img.path)) : undefined,
       }))
     : props.pending.map((img, i) => ({
         key: img.id,
@@ -66,7 +73,7 @@ export function ProductImages(
         return setError(e instanceof Error ? e.message : "이미지를 읽지 못했습니다.");
       }
       if (props.productId !== null) {
-        apply(await uploadProductImage(props.productId, imageFormData(img)));
+        apply(await uploadProductImage(props.productId, imageFormData(img)).catch(() => null));
       } else {
         props.onPending([...props.pending, { ...img, id: crypto.randomUUID(), url: URL.createObjectURL(img.blob) }]);
       }
