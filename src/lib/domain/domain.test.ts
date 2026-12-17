@@ -458,3 +458,49 @@ describe("selectAppealKeywords", () => {
     expect(r.rows.map((x) => x.keyword)).toEqual(["b"]);
   });
 });
+
+describe("제안서: 카탈로그 항목·제품 시트", () => {
+  const catalog = parse({
+    ...full,
+    product: {
+      ...full.product,
+      volume: "30ml",
+      positioning: "くすみケア美容液",
+      ingredients: [
+        { name: "Ectoin", amount: "10,000ppm", effect: "保湿・バリア" },
+        { name: "ナイアシンアミド", amount: "", effect: "" },
+      ],
+      tests: [{ item: "肌のツヤ改善", result: "使用4週後 改善", ref: "KDRI-2025-1408" }],
+      certifications: ["vegan"],
+      environments: ["dry", "aircon"],
+    },
+  });
+  const o = { sheetUrl: "https://x.app/sheet/T" };
+
+  it("새 항목이 없는 기존 제품은 본문이 바뀌지 않는다", () => {
+    expect(generateJa(parse(full)).body).toMatchSnapshot();
+  });
+
+  it("카탈로그 항목이 개요·시험인증 섹션에 들어간다", () => {
+    const ja = generateJa(catalog).body;
+    expect(ja).toContain("・容量：30ml");
+    expect(ja).toContain("・特長：くすみケア美容液");
+    expect(ja).toContain("・主要成分：\n　Ectoin 10,000ppm：保湿・バリア\n　ナイアシンアミド");
+    expect(ja).toContain("・使用環境：乾燥した気候、冷暖房の室内");
+    expect(ja).toContain("■ 試験・認証\n・肌のツヤ改善：使用4週後 改善（KDRI-2025-1408）\n・認証：ヴィーガン認証");
+    const ko = generateKo(catalog).body;
+    expect(ko).toContain("・주요 성분:\n　Ectoin 10,000ppm: 保湿・バリア");
+    expect(ko).toContain("・사용 환경: 건조한 기후, 냉난방 실내");
+    expect(ko).toContain("■ 시험·인증\n・肌のツヤ改善: 使用4週後 改善 (KDRI-2025-1408)\n・인증: 비건 인증");
+  });
+
+  it("시트 링크는 넘겼을 때만, CTA 앞에", () => {
+    expect(generateJa(catalog, o).body).toMatch(/製品シート（画像・成分表）：https:\/\/x\.app\/sheet\/T\n\n詳細資料/);
+    expect(generateKo(catalog, o).body).toContain("제품 시트(이미지·성분표): https://x.app/sheet/T");
+    expect(generateJa(catalog).body).not.toContain("製品シート");
+  });
+
+  it("카탈로그 항목·시트 링크가 있어도 JA/KO 줄 수가 같다", () => {
+    expect(generateJa(catalog, o).body.split("\n").length).toBe(generateKo(catalog, o).body.split("\n").length);
+  });
+});

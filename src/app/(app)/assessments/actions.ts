@@ -19,6 +19,7 @@ import {
 import { scoreAssessment } from "@/lib/domain/scoring";
 import { generateKo } from "@/lib/domain/proposal-ko";
 import { generateJa } from "@/lib/domain/proposal-ja";
+import { productSheetUrl } from "@/lib/product-sheet";
 import type { Prisma } from "@/generated/prisma/client";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; errors: string[] };
@@ -63,8 +64,9 @@ export async function createAssessment(productId: string, raw: MarketFormInput):
   if (required.length) return { ok: false, errors: required.map((e) => `제품 정보: ${e} (제품등록에서 수정)`) };
 
   const score = scoreAssessment(input);
-  const ko = generateKo(input);
-  const ja = generateJa(input);
+  const opts = { sheetUrl: await productSheetUrl(productId) };
+  const ko = generateKo(input, opts);
+  const ja = generateJa(input, opts);
 
   let assessmentId: string;
   try {
@@ -172,7 +174,8 @@ export async function regenerateDraft(assessmentId: string, language: "KO" | "JA
   if (!a) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
   const input = toInput(a);
-  const text = language === "KO" ? generateKo(input) : generateJa(input);
+  const opts = { sheetUrl: await productSheetUrl(a.productId) };
+  const text = language === "KO" ? generateKo(input, opts) : generateJa(input, opts);
   const version = await nextDraftVersion(assessmentId, language);
   await prisma.proposalDraft.create({
     data: { assessmentId, language, version, status: "DRAFT", ...text },

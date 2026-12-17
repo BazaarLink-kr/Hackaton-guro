@@ -10,6 +10,7 @@ import { getAssessment, nextDraftVersion, toInput } from "@/lib/assessments";
 import { senderSchema, type SenderInfo } from "@/lib/domain/types";
 import { generateKo } from "@/lib/domain/proposal-ko";
 import { generateJa } from "@/lib/domain/proposal-ja";
+import { productSheetUrl } from "@/lib/product-sheet";
 import type { ActionResult } from "@/app/(app)/assessments/actions";
 
 export type ProposalFormInput = {
@@ -39,8 +40,9 @@ export async function createProposal(raw: ProposalFormInput): Promise<ActionResu
   if (raw.parentOutreachId && !(await owns.outreach(orgId, raw.parentOutreachId))) return { ok: false, errors: [NOT_FOUND_MESSAGE] };
 
   const input = { ...toInput(a), sender: sender.data };
-  const ko = generateKo(input);
-  const ja = generateJa(input);
+  const opts = { sheetUrl: await productSheetUrl(a.productId) };
+  const ko = generateKo(input, opts);
+  const ja = generateJa(input, opts);
 
   try {
     await prisma.$transaction(async (tx) => {

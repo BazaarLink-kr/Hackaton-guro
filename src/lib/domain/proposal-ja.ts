@@ -12,6 +12,7 @@ import { aggregateKeywords, selectAppealKeywords } from "./keywords";
 import { isYahooSource } from "./yahoo-counts";
 import { targetLabel } from "./target";
 import { storyLines } from "./brand-story";
+import { certLabels, envLabels } from "./catalog";
 
 export type ProposalText = { subject: string; body: string };
 
@@ -82,7 +83,12 @@ export const CATEGORY_HOOK: Record<Category, { ja: string; ko: string }> = {
  * - Yahoo 검색 결과 수는 "월간 검색수"가 아니므로 바이어에게는 검색 결과 건수로 표기한다.
  * - 스팸 회피: 순수 텍스트, ■・ 기호만 사용 (★ 등 장식 기호 없음).
  */
-export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText {
+export type ProposalOptions = {
+  /** 바이어용 제품 시트 주소 (이미지·성분표). 있으면 CTA 앞에 한 줄 */
+  sheetUrl?: string | null;
+};
+
+export function buildProposal(input: AssessmentInput, lang: Lang, opts: ProposalOptions = {}): ProposalText {
   const t = (ja: string, ko: string) => (lang === "ja" ? ja : ko);
   const nf = new Intl.NumberFormat(lang === "ja" ? "ja-JP" : "ko-KR");
   const { product: p, korea: k, japan, sender: s } = input;
@@ -140,6 +146,20 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
     target.ja && t(`${target.ja}を中心とした新規顧客の取り込み`, `${target.ko} 중심의 신규 고객 유입`),
   ].filter((m): m is string => !!m);
 
+  // 카탈로그 항목 (입력한 것만)
+  const sep = t("：", ": ");
+  const ingredientLines = p.ingredients.length
+    ? [
+        t("・主要成分：", "・주요 성분:"),
+        ...p.ingredients.map((r) => `　${r.name}${r.amount ? ` ${r.amount}` : ""}${r.effect ? `${sep}${r.effect}` : ""}`),
+      ]
+    : [t(`・主要成分：${p.keyIngredients}`, `・주요 성분: ${p.keyIngredients}`)];
+  const envs = envLabels(p.environments, lang);
+  const certs = certLabels(p.certifications, lang);
+  const testLines = p.tests.map(
+    (r) => `・${r.item}${r.result ? `${sep}${r.result}` : ""}${r.ref ? t(`（${r.ref}）`, ` (${r.ref})`) : ""}`,
+  );
+
   const body = joinLines([
     t("ご担当者様", "담당자님께"),
     "",
@@ -159,11 +179,18 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
     section(t("■ 製品・ターゲット概要", "■ 제품·타겟 개요"), [
       t(`・製品名：${productName}`, `・제품명: ${productLabel}`) +
         (p.brand ? t(`（${p.brand}）`, ` (${p.brand})`) : ""),
+      p.volume && t(`・容量：${p.volume}`, `・용량: ${p.volume}`),
+      p.positioning && t(`・特長：${p.positioning}`, `・특징: ${p.positioning}`),
       t(`・カテゴリ：${category}`, `・카테고리: ${category}`),
       t(`・主な機能：${p.keyFunctions}`, `・주요 기능: ${p.keyFunctions}`),
-      t(`・主要成分：${p.keyIngredients}`, `・주요 성분: ${p.keyIngredients}`),
+      ...ingredientLines,
       target.ja && t(`・ターゲット：${target.ja}`, `・타겟: ${target.ko}`),
       p.targetNeeds && t(`・ニーズ：${p.targetNeeds}`, `・니즈: ${p.targetNeeds}`),
+      envs.length > 0 && t(`・使用環境：${envs.join("、")}`, `・사용 환경: ${envs.join(", ")}`),
+    ]),
+    section(t("■ 試験・認証", "■ 시험·인증"), [
+      ...testLines,
+      certs.length > 0 && t(`・認証：${certs.join("、")}`, `・인증: ${certs.join(", ")}`),
     ]),
     section(t("■ 韓国での販売実績", "■ 한국 내 판매 실적"), [
       k.oliveYoungRank !== null &&
@@ -207,6 +234,8 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
       t("■ ブランドストーリー", "■ 브랜드 스토리"),
       storyLines(p, lang).map((l) => `・${l}`),
     ),
+    opts.sheetUrl && t(`製品シート（画像・成分表）：${opts.sheetUrl}`, `제품 시트(이미지·성분표): ${opts.sheetUrl}`),
+    opts.sheetUrl && "",
     t(
       "詳細資料・全成分表・サンプル・お取引条件をご案内できます。",
       "상세 자료·전 성분표·샘플·거래 조건을 안내해 드릴 수 있습니다.",
@@ -235,7 +264,7 @@ export function buildProposal(input: AssessmentInput, lang: Lang): ProposalText 
 const sum = (rows: { monthlyVolume: number | null }[]) => rows.reduce((a, r) => a + (r.monthlyVolume ?? 0), 0);
 
 /** 일본 바이어 발송용 순수 텍스트 제안서 */
-export const generateJa = (input: AssessmentInput): ProposalText => buildProposal(input, "ja");
+export const generateJa = (input: AssessmentInput, opts?: ProposalOptions): ProposalText => buildProposal(input, "ja", opts);
 
 /** 일본어 초안에 남아 있는 한글 줄 (번역 필요 경고용) */
 export function findHangulLines(text: string): string[] {
