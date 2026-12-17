@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { ExternalLink } from "lucide-react";
 import { regenerateSheetToken } from "@/app/(app)/products/actions";
 import { CopyButton } from "@/components/copy-button";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 
 /**
  * 바이어용 제품 시트 링크. 제안 초안을 만들 때 본문에 자동으로 들어가고, 여기서 미리 보거나 복사할 수 있다.
@@ -55,6 +55,7 @@ export function SheetLinkPanel({ productId, url }: { productId: string; url: str
         >
           {pending ? "발급 중..." : url ? "링크 새로 발급" : "시트 링크 만들기"}
         </button>
+        <ReadOnlyHint />
       </div>
       {message && <p className="text-sm text-zinc-600 dark:text-zinc-400">{message}</p>}
     </section>

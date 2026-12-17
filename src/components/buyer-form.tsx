@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { saveBuyer } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
@@ -90,7 +90,7 @@ export function BuyerForm({
           ))}
         </ul>
       )}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
           disabled={pending || readOnly}
@@ -102,6 +102,7 @@ export function BuyerForm({
         <Link href="/buyers" className="rounded-lg border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700">
           취소
         </Link>
+        <ReadOnlyHint />
       </div>
     </form>
   );

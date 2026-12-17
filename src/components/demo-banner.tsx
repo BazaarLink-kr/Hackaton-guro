@@ -15,7 +15,7 @@ export async function DemoBanner() {
           className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm text-violet-900 dark:border-violet-900 dark:bg-violet-950/50 dark:text-violet-200"
         >
           <Eye aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
-          <span>데모 계정(보기 전용)입니다.</span>
+          <span>데모 모드에서는 기능이 제한됩니다 (보기 전용).</span>
           <Link href="/signup" className="font-semibold underline underline-offset-2">
             가입하고 직접 써 보기
           </Link>

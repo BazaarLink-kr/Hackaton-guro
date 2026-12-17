@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useReadOnly } from "@/components/read-only";
+import { ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { regenerateDraft, saveDraft, setDraftStatus } from "@/app/(app)/assessments/actions";
 import { CopyButton } from "@/components/copy-button";
 import { findHangulLines } from "@/lib/domain/proposal-ja";
@@ -189,6 +189,7 @@ function DraftPanel({ assessmentId, lang, versions }: { assessmentId: string; la
         >
           템플릿 재생성
         </Btn>
+        <ReadOnlyHint />
         {msg && <span className={`text-sm ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</span>}
       </div>
     </div>

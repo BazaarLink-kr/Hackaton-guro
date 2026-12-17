@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { importBuyers, type ImportMode, type ImportResult } from "@/app/(app)/buyers/actions";
 import { pillPrimary, pillSecondary } from "@/components/ui";
@@ -170,6 +170,7 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
               {pending ? "등록 중…" : `${willImport}건 등록`}
             </button>
             {invalid > 0 && <span className="text-xs text-zinc-500">오류 행은 제외하고 등록합니다.</span>}
+            <ReadOnlyHint />
           </div>
         </section>
       )}

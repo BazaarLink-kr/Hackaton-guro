@@ -6,6 +6,7 @@ import { ImagePlus, Loader2, Star, X } from "lucide-react";
 import { removeProductImage, setCoverImage, uploadProductImage, type ImageActionResult } from "@/app/(app)/products/image-actions";
 import { MAX_IMAGES, publicImageUrl, type ProductImage } from "@/lib/domain/catalog";
 import { resizeToWebp } from "@/lib/image-resize";
+import { ReadOnlyHint } from "@/components/read-only";
 
 /** 저장 전(신규 등록) 고른 이미지 — 브라우저에서 이미 줄인 WebP */
 export type PendingImage = { id: string; blob: Blob; w: number; h: number; url: string };
@@ -149,6 +150,8 @@ export function ProductImages(
         }}
       />
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {/* 데모 계정은 추가·삭제 버튼을 숨기므로 이유를 그 자리에 보여 준다 */}
+      <ReadOnlyHint />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { createOutreach } from "@/app/(app)/outreach/actions";
 import { inputCls } from "@/components/input-styles";
@@ -159,6 +159,7 @@ export function OutreachRecorder({
         >
           {pending ? "기록 중..." : "제안 기록 추가"}
         </button>
+        <ReadOnlyHint />
         <span className="text-xs text-zinc-500">현재 최신 KO/JA 초안 버전이 함께 기록됩니다.</span>
         {msg && <span className={`text-sm ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</span>}
       </div>
@@ -224,6 +225,7 @@ function ComposePanel({
             {pending ? "기록 중..." : "발송했어요 → 발송 완료로 기록"}
           </button>
         )}
+        {opened && <ReadOnlyHint />}
       </div>
       <p className="text-xs text-zinc-500">
         작성 창에 제목·본문이 채워진 상태로 열립니다. 발송은 메일러에서 직접 누르세요. 편집 중인 초안은 먼저 &quot;새

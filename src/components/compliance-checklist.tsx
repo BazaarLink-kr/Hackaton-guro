@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { saveComplianceCheck } from "@/app/(app)/compliance/actions";
 import { inputCls } from "@/components/input-styles";
 import {
@@ -36,6 +36,7 @@ export function ComplianceChecklist({ productId, checks }: { productId: string; 
         <span className="text-xs text-zinc-500">
           통과 {summary.clear} · 확인 필요 {summary.needsReview} · 미점검 {summary.pending} / {summary.total}
         </span>
+        <ReadOnlyHint />
       </p>
       <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
         {COMPLIANCE_ITEMS.map((it) => (

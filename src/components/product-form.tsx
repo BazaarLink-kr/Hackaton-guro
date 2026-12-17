@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { createProduct, updateProduct } from "@/app/(app)/products/actions";
 import { uploadProductImage } from "@/app/(app)/products/image-actions";
 import { ProductUrlImport } from "@/components/product-url-import";
@@ -175,7 +175,8 @@ export function ProductForm({
           <button type="submit" disabled={saving || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} className={primaryBtnCls}>
             {saving ? "저장 중..." : productId ? "제품 정보 저장" : "제품 등록 → 시장성 검증"}
           </button>
-          {productId && <span className="text-xs text-zinc-500">이미 만든 평가·초안은 그대로이며, 다음 평가·초안부터 반영됩니다.</span>}
+          <ReadOnlyHint />
+        {productId && <span className="text-xs text-zinc-500">이미 만든 평가·초안은 그대로이며, 다음 평가·초안부터 반영됩니다.</span>}
         </div>
       </form>
 

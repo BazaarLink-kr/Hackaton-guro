@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { useRouter } from "next/navigation";
 import { MailCheck } from "lucide-react";
 import { checkReplies } from "@/app/(app)/outreach/reply-actions";
@@ -36,6 +36,7 @@ export function CheckRepliesButton() {
           {msg.text}
         </span>
       )}
+      <ReadOnlyHint />
       <button
         type="button"
         onClick={run}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { saveQuote } from "@/app/(app)/deals/actions";
 import { inputCls } from "@/components/input-styles";
 import { QUOTE_TONE as STATUS_TONE } from "@/components/deal-tones";
@@ -169,6 +169,7 @@ function QuoteForm({ outreachId, quote, onDone }: { outreachId: string; quote?: 
         <button type="button" onClick={onDone} className="rounded-lg border border-zinc-300 px-3 py-1.5 dark:border-zinc-700">
           취소
         </button>
+        <ReadOnlyHint />
       </div>
     </form>
   );

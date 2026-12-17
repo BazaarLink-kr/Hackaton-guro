@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { createAssessment, type MarketFormInput } from "@/app/(app)/assessments/actions";
 import { ScoreCard } from "@/components/score-card";
 import { KeywordRows } from "@/components/keyword-rows";
@@ -150,6 +150,7 @@ export function MarketForm({
         <button type="submit" disabled={pending || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} className={primaryBtnCls}>
           {pending ? "저장 중..." : "시장성 검증 저장"}
         </button>
+        <ReadOnlyHint />
         <p className="text-xs text-zinc-500">저장하면 점수와 한/일 제안서 초안이 만들어집니다. 발신자·대상 바이어는 다음 단계(제안)에서 정합니다.</p>
       </aside>
     </form>

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** 기존 운영 데이터를 소유하는 데모 회사 (보기 전용) */
 export const DEMO_ORG_ID = "org_demo";
-export const DEMO_READONLY_MESSAGE = "데모 계정은 보기 전용입니다. 가입하면 직접 입력할 수 있어요.";
+export const DEMO_READONLY_MESSAGE = "데모 모드에서는 기능이 제한됩니다. 가입하면 직접 입력할 수 있어요.";
 /** 다른 회사 데이터에 접근하면 존재 여부를 숨기고 이 문구로 거절 */
 export const NOT_FOUND_MESSAGE = "대상을 찾을 수 없습니다.";
 

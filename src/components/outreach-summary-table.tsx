@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import Link from "next/link";
 import { updateOutreach } from "@/app/(app)/outreach/actions";
 import {
@@ -174,6 +174,7 @@ export function OutreachSummaryTable({
           {error && <span className="text-xs text-red-600">{error}</span>}
         </div>
       )}
+      <ReadOnlyHint />
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1040px] text-sm">

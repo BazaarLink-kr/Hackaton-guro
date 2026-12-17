@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { saveSegment } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
 import { CHANNEL_LABEL, CHANNEL_TYPES, PRIORITIES, type ChannelType, type Priority } from "@/lib/domain/outreach";
@@ -180,6 +180,7 @@ function SegmentForm({ segment, onDone }: { segment?: SegmentRow; onDone: () => 
         <button type="button" onClick={onDone} className="rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700">
           취소
         </button>
+        <ReadOnlyHint />
       </div>
     </form>
   );

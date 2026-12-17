@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
+import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-only";
 import { createProposal } from "@/app/(app)/proposals/actions";
 import { inputCls } from "@/components/input-styles";
 import { ErrorList, Field, Grid, Section, primaryBtnCls } from "@/components/form-parts";
@@ -93,10 +93,11 @@ export function ProposalForm({
       </Section>
 
       <ErrorList errors={errors} />
-      <div>
+      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending || products.length === 0 || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} className={primaryBtnCls}>
           {pending ? "생성 중..." : "제안서 초안 생성"}
         </button>
+        <ReadOnlyHint />
       </div>
     </form>
   );
