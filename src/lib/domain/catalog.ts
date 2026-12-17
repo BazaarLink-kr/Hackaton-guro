@@ -97,9 +97,12 @@ export function ingredientsToKeyText(rows: IngredientRow[]): string {
     .join("、");
 }
 
-/** 표가 있으면 keyIngredients를 표에서 만들고, 없으면 그대로 둔다 */
+/**
+ * 제품등록·수정 저장 시 '주요 성분' 칸은 항상 표에서 만든다.
+ * 화면에는 표만 있으므로(예전 글은 표 행으로 미리 채움), 행을 모두 지웠는데 숨은 예전 글로 통과하거나 되살아나지 않게 한다.
+ */
 export function withDerivedKeyIngredients<T extends { keyIngredients: string; ingredients: IngredientRow[] }>(p: T): T {
-  return p.ingredients.length ? { ...p, keyIngredients: ingredientsToKeyText(p.ingredients) } : p;
+  return { ...p, keyIngredients: ingredientsToKeyText(p.ingredients) };
 }
 
 // ── 시트 토큰 ──
@@ -123,15 +126,19 @@ export const MAX_IMAGES = 3;
 export const MAX_IMAGE_BYTES = 1_000_000;
 export const IMAGE_BUCKET = "product-images";
 
+/** 저장 가능한 이미지 형식 → 확장자. Safari는 canvas WebP 변환을 지원하지 않아 JPEG로 대신한다 */
+export const IMAGE_TYPES = { "image/webp": "webp", "image/jpeg": "jpg" } as const;
+export const imageExt = (type: string): string | null => IMAGE_TYPES[type as keyof typeof IMAGE_TYPES] ?? null;
+
 export const publicImageUrl = (supabaseUrl: string, path: string) =>
   `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${IMAGE_BUCKET}/${path}`;
 
 export const imagePathPrefix = (orgId: string, productId: string) => `${orgId}/${productId}/`;
 
-/** 이 회사·제품 폴더 바로 아래의 webp 파일인지 (다른 회사 파일 삭제 방지) */
+/** 이 회사·제품 폴더 바로 아래의 webp·jpg 파일인지 (다른 회사 파일 삭제 방지) */
 export function isOwnedImagePath(path: string, orgId: string, productId: string): boolean {
   const prefix = imagePathPrefix(orgId, productId);
-  return path.startsWith(prefix) && /^[A-Za-z0-9-]+\.webp$/.test(path.slice(prefix.length));
+  return path.startsWith(prefix) && /^[A-Za-z0-9-]+\.(webp|jpg)$/.test(path.slice(prefix.length));
 }
 
 export function withImage(list: ProductImage[], img: ProductImage): ProductImage[] {

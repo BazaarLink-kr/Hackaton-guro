@@ -1,11 +1,11 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { IMAGE_BUCKET, MAX_IMAGE_BYTES } from "@/lib/domain/catalog";
+import { IMAGE_BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/domain/catalog";
 
 /**
  * 제품 이미지 저장소 (Supabase Storage, 공개 읽기 버킷).
  * 쓰기는 서버 전용 service role 키로만 한다 — 권한 확인은 호출하는 server action이 먼저 마친다.
- * 주소는 회사/제품/랜덤.webp 라서 추측할 수 없다.
+ * 주소는 회사/제품/랜덤.webp(.jpg) 라서 추측할 수 없다.
  */
 function storage(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -26,7 +26,7 @@ async function ensureBucket(s: SupabaseClient): Promise<void> {
     const created = await s.storage.createBucket(IMAGE_BUCKET, {
       public: true,
       fileSizeLimit: MAX_IMAGE_BYTES,
-      allowedMimeTypes: ["image/webp"],
+      allowedMimeTypes: Object.keys(IMAGE_TYPES),
     });
     // 동시에 다른 요청이 먼저 만들었으면 그대로 진행
     if (created.error && !/already exists/i.test(created.error.message)) throw created.error;
@@ -38,7 +38,7 @@ export async function putImage(path: string, file: Blob): Promise<void> {
   const s = storage();
   if (!s) throw new Error("image storage not configured");
   await ensureBucket(s);
-  const { error } = await s.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: "image/webp", upsert: false });
+  const { error } = await s.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw error;
 }
 

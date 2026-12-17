@@ -3,6 +3,7 @@ import {
   asCover,
   certLabels,
   envLabels,
+  imageExt,
   ingredientsToKeyText,
   isOwnedImagePath,
   isSheetToken,
@@ -68,6 +69,18 @@ describe("catalog", () => {
   it("withDerivedKeyIngredients: 표가 있으면 keyIngredients를 표에서 만들고, 없으면 그대로", () => {
     const p = { keyIngredients: "old", ingredients: [] as { name: string; amount: string; effect: string }[] };
     expect(withDerivedKeyIngredients({ ...p, ingredients: [{ name: "Ectoin", amount: "1%", effect: "" }] }).keyIngredients).toBe("Ectoin");
-    expect(withDerivedKeyIngredients(p).keyIngredients).toBe("old");
+    expect(withDerivedKeyIngredients(p).keyIngredients).toBe("");
+  });
+
+  it("성분 행을 모두 지우고 저장하면 숨은 예전 주요 성분으로 통과하지 않는다", () => {
+    expect(withDerivedKeyIngredients({ keyIngredients: "CICA、ヒアルロン酸", ingredients: [] }).keyIngredients).toBe("");
+  });
+
+  it("이미지 형식: webp와 jpeg(Safari 대체)만, 확장자 일치", () => {
+    expect(imageExt("image/webp")).toBe("webp");
+    expect(imageExt("image/jpeg")).toBe("jpg");
+    expect(imageExt("image/png")).toBeNull();
+    expect(isOwnedImagePath("o1/p1/3f2a-9c.jpg", "o1", "p1")).toBe(true);
+    expect(isOwnedImagePath("o1/p1/3f2a-9c.png", "o1", "p1")).toBe(false);
   });
 });

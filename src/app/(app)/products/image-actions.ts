@@ -10,6 +10,7 @@ import {
   MAX_IMAGES,
   MAX_IMAGE_BYTES,
   asCover,
+  imageExt,
   imagePathPrefix,
   isOwnedImagePath,
   readImages,
@@ -56,11 +57,12 @@ export async function uploadProductImage(productId: string, fd: FormData): Promi
   const file = fd.get("file");
   const w = dim(fd.get("w"));
   const h = dim(fd.get("h"));
-  if (!(file instanceof Blob) || file.type !== "image/webp") return fail("이미지 형식이 올바르지 않습니다.");
+  const ext = file instanceof Blob ? imageExt(file.type) : null;
+  if (!(file instanceof Blob) || !ext) return fail("이미지 형식이 올바르지 않습니다.");
   if (file.size > MAX_IMAGE_BYTES) return fail("이미지가 너무 큽니다 (최대 1MB).");
   if (!w || !h) return fail("이미지 크기 정보가 올바르지 않습니다.");
 
-  const path = `${imagePathPrefix(ctx.orgId, productId)}${randomUUID()}.webp`;
+  const path = `${imagePathPrefix(ctx.orgId, productId)}${randomUUID()}.${ext}`;
   try {
     await putImage(path, file);
   } catch (e) {

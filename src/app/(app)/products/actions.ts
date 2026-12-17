@@ -20,9 +20,10 @@ function parse(raw: ProductFormInput) {
   if (!parsed.success) {
     return { errors: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) } as const;
   }
-  const errors = validateProduct(parsed.data);
-  // 성분 표가 있으면 '주요 성분' 칸(키워드 판정·이전 제안서 호환)을 표에서 만든다
-  return errors.length ? ({ errors } as const) : ({ data: withDerivedKeyIngredients(parsed.data) } as const);
+  // '주요 성분' 칸(키워드 판정·이전 제안서 호환)은 성분 표에서 만든 뒤 필수 검사
+  const data = withDerivedKeyIngredients(parsed.data);
+  const errors = validateProduct(data);
+  return errors.length ? ({ errors } as const) : ({ data } as const);
 }
 
 export type CreateProductResult = { ok: true; id: string } | { ok: false; errors: string[] };

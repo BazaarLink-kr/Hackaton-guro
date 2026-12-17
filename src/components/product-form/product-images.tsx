@@ -13,7 +13,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 
 export function imageFormData(img: { blob: Blob; w: number; h: number }): FormData {
   const fd = new FormData();
-  fd.append("file", img.blob, "image.webp");
+  fd.append("file", img.blob, "image");
   fd.append("w", String(img.w));
   fd.append("h", String(img.h));
   return fd;
