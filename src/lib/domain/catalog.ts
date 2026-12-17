@@ -30,6 +30,17 @@ export const productImagesSchema = z
   .nullish()
   .transform((v): ProductImage[] => v ?? []);
 
+/** DB Json 값 읽기 — 형식이 깨졌으면 빈 목록 (화면이 죽지 않게) */
+const reader =
+  <T>(schema: z.ZodType<T, unknown>) =>
+  (v: unknown): T extends unknown[] ? T : never => {
+    const r = schema.safeParse(v);
+    return (r.success ? r.data : []) as T extends unknown[] ? T : never;
+  };
+export const readIngredients = reader(ingredientRowsSchema);
+export const readTests = reader(testRowsSchema);
+export const readImages = reader(productImagesSchema);
+
 export const CERTIFICATIONS = [
   { key: "vegan", ko: "비건 인증", ja: "ヴィーガン認証" },
   { key: "dermatest", ko: "더마테스트 Excellent", ja: "Dermatest Excellent" },

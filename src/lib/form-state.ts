@@ -1,6 +1,7 @@
 import { CATEGORY_OPTIONS, type AssessmentInput, type KeywordType } from "@/lib/domain/types";
 import type { TargetGender } from "@/lib/domain/target";
 import { inferKeywordType } from "@/lib/domain/keyword-type";
+import { splitIngredients, type CertKey, type EnvKey, type IngredientRow, type TestRow } from "@/lib/domain/catalog";
 
 // ───────── 폼 상태: 모든 입력을 문자열로 보관하고 제출/미리보기 시 변환 ─────────
 
@@ -40,6 +41,12 @@ export type FormState = {
     storyPointJa: string;
     storyUsage: string;
     storyUsageJa: string;
+    volume: string;
+    positioning: string;
+    ingredients: IngredientRow[];
+    tests: TestRow[];
+    certifications: CertKey[];
+    environments: EnvKey[];
   };
   korea: {
     oliveYoungRank: string;
@@ -105,6 +112,13 @@ export function toProductState(p: Partial<AssessmentInput["product"]> | null | u
     storyPointJa: s(p?.storyPointJa),
     storyUsage: s(p?.storyUsage),
     storyUsageJa: s(p?.storyUsageJa),
+    volume: s(p?.volume),
+    positioning: s(p?.positioning),
+    // 성분 표가 빈 기존 제품은 '주요 성분' 글을 나눠 행으로 미리 채운다
+    ingredients: p?.ingredients?.length ? p.ingredients.map((r) => ({ ...r })) : splitIngredients(s(p?.keyIngredients)),
+    tests: (p?.tests ?? []).map((r) => ({ ...r })),
+    certifications: [...(p?.certifications ?? [])],
+    environments: [...(p?.environments ?? [])],
   };
 }
 

@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { effectiveKeywordType, newRow, toFormState } from "./form-state";
+import { effectiveKeywordType, newRow, toFormState, toProductState } from "./form-state";
+
+describe("toProductState catalog", () => {
+  it("성분 표가 비면 keyIngredients로 행을 채운다", () => {
+    expect(toProductState({ keyIngredients: "Ectoin 10,000ppm、CICA", ingredients: [] }).ingredients.map((r) => r.name)).toEqual([
+      "Ectoin 10,000ppm",
+      "CICA",
+    ]);
+    expect(
+      toProductState({ keyIngredients: "X", ingredients: [{ name: "Y", amount: "", effect: "" }] }).ingredients.map((r) => r.name),
+    ).toEqual(["Y"]);
+  });
+
+  it("새 칸 기본값: 문자열은 빈 값, 목록은 빈 배열", () => {
+    expect(toProductState({})).toMatchObject({ volume: "", positioning: "", tests: [], certifications: [], environments: [] });
+  });
+});
 
 const product = {
   name: "시카 세럼",
@@ -17,6 +33,12 @@ const product = {
   storyPointJa: "",
   storyUsage: "",
   storyUsageJa: "",
+  volume: "",
+  positioning: "",
+  ingredients: [],
+  tests: [],
+  certifications: [],
+  environments: [],
 };
 
 describe("effectiveKeywordType", () => {

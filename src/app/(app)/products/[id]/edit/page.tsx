@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { ProductForm } from "@/components/product-form";
 import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText, PageTitle } from "@/components/ui";
-import { getProduct } from "@/lib/assessments";
+import { getProduct, toProductInput } from "@/lib/assessments";
 import { getSessionContext } from "@/lib/auth";
 import { toProductState } from "@/lib/form-state";
 import { isDatabaseConfigured } from "@/lib/prisma";
@@ -30,5 +30,5 @@ async function Loader({ params }: Pick<Props, "params">) {
   const { id } = await params;
   const p = await getProduct(orgId, id);
   if (!p) notFound();
-  return <ProductForm productId={p.id} initial={toProductState(p)} />;
+  return <ProductForm productId={p.id} initial={toProductState(toProductInput(p))} />;
 }

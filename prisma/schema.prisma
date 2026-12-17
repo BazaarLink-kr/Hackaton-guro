@@ -98,6 +98,15 @@ model Product {
   storyPointJa   String?
   storyUsage     String?
   storyUsageJa   String?
+  // 카탈로그 항목 (제품 시트 · 제안서) — spec 2026-12-17-product-catalog-sheet-design
+  volume         String? // 용량 (30ml, 50g, 70매)
+  positioning    String? // 한 줄 소개
+  ingredients    Json          @default("[]") // [{ name, amount, effect }] 성분·효능 표
+  tests          Json          @default("[]") // [{ item, result, ref }] 시험·임상 결과
+  certifications String[]      @default([]) // 인증 키 (catalog.ts CERTIFICATIONS)
+  environments   String[]      @default([]) // 사용 환경 키 (catalog.ts ENVIRONMENTS)
+  images         Json          @default("[]") // [{ path, w, h }] Storage product-images 경로, 첫 장이 대표
+  sheetToken     String?       @unique // 공개 제품 시트 주소 /sheet/[token] (재발급하면 이전 링크 무효)
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 

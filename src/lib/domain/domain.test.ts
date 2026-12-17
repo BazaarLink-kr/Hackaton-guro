@@ -75,6 +75,40 @@ describe("assessmentSchema", () => {
       "카테고리를 선택하세요.",
     ]);
   });
+
+  it("productSchema: 빈 성분·시험 행은 버리고 모르는 인증 키는 제외", () => {
+    const p = productSchema.parse({
+      ...full.product,
+      ingredients: [
+        { name: "Ectoin", amount: "10,000ppm", effect: "" },
+        { name: " ", amount: "", effect: "" },
+      ],
+      tests: [{ item: "", result: "x", ref: "" }],
+      certifications: ["vegan", "zzz", "vegan"],
+      environments: ["dry"],
+    });
+    expect(p.ingredients).toHaveLength(1);
+    expect(p.tests).toEqual([]);
+    expect(p.certifications).toEqual(["vegan"]);
+    expect(p.environments).toEqual(["dry"]);
+  });
+
+  it("productSchema: 새 필드가 없는 기존 제품도 통과한다", () => {
+    const p = productSchema.parse(full.product);
+    expect(p).toMatchObject({ volume: null, positioning: null, ingredients: [], tests: [], certifications: [], environments: [] });
+  });
+
+  it("validateProduct: 성분 표 또는 기존 주요 성분 중 하나가 있으면 통과", () => {
+    expect(validateProduct(productSchema.parse({ ...full.product, keyIngredients: "", ingredients: [] }))).toContain(
+      "성분을 1개 이상 입력하세요.",
+    );
+    expect(validateProduct(productSchema.parse({ ...full.product, keyIngredients: "CICA" }))).toEqual([]);
+    expect(
+      validateProduct(
+        productSchema.parse({ ...full.product, keyIngredients: "", ingredients: [{ name: "CICA", amount: "", effect: "" }] }),
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("aggregateKeywords", () => {

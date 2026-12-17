@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TARGET_GENDERS } from "./target";
 import { STORY_ITEMS, STORY_MAX } from "./brand-story";
+import { CERT_KEYS, ENV_KEYS, ingredientRowsSchema, keysSchema, testRowsSchema } from "./catalog";
 
 export const KEYWORD_TYPES = ["PRODUCT_NAME", "INGREDIENT", "FUNCTION"] as const;
 export type KeywordType = (typeof KEYWORD_TYPES)[number];
@@ -127,6 +128,13 @@ export const productSchema = z.object({
   storyPointJa: storyLine(point, "ja"),
   storyUsage: storyLine(usage, "ko"),
   storyUsageJa: storyLine(usage, "ja"),
+  // 카탈로그 항목 (모두 선택, 기존 제품은 비어 있음)
+  volume: text(50),
+  positioning: text(300),
+  ingredients: ingredientRowsSchema,
+  tests: testRowsSchema,
+  certifications: keysSchema(CERT_KEYS),
+  environments: keysSchema(ENV_KEYS),
 });
 export type ProductFormInput = z.input<typeof productSchema>;
 export type ProductInput = z.output<typeof productSchema>;
@@ -186,6 +194,7 @@ export function validateProduct(p: ProductInput): string[] {
   if (!p.name) errors.push("제품명을 입력하세요.");
   if (!p.category) errors.push("카테고리를 선택하세요.");
   if (!p.keyFunctions) errors.push("핵심 기능을 입력하세요.");
-  if (!p.keyIngredients) errors.push("주요 성분을 입력하세요.");
+  // 성분 표 또는 (기존 제품의) 주요 성분 글 중 하나
+  if (!p.ingredients.length && !p.keyIngredients) errors.push("성분을 1개 이상 입력하세요.");
   return errors;
 }

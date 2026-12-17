@@ -7,6 +7,7 @@ import type { ChannelType, Priority } from "@/lib/domain/outreach";
 import type { OutreachRow } from "@/components/outreach-summary-table";
 import { fmtDate } from "@/components/ui";
 import { summarizeCompliance } from "@/lib/domain/compliance";
+import { CERT_KEYS, ENV_KEYS, readIngredients, readTests } from "@/lib/domain/catalog";
 import { assessmentScope, buyerScope, outreachScope, productScope, quoteScope, segmentScope } from "@/lib/org-scope";
 
 // 모든 조회는 첫 인자 orgId(로그인한 회사)로 범위를 제한한다. 단건 조회는 다른 회사 id면 null.
@@ -146,28 +147,39 @@ export function scoreOf(record: { scoreBreakdown: Prisma.JsonValue }): ScoreResu
   return record.scoreBreakdown as unknown as ScoreResult;
 }
 
+/** DB 제품 행 → 도메인 입력값 (Json 칸은 형식 검사 후 읽음) */
+export function toProductInput(p: Prisma.ProductGetPayload<object>): AssessmentInput["product"] {
+  return {
+    name: p.name,
+    nameJa: p.nameJa,
+    brand: p.brand,
+    category: p.category,
+    keyFunctions: p.keyFunctions,
+    keyIngredients: p.keyIngredients,
+    targetAge: p.targetAge,
+    targetGender: p.targetGender,
+    targetNeeds: p.targetNeeds,
+    storyOrigin: p.storyOrigin,
+    storyOriginJa: p.storyOriginJa,
+    storyPoint: p.storyPoint,
+    storyPointJa: p.storyPointJa,
+    storyUsage: p.storyUsage,
+    storyUsageJa: p.storyUsageJa,
+    volume: p.volume,
+    positioning: p.positioning,
+    ingredients: readIngredients(p.ingredients),
+    tests: readTests(p.tests),
+    certifications: CERT_KEYS.filter((k) => p.certifications.includes(k)),
+    environments: ENV_KEYS.filter((k) => p.environments.includes(k)),
+  };
+}
+
 /** 저장된 평가를 도메인 입력값으로 복원 (재생성·재평가 프리필용) */
 export function toInput(a: AssessmentRecord): AssessmentInput {
   const p = a.product;
   return {
     productId: p.id,
-    product: {
-      name: p.name,
-      nameJa: p.nameJa,
-      brand: p.brand,
-      category: p.category,
-      keyFunctions: p.keyFunctions,
-      keyIngredients: p.keyIngredients,
-      targetAge: p.targetAge,
-      targetGender: p.targetGender,
-      targetNeeds: p.targetNeeds,
-      storyOrigin: p.storyOrigin,
-      storyOriginJa: p.storyOriginJa,
-      storyPoint: p.storyPoint,
-      storyPointJa: p.storyPointJa,
-      storyUsage: p.storyUsage,
-      storyUsageJa: p.storyUsageJa,
-    },
+    product: toProductInput(p),
     korea: {
       oliveYoungRank: a.oliveYoungRank,
       rankCategory: a.rankCategory,

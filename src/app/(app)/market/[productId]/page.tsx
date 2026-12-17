@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { MarketForm } from "@/components/market-form";
 import { StageSteps } from "@/components/stage-steps";
 import { DbNotice, LoadingText } from "@/components/ui";
-import { getAssessment, getProduct, latestAssessmentId, toInput } from "@/lib/assessments";
+import { getAssessment, getProduct, latestAssessmentId, toInput, toProductInput } from "@/lib/assessments";
 import { getSessionContext } from "@/lib/auth";
 import { toFormState, toProductState } from "@/lib/form-state";
 import { categoryKo } from "@/lib/domain/types";
@@ -36,7 +36,7 @@ async function Loader({ params }: Pick<Props, "params">) {
   // 직전 평가가 있으면 그 입력값으로 프리필 (재검증)
   const latestId = await latestAssessmentId(orgId, productId);
   const latest = latestId ? await getAssessment(orgId, latestId) : null;
-  const state = toFormState(latest ? toInput(latest) : { product });
+  const state = toFormState(latest ? toInput(latest) : { product: toProductInput(product) });
 
   return (
     <>
@@ -75,7 +75,7 @@ async function Loader({ params }: Pick<Props, "params">) {
 
       <MarketForm
         productId={product.id}
-        product={toProductState(product)}
+        product={toProductState(toProductInput(product))}
         initial={{ korea: state.korea, keywords: state.keywords, japan: state.japan }}
         hasPrevious={!!latest}
       />
