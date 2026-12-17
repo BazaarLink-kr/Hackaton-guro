@@ -13,6 +13,7 @@ export const PUBLIC_PATHS = [
   "/privacy",
   "/terms",
   "/api/cron",
+  "/sheet", // 바이어용 공개 제품 시트 (추측 불가 토큰 주소)
 ];
 
 const isPublic = (path: string) => PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
