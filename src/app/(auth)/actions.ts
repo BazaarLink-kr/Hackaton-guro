@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { requestOrigin } from "@/lib/request-origin";
 import { redirect } from "next/navigation";
 import { createSellerOrganization, ensureMembership, getAuthUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -28,12 +28,7 @@ const captcha = (fd: FormData) => str(fd, "captchaToken") || undefined;
 const isCaptchaError = (e: { code?: string; message: string }) => e.code === "captcha_failed" || /captcha/i.test(e.message);
 
 /** 메일 링크·OAuth 복귀 주소의 기준 (배포·로컬 모두 요청 호스트 기준) */
-async function origin(): Promise<string> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
+const origin = requestOrigin;
 
 /** 로그인 직후: 회사 연결 후 이동할 곳 */
 async function afterSignIn(next: string): Promise<string> {

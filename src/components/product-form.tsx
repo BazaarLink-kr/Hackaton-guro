@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { READ_ONLY_TITLE, useReadOnly } from "@/components/read-only";
 import { createProduct, updateProduct } from "@/app/(app)/products/actions";
 import { ProductUrlImport } from "@/components/product-url-import";
@@ -20,14 +21,21 @@ export function ProductForm({ initial, productId = null }: { initial: ProductSta
   const [errors, setErrors] = useState<string[]>([]);
   const readOnly = useReadOnly();
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
   const set = (key: keyof ProductState) => (value: string) => setProduct((p) => ({ ...p, [key]: value }));
 
   function submit() {
     setErrors([]);
     startTransition(async () => {
-      const res = productId ? await updateProduct(productId, product) : await createProduct(product);
-      // 성공 시 서버에서 redirect → 여기로 돌아오지 않음
-      if (res && !res.ok) setErrors(res.errors);
+      if (productId) {
+        // 성공 시 서버에서 redirect → 여기로 돌아오지 않음
+        const res = await updateProduct(productId, product);
+        if (res && !res.ok) setErrors(res.errors);
+        return;
+      }
+      const res = await createProduct(product);
+      if (!res.ok) return setErrors(res.errors);
+      router.push(`/market/${res.id}`);
     });
   }
 

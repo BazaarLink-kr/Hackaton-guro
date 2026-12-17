@@ -97,6 +97,11 @@ export function ingredientsToKeyText(rows: IngredientRow[]): string {
     .join("、");
 }
 
+/** 표가 있으면 keyIngredients를 표에서 만들고, 없으면 그대로 둔다 */
+export function withDerivedKeyIngredients<T extends { keyIngredients: string; ingredients: IngredientRow[] }>(p: T): T {
+  return p.ingredients.length ? { ...p, keyIngredients: ingredientsToKeyText(p.ingredients) } : p;
+}
+
 // ── 시트 토큰 ──
 
 /** 추측할 수 없는 시트 주소용 토큰 (18바이트 → base64url 24자) */

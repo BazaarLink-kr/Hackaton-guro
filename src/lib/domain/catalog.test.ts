@@ -10,6 +10,7 @@ import {
   sheetUrl,
   splitIngredients,
   withImage,
+  withDerivedKeyIngredients,
   withoutImage,
 } from "./catalog";
 
@@ -62,5 +63,11 @@ describe("catalog", () => {
     expect(withoutImage([a, b], "a")).toEqual([b]);
     expect(withImage([a], b)).toEqual([a, b]);
     expect(() => withImage([a, b, c], { path: "d", w: 1, h: 1 })).toThrow();
+  });
+
+  it("withDerivedKeyIngredients: 표가 있으면 keyIngredients를 표에서 만들고, 없으면 그대로", () => {
+    const p = { keyIngredients: "old", ingredients: [] as { name: string; amount: string; effect: string }[] };
+    expect(withDerivedKeyIngredients({ ...p, ingredients: [{ name: "Ectoin", amount: "1%", effect: "" }] }).keyIngredients).toBe("Ectoin");
+    expect(withDerivedKeyIngredients(p).keyIngredients).toBe("old");
   });
 });
