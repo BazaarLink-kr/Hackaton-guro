@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { StageSteps } from "@/components/stage-steps";
 import { connection } from "next/server";
 import { BuyerForm } from "@/components/buyer-form";
+import { NoSegmentsNotice } from "@/components/segment-links";
 import Link from "next/link";
 import { DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
 import { listSegments } from "@/lib/assessments";
@@ -32,5 +33,7 @@ async function Loader() {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
   const { orgId } = await getSessionContext();
-  return <BuyerForm id={null} segments={await listSegments(orgId)} />;
+  const segments = await listSegments(orgId);
+  if (!segments.length) return <NoSegmentsNotice from="new" />;
+  return <BuyerForm id={null} segments={segments} />;
 }

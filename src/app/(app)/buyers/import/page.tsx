@@ -3,6 +3,7 @@ import { StageSteps } from "@/components/stage-steps";
 import Link from "next/link";
 import { connection } from "next/server";
 import { BuyerImport } from "@/components/buyer-import";
+import { NoSegmentsNotice } from "@/components/segment-links";
 import { DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
 import { listBuyerNames, listSegments } from "@/lib/assessments";
 import { getSessionContext } from "@/lib/auth";
@@ -33,5 +34,6 @@ async function Loader() {
   if (!isDatabaseConfigured) return <DbNotice />;
   const { orgId } = await getSessionContext();
   const [segments, names] = await Promise.all([listSegments(orgId), listBuyerNames(orgId)]);
+  if (!segments.length) return <NoSegmentsNotice from="import" />;
   return <BuyerImport segments={segments.map(({ id, name }) => ({ id, name }))} existingNames={names} />;
 }

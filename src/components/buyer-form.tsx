@@ -5,6 +5,7 @@ import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-on
 import Link from "next/link";
 import { saveBuyer } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
+import { AddSegmentLink } from "@/components/segment-links";
 import { CHANNEL_LABEL, type BuyerFormInput, type ChannelType } from "@/lib/domain/outreach";
 
 type Segment = { id: string; name: string; channelType: ChannelType; priority: string };
@@ -68,6 +69,7 @@ export function BuyerForm({
             </option>
           ))}
         </select>
+        {id === null && <AddSegmentLink from="new" />}
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map((f) => (

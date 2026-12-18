@@ -3,12 +3,15 @@ import { StageSteps } from "@/components/stage-steps";
 import Link from "next/link";
 import { connection } from "next/server";
 import { SegmentEditor } from "@/components/segment-editor";
-import { DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
+import { DbNotice, LoadingText, PageTitle, pillPrimary, pillSecondary } from "@/components/ui";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSessionContext } from "@/lib/auth";
 import { segmentScope } from "@/lib/org-scope";
+import { segmentReturnPath } from "@/lib/domain/buyer-flow";
 
-export default function SegmentsPage() {
+type Props = PageProps<"/buyers/segments">;
+
+export default function SegmentsPage({ searchParams }: Props) {
   return (
     <>
       <StageSteps stage="buyer" current="segments" />
@@ -22,33 +25,51 @@ export default function SegmentsPage() {
         }
       />
       <Suspense fallback={<LoadingText />}>
-        <Loader />
+        <Loader searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function Loader() {
+async function Loader({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
   const { orgId } = await getSessionContext();
+  const back = segmentReturnPath((await searchParams).from);
   const segments = await prisma.buyerSegment.findMany({
     where: segmentScope(orgId),
     orderBy: [{ priority: "asc" }, { channelType: "asc" }, { name: "asc" }],
     include: { _count: { select: { buyers: true } } },
   });
   return (
-    <SegmentEditor
-      segments={segments.map((s) => ({
-        id: s.id,
-        name: s.name,
-        channelType: s.channelType,
-        priority: s.priority,
-        categoryPreference: s.categoryPreference,
-        description: s.description,
-        targetFitNote: s.targetFitNote,
-        buyerCount: s._count.buyers,
-      }))}
-    />
+    <div className="flex flex-col gap-4">
+      {back && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 px-5 py-4 text-sm dark:border-violet-800 dark:bg-violet-950/40">
+          {segments.length > 0 ? (
+            <>
+              <span>세그먼트가 준비됐어요. 이제 바이어를 등록할 수 있습니다.</span>
+              <Link href={back.href} className={pillPrimary}>
+                {back.label}으로 돌아가기 →
+              </Link>
+            </>
+          ) : (
+            <span>세그먼트를 1개 등록하면 {back.label}으로 돌아갈 수 있어요.</span>
+          )}
+        </div>
+      )}
+      <SegmentEditor
+        startNew={!!back && segments.length === 0}
+        segments={segments.map((s) => ({
+          id: s.id,
+          name: s.name,
+          channelType: s.channelType,
+          priority: s.priority,
+          categoryPreference: s.categoryPreference,
+          description: s.description,
+          targetFitNote: s.targetFitNote,
+          buyerCount: s._count.buyers,
+        }))}
+      />
+    </div>
   );
 }

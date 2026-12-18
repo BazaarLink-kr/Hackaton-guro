@@ -36,8 +36,8 @@ const toValues = (s?: SegmentRow): Values => ({
 });
 
 /** 세그먼트 목록 + 행 단위 수정 + 신규 등록 */
-export function SegmentEditor({ segments }: { segments: SegmentRow[] }) {
-  const [editing, setEditing] = useState<string | "new" | null>(null);
+export function SegmentEditor({ segments, startNew = false }: { segments: SegmentRow[]; startNew?: boolean }) {
+  const [editing, setEditing] = useState<string | "new" | null>(startNew ? "new" : null);
 
   return (
     <div className="flex flex-col gap-3">

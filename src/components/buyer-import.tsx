@@ -5,6 +5,7 @@ import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-on
 import Link from "next/link";
 import { importBuyers, type ImportMode, type ImportResult } from "@/app/(app)/buyers/actions";
 import { pillPrimary, pillSecondary } from "@/components/ui";
+import { AddSegmentLink } from "@/components/segment-links";
 import { BUYER_CSV_COLUMNS, BUYER_IMPORT_LIMIT, buyerCsvTemplate, decodeCsvBytes, parseBuyerCsv } from "@/lib/domain/buyer-csv";
 
 type Segment = { id: string; name: string };
@@ -63,12 +64,13 @@ export function BuyerImport({ segments, existingNames }: { segments: Segment[]; 
           아래 이름 중 하나와 정확히 같아야 합니다. 최대 {BUYER_IMPORT_LIMIT}행, UTF-8 또는 Excel(CSV) 한글 인코딩을 지원합니다.
         </p>
         <p className="mt-3 text-xs text-zinc-500">열: {BUYER_CSV_COLUMNS.map((c) => c.headers[0]).join(" · ")}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {segments.map((s) => (
             <span key={s.id} className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
               {s.name}
             </span>
           ))}
+          <AddSegmentLink from="import" />
         </div>
         <button type="button" onClick={downloadTemplate} className={pillSecondary + " mt-4"}>
           템플릿 CSV 내려받기
