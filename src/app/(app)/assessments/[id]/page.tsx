@@ -22,6 +22,7 @@ import {
 } from "@/lib/assessments";
 import { aggregateKeywords, selectAppealKeywords } from "@/lib/domain/keywords";
 import { matchBuyersForProduct } from "@/lib/domain/segment-match";
+import { scoreGrade } from "@/lib/domain/scoring";
 import { KEYWORD_TYPES, KEYWORD_TYPE_LABEL, categoryKo, toCategory } from "@/lib/domain/types";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
@@ -79,7 +80,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs text-zinc-500">
-            {categoryKo(a.product.category)} · 평가 v{a.version} · 평가일 {fmtDate(a.createdAt)}
+            {categoryKo(a.product.category)} · {a.version}번째 확인 · {fmtDate(a.createdAt)}
           </p>
           <h1 className="text-[28px] font-bold tracking-tight">
             {a.product.name}
@@ -91,24 +92,37 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
             href={`/market/${a.productId}`}
             className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
           >
-            수치 수정 후 재검증
-          </Link>
-          <Link
-            href={`/proposals/new?productId=${a.productId}`}
-            className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
-            이 제품으로 제안 작성 →
+            숫자 고쳐서 다시 확인
           </Link>
         </div>
       </div>
 
+      {/* 결과 요약 한 줄 + 지금 할 일 버튼 하나 */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-violet-50 px-5 py-4 dark:border-violet-800 dark:bg-violet-950/40">
+        <p className="text-base">
+          팔릴 가능성 점수 <b className="text-2xl tabular-nums">{score.total}점</b>
+          <span className="ml-2 font-semibold">{scoreGrade(score.total).label}</span>
+          <span className="mt-0.5 block text-sm text-zinc-600 dark:text-zinc-400">
+            {score.missing.length > 0
+              ? `채우면 점수가 올라가는 항목이 ${score.missing.length}개 있어요. 지금 점수로도 제안서를 만들 수 있어요.`
+              : "필요한 항목을 모두 채웠어요."}
+          </span>
+        </p>
+        <Link
+          href={`/proposals/new?productId=${a.productId}`}
+          className="rounded-full bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+        >
+          제안서 만들기 →
+        </Link>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
-          <Card title="수요 스코어">
+          <Card title="팔릴 가능성 점수">
             <ScoreCard score={score} />
           </Card>
 
-          <Card title="성분·표기·규제 점검" subtitle="제품 단위 · 모든 평가 차수 공통">
+          <Card title="일본 판매 전 확인할 것 (성분·표시)" subtitle="이 제품의 모든 확인 결과에 같이 적용돼요">
             <ComplianceChecklist
               productId={a.productId}
               checks={a.product.complianceChecks.map((c) => ({
@@ -120,17 +134,17 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
             />
           </Card>
 
-          <Card title="일본 검색 수요 합산">
+          <Card title="일본에서 찾아보는 정도 (검색 수)">
             {kw.count === 0 ? (
-              <p className="text-sm text-zinc-500">입력된 키워드가 없습니다.</p>
+              <p className="text-sm text-zinc-500">넣은 검색 단어가 없어요.</p>
             ) : (
               <table className="w-full text-sm">
                 <thead className="text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   <tr>
                     <th className="py-1">유형</th>
-                    <th className="py-1 text-right">키워드</th>
-                    <th className="py-1 text-right">조회수</th>
-                    <th className="py-1 text-right">전년비</th>
+                    <th className="py-1 text-right">단어 수</th>
+                    <th className="py-1 text-right">한 달 검색 수</th>
+                    <th className="py-1 text-right">작년보다</th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">
@@ -163,7 +177,7 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
                       </span>
                     )}
                     [{KEYWORD_TYPE_LABEL[k.type].ko}] {k.keyword} —{" "}
-                    {k.monthlyVolume !== null ? `${nf.format(k.monthlyVolume)}회` : "조회수 미입력"}
+                    {k.monthlyVolume !== null ? `${nf.format(k.monthlyVolume)}회` : "검색 수 없음"}
                     {k.source && ` · ${k.source}`}
                     {k.yahooCheckedAt && (
                       <span className="text-zinc-400">
@@ -181,13 +195,13 @@ async function AssessmentDetail({ params }: Pick<PageProps<"/assessments/[id]">,
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card title="제안서 초안">
+          <Card title="제안서 (초안)">
             <DraftEditor assessmentId={a.id} drafts={{ KO: toView(drafts.KO), JA: toView(drafts.JA) }} />
           </Card>
 
           <Card
-            title={`제안 기록 (${outreaches.length})`}
-            actions={<span className="text-xs text-zinc-500">Gmail·메일 앱에서 발송 후 기록</span>}
+            title={`보낸 제안 기록 (${outreaches.length})`}
+            actions={<span className="text-xs text-zinc-500">메일을 보낸 뒤 여기에 적어 두세요</span>}
           >
             <div className="flex flex-col gap-5">
               <OutreachRecorder

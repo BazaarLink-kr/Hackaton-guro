@@ -41,7 +41,7 @@ export const EVIDENCE_DIMENSIONS: Dimension[] = [
 
 /** 표의 비율 열: 분자/분모, 막대는 0~100% 한 색 (크기만 표현) */
 export const RATE_COLS: { key: keyof Funnel; label: string }[] = [
-  { key: "replied", label: "회신율" },
+  { key: "replied", label: "답장 비율" },
   { key: "positive", label: "관심·샘플" },
   { key: "quoted", label: "견적" },
   { key: "ordered", label: "발주" },
@@ -63,7 +63,7 @@ export function InsightEmpty({ rows }: { rows: InsightRow[] | null }) {
       <p className="py-6 text-center text-sm text-zinc-500">
         아직 발송 기록된 제안이 없어 검증할 데이터가 없습니다. 제안을 발송하고{" "}
         <Link href="/" className="underline">
-          홈 Summary
+          홈 보낸 제안 현황
         </Link>
         에서 회신·반응을 기록하면 여기에 쌓입니다.
       </p>

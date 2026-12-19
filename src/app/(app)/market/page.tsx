@@ -20,11 +20,11 @@ export default function MarketPage() {
     <>
       <StageSteps stage="product" current="market" />
       <PageTitle
-        title="시장성 검증"
-        desc="등록한 제품별로 한국 실적·일본 검색 수요·화제성을 입력해 수요 스코어를 매깁니다. 검증이 안 된 제품이 위에 옵니다."
+        title="팔릴지 확인"
+        desc="제품마다 한국에서 얼마나 팔렸는지, 일본에서 얼마나 찾아보는지 넣으면 팔릴 가능성 점수를 알려 줘요. 아직 확인 안 한 제품이 위에 있어요."
         actions={
           <Link href="/products/new" className={pillSecondary}>
-            + 제품등록
+            + 제품 등록
           </Link>
         }
       />
@@ -47,11 +47,11 @@ async function MarketList() {
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-zinc-200 bg-panel p-8 text-center text-sm text-zinc-500 dark:border-zinc-800">
-        검증할 제품이 없습니다. 먼저{" "}
+        아직 제품이 없어요. 먼저{" "}
         <Link href="/products/new" className="underline">
           제품을 등록
         </Link>
-        하세요.
+        해 보세요.
       </div>
     );
   }
@@ -62,9 +62,9 @@ async function MarketList() {
         <thead className="border-b border-zinc-200 text-xs font-semibold whitespace-nowrap text-zinc-600 dark:border-zinc-800 dark:text-zinc-300">
           <tr>
             <th className="px-4 py-3">제품</th>
-            <th className="px-4 py-3">수요 스코어</th>
-            <th className="px-4 py-3 text-right">보완 필요</th>
-            <th className="px-4 py-3">평가 차수 · 평가일</th>
+            <th className="px-4 py-3">팔릴 가능성 점수</th>
+            <th className="px-4 py-3 text-right">채우면 오르는 항목</th>
+            <th className="px-4 py-3">몇 번째 확인 · 날짜</th>
             <th className="px-4 py-3">
               <span className="sr-only">동작</span>
             </th>
@@ -89,12 +89,12 @@ async function MarketList() {
                       <span className={`rounded px-1.5 py-0.5 text-xs ${GRADE_CLS[grade.tone]}`}>{grade.label}</span>
                     </>
                   ) : (
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-900 dark:text-amber-200">미검증</span>
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-900 dark:text-amber-200">아직 확인 전</span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">{latest ? `${latest.missing}개` : <span className="text-zinc-400">—</span>}</td>
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums">
-                  {latest ? `v${latest.version} · ${fmtDate(latest.createdAt)}` : <span className="text-zinc-400">—</span>}
+                  {latest ? `${latest.version}번째 · ${fmtDate(latest.createdAt)}` : <span className="text-zinc-400">—</span>}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2 whitespace-nowrap">
@@ -110,7 +110,7 @@ async function MarketList() {
                       href={`/market/${p.id}`}
                       className="rounded-lg bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                     >
-                      {latest ? "재검증" : "검증하기"} →
+                      {latest ? "다시 확인하기" : "확인하기"} →
                     </Link>
                   </div>
                 </td>

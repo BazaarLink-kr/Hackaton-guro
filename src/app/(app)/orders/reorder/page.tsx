@@ -23,7 +23,7 @@ export default function ReorderPage() {
     <>
       <StageSteps stage="deal" current="reorder" />
       <PageTitle
-        title="재발주"
+        title="다시 주문"
         desc="바이어×제품별 발주 이력으로 재발주 간격과 다음 예상일을 계산합니다. 예상일이 지났거나 다가온 순으로 보여 줍니다."
       />
       <Suspense fallback={<LoadingText />}>

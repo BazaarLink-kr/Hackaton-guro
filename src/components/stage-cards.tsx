@@ -49,7 +49,7 @@ export function StageCards({ stages, recent }: { stages: StageSummary[]; recent?
                 ))
               ) : (
                 <Link href={s.idle.href} className="text-zinc-500 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">
-                  할 일 없음 · {s.idle.label} →
+                  지금은 할 일이 없어요 · {s.idle.label} →
                 </Link>
               )}
             </div>

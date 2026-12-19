@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStageSummaries, type StageSource } from "./home-stages";
+import { buildStageSummaries, nextAction, type StageSource } from "./home-stages";
 import { computeKpi } from "./outreach";
 
 const base: StageSource = {
@@ -19,7 +19,7 @@ describe("buildStageSummaries", () => {
     expect(b.href).toBe("/buyers");
     expect(b.todos).toEqual([{ label: "바이어 소개 안내 보기", href: "/buyers" }]);
     expect(d.todos).toEqual([]);
-    expect(i.metrics.find((m) => m.key === "replied")?.hint).toBe("회신율 —");
+    expect(i.metrics.find((m) => m.key === "replied")?.hint).toBe("답장 비율 —");
   });
 
   it("미검증 제품·미제안 바이어·연체·기한 지난 견적·재발주를 할 일로", () => {
@@ -39,14 +39,14 @@ describe("buildStageSummaries", () => {
       payments: ["OVERDUE", "PAID", "INVOICED"],
       reorderDue: 1,
     });
-    expect(p.todos.map((t) => t.label)).toEqual(["미검증 제품 1개 시장성 검증", "아직 제안 안 한 제품 1개"]);
-    expect(p.metrics[0]).toMatchObject({ value: 3, hint: "미검증 1" });
-    expect(b.todos.map((t) => t.label)).toEqual(["미제안 바이어 1곳 매칭"]);
+    expect(p.todos.map((t) => t.label)).toEqual(["제품 1개, 팔릴지 확인하기", "아직 제안서를 안 만든 제품 1개"]);
+    expect(p.metrics[0]).toMatchObject({ value: 3, hint: "확인 전 1" });
+    expect(b.todos.map((t) => t.label)).toEqual(["아직 제안 안 한 바이어 1곳 보기"]);
     expect(b.metrics.find((m) => m.key === "introduced")).toMatchObject({ label: "BazaarLink 소개", value: 1 });
     expect(b.metrics.some((m) => m.key === "segments")).toBe(false);
     expect(d.metrics.map((m) => [m.value, m.hint])).toEqual([
       [2, "기한 지남 1"],
-      [3, "미회수 2"],
+      [3, "입금 전 2"],
       [1, undefined],
     ]);
     expect(d.todos.map((t) => t.href)).toEqual(["/orders?status=OVERDUE", "/orders/quotes?status=SENT", "/orders/reorder"]);
@@ -61,8 +61,20 @@ describe("buildStageSummaries", () => {
     const i = buildStageSummaries({ ...base, kpi })[3];
     expect(i.metrics.map((m) => [m.value, m.hint])).toEqual([
       [3, undefined],
-      [1, "회신율 33.3%"],
+      [1, "답장 비율 33.3%"],
       [1, undefined],
     ]);
+  });
+});
+
+describe("nextAction", () => {
+  it("할 일이 있는 첫 단계의 첫 할 일을 고른다", () => {
+    expect(nextAction(buildStageSummaries(base))).toEqual({ label: "첫 제품 등록하기", href: "/products/new" });
+    const onlyBuyer = buildStageSummaries({ ...base, products: [{ assessed: true, outreachCount: 1 }] });
+    expect(nextAction(onlyBuyer)).toEqual({ label: "바이어 소개 안내 보기", href: "/buyers" });
+  });
+  it("할 일이 하나도 없으면 null", () => {
+    const stages = buildStageSummaries(base).map((s) => ({ ...s, todos: [] }));
+    expect(nextAction(stages)).toBeNull();
   });
 });

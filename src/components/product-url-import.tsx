@@ -21,7 +21,7 @@ const LABEL: Record<keyof ProductFields, string> = {
   keyFunctions: "핵심 기능",
   keyIngredients: "주요 성분",
   targetAge: "주 타겟 연령대",
-  targetNeeds: "타겟 니즈",
+  targetNeeds: "고객의 고민",
 };
 const KEYS = Object.keys(LABEL) as (keyof ProductFields)[];
 
@@ -56,7 +56,7 @@ export function ProductUrlImport({ onApply }: { onApply: (values: Partial<Produc
       </p>
       <p className="mt-0.5 text-xs text-zinc-500">
         제품을 등록해 둔 상세 페이지 URL을 넣으면 제품명·브랜드·카테고리와, 페이지에 나온 주요 성분·기능(일본어 용어로 변환)을
-        채웁니다. 페이지에 있는 내용만 쓰며 일본어 제품명·타겟 니즈는 직접 입력하세요. 저장 전에 꼭 확인·수정하세요.
+        채웁니다. 페이지에 있는 내용만 쓰며 일본어 제품명·고객의 고민은 직접 넣어 주세요. 저장 전에 꼭 확인·수정하세요.
       </p>
       {/* 바깥 평가 폼 안에 있으므로 form 대신 div + Enter 처리 */}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">

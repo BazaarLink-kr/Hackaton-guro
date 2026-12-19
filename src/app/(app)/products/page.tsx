@@ -14,11 +14,11 @@ export default function ProductsPage() {
     <>
       <StageSteps stage="product" current="register" />
       <PageTitle
-        title="제품등록"
-        desc="수출할 제품(SKU)의 기본 정보를 등록·관리합니다. 등록한 제품은 시장성 검증과 제안에서 불러옵니다."
+        title="제품 등록"
+        desc="일본에 팔고 싶은 제품의 정보를 넣어 주세요. 여기 넣은 정보로 팔릴지 확인하고 제안서를 만들어요."
         actions={
           <Link href="/products/new" className={pillPrimary}>
-            + 제품등록
+            + 제품 등록
           </Link>
         }
       />
@@ -55,7 +55,7 @@ async function ProductList() {
             <th className="px-4 py-3">제품</th>
             <th className="px-4 py-3">카테고리</th>
             <th className="px-4 py-3">타겟</th>
-            <th className="px-4 py-3">시장성 검증</th>
+            <th className="px-4 py-3">팔릴지 확인</th>
             <th className="px-4 py-3 text-right">제안</th>
             <th className="px-4 py-3">
               <span className="sr-only">동작</span>
@@ -84,7 +84,7 @@ async function ProductList() {
                     </span>
                   </Link>
                 ) : (
-                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-900 dark:text-amber-200">미검증</span>
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-900 dark:text-amber-200">아직 확인 전</span>
                 )}
               </td>
               <td className="px-4 py-3 text-right tabular-nums">{outreachCount}건</td>
@@ -100,7 +100,7 @@ async function ProductList() {
                     href={`/market/${p.id}`}
                     className="rounded-lg bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                   >
-                    {latest ? "재검증" : "시장성 검증"} →
+                    {latest ? "다시 확인하기" : "팔릴지 확인하기"} →
                   </Link>
                 </div>
               </td>

@@ -79,7 +79,7 @@ async function OutreachDetail({ params }: Pick<PageProps<"/outreach/[id]">, "par
               {o.replySnippet}
             </p>
           )}
-          <p className="mt-3 text-xs text-zinc-500">상태 변경은 홈의 제안 상황 Summary 표에서 합니다.</p>
+          <p className="mt-3 text-xs text-zinc-500">상태는 홈의 &lsquo;보낸 제안 현황&rsquo; 표에서 바꿀 수 있어요.</p>
         </Card>
 
         <div className="flex flex-col gap-6">

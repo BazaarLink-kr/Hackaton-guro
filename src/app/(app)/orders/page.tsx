@@ -19,7 +19,7 @@ export default function OrdersPage({ searchParams }: Props) {
     <>
       <StageSteps stage="deal" current="orders" />
       <PageTitle
-        title="발주·회수"
+        title="주문·입금 확인"
         desc="발주·출고·청구·입금 현황입니다. 발주와 입금은 제안 기록 상세(바이어명 클릭)에서 입력합니다."
       />
       <Suspense fallback={<LoadingText />}>
@@ -55,7 +55,7 @@ async function Orders({ searchParams }: Pick<Props, "searchParams">) {
         <p className="py-6 text-center text-sm text-zinc-500">
           아직 발주 기록이 없습니다. 바이어가 발주를 확정하면{" "}
           <Link href="/" className="underline">
-            홈 Summary
+            홈 보낸 제안 현황
           </Link>
           에서 해당 제안의 바이어명을 눌러 발주를 추가하세요.
         </p>

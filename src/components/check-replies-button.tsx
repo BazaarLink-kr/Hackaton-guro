@@ -18,12 +18,12 @@ export function CheckRepliesButton() {
     startTransition(async () => {
       const r = await checkReplies();
       if (!r.ok) return setMsg({ ok: false, text: r.error });
-      if (r.pending === 0) return setMsg({ ok: true, text: "회신을 기다리는 발송 건이 없습니다." });
+      if (r.pending === 0) return setMsg({ ok: true, text: "답장을 기다리는 제안이 없어요." });
       setMsg({
         ok: true,
         text: r.recorded.length
-          ? `회신 ${r.recorded.length}건 기록: ${r.recorded.map((x) => x.buyer).join(", ")}`
-          : `새 회신 없음 (대기 ${r.pending}건 확인)`,
+          ? `답장 ${r.recorded.length}건을 찾았어요: ${r.recorded.map((x) => x.buyer).join(", ")}`
+          : `새 답장이 없어요 (기다리는 제안 ${r.pending}건 확인)`,
       });
       if (r.recorded.length) router.refresh();
     });
@@ -45,7 +45,7 @@ export function CheckRepliesButton() {
         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-violet-300 px-2.5 py-1 text-sm font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50 dark:border-violet-700 dark:text-violet-300 dark:hover:bg-violet-950"
       >
         <MailCheck className="size-4" aria-hidden />
-        {pending ? "확인 중…" : "회신 확인"}
+        {pending ? "확인 중…" : "답장 확인"}
       </button>
     </div>
   );

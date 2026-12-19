@@ -34,9 +34,9 @@ const NAV: NavEntry[] = [
     step: 1,
     label: "제품",
     items: [
-      { href: "/products", label: "제품등록", icon: PackagePlus, match: (p) => p.startsWith("/products") },
-      { href: "/market", label: "시장성 검증", icon: SearchCheck, match: (p) => p.startsWith("/market") || p.startsWith("/assessments/") },
-      { href: "/proposals", label: "제안", icon: Send, match: (p) => p.startsWith("/proposals") || p.startsWith("/outreach/") },
+      { href: "/products", label: "제품 등록", icon: PackagePlus, match: (p) => p.startsWith("/products") },
+      { href: "/market", label: "팔릴지 확인", icon: SearchCheck, match: (p) => p.startsWith("/market") || p.startsWith("/assessments/") },
+      { href: "/proposals", label: "제안서 만들기", icon: Send, match: (p) => p.startsWith("/proposals") || p.startsWith("/outreach/") },
     ],
   },
   {
@@ -45,30 +45,30 @@ const NAV: NavEntry[] = [
     items: [
       // 세그먼트 관리(고급)·직접 등록은 내 바이어 화면 안에서 들어간다
       { href: "/buyers", label: "내 바이어", icon: Users, match: (p) => p.startsWith("/buyers") && !p.startsWith("/buyers/match") },
-      { href: "/buyers/match", label: "바이어 매칭", icon: Handshake, match: (p) => p.startsWith("/buyers/match") },
+      { href: "/buyers/match", label: "어울리는 바이어 찾기", icon: Handshake, match: (p) => p.startsWith("/buyers/match") },
     ],
   },
   {
     step: 3,
-    label: "수주·회수",
+    label: "주문·대금",
     items: [
-      { href: "/orders/quotes", label: "견적", icon: FileText, match: (p) => p.startsWith("/orders/quotes") },
+      { href: "/orders/quotes", label: "가격 제안(견적)", icon: FileText, match: (p) => p.startsWith("/orders/quotes") },
       {
         href: "/orders",
-        label: "발주·회수",
+        label: "주문·입금 확인",
         icon: ReceiptText,
         match: (p) => p.startsWith("/orders") && !p.startsWith("/orders/quotes") && !p.startsWith("/orders/reorder"),
       },
-      { href: "/orders/reorder", label: "재발주", icon: Repeat, match: (p) => p.startsWith("/orders/reorder") },
+      { href: "/orders/reorder", label: "다시 주문", icon: Repeat, match: (p) => p.startsWith("/orders/reorder") },
     ],
   },
   {
     step: 4,
-    label: "성과 검증",
+    label: "결과 보기",
     items: [
-      { href: "/insights", label: "전체 퍼널", icon: Funnel, match: (p) => p === "/insights" },
-      { href: "/insights/segments", label: "세그먼트 성과", icon: ChartColumn, match: (p) => p.startsWith("/insights/segments") },
-      { href: "/insights/evidence", label: "수요 근거 성과", icon: Lightbulb, match: (p) => p.startsWith("/insights/evidence") },
+      { href: "/insights", label: "전체 진행 결과", icon: Funnel, match: (p) => p === "/insights" },
+      { href: "/insights/segments", label: "바이어 유형별 결과", icon: ChartColumn, match: (p) => p.startsWith("/insights/segments") },
+      { href: "/insights/evidence", label: "어떤 근거가 통했나", icon: Lightbulb, match: (p) => p.startsWith("/insights/evidence") },
     ],
   },
 ];

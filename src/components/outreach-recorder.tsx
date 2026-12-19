@@ -204,7 +204,7 @@ function ComposePanel({
       </div>
       {placeholders.length > 0 && (
         <p className="text-xs text-amber-700 dark:text-amber-300">
-          본문에 채워지지 않은 항목이 있습니다: {placeholders.join(" ")} — 발신자 정보를 넣고 초안을 다시
+          본문에 채워지지 않은 항목이 있습니다: {placeholders.join(" ")} — 보내는 사람(우리 회사) 정보를 넣고 초안을 다시
           생성·저장하거나 메일러에서 수정하세요.
         </p>
       )}

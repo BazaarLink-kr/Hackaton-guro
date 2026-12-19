@@ -41,7 +41,7 @@ export function RecentAssessments({
         <table className="w-full text-sm">
           <thead className="text-left text-xs font-semibold text-zinc-600 dark:text-zinc-300">
             <tr>
-              <th className="py-2">제품 (SKU)</th>
+              <th className="py-2">제품</th>
               <th className="py-2">브랜드 / 카테고리</th>
               <th className="w-48 py-2">총점</th>
               <th className="py-2">누락</th>
@@ -89,7 +89,7 @@ export function RecentAssessments({
                   <td>
                     {r.score.missing.length > 0 ? (
                       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900 dark:text-amber-200">
-                        보완 필요 {r.score.missing.length}
+                        채우면 오르는 항목 {r.score.missing.length}
                       </span>
                     ) : (
                       <span className="text-xs text-emerald-600">없음</span>
@@ -166,7 +166,7 @@ export function SkuScoreDrawer({
             상세 · 초안 편집 열기
           </DrawerLink>
           <DrawerLink href={`/market/${item.productId}`}>
-            이 SKU 시장성 재검증
+            이 제품 다시 확인하기
           </DrawerLink>
           <DrawerLink href={`/proposals?productId=${item.productId}`}>
             신규 제안 만들기{" "}

@@ -23,11 +23,11 @@ type TextKey = { [K in keyof ProductState]: ProductState[K] extends string ? K :
 
 const OUTLINE = [
   { id: "basic", label: "대표 정보" },
-  { id: "images", label: "제품 이미지" },
+  { id: "images", label: "제품 사진" },
   { id: "functions", label: "핵심 기능" },
   { id: "ingredients", label: "성분·효능" },
   { id: "evidence", label: "시험·인증" },
-  { id: "target", label: "타겟·사용 환경" },
+  { id: "target", label: "누구에게 맞나요" },
   { id: "story", label: "브랜드 스토리" },
 ] as const;
 
@@ -95,7 +95,7 @@ export function ProductForm({
           submit();
         }}
       >
-        <Block id="basic" no={1} title="대표 정보" desc="* 필수 · 제품 페이지 URL로 불러온 뒤 확인·수정할 수 있습니다.">
+        <Block id="basic" no={1} title="대표 정보" desc="* 표시는 꼭 넣어야 해요. 제품 페이지 주소(URL)를 넣으면 자동으로 채워 줘요. 채워진 내용은 확인하고 고치면 돼요.">
           <ProductUrlImport
             onApply={({ keyIngredients, ...values }) =>
               setProduct((p) => ({
@@ -122,11 +122,11 @@ export function ProductForm({
               </select>
             </label>
             <Field label="용량" value={product.volume} onChange={set("volume")} hint="예: 30ml, 50g, 70매" />
-            <Field label="한 줄 소개" value={product.positioning} onChange={set("positioning")} hint="시트 제품명 아래 굵은 한 줄 · 일본어 입력 권장" />
+            <Field label="한 줄 소개" value={product.positioning} onChange={set("positioning")} hint="제품 시트에서 제품 이름 아래에 크게 보여요. 일본어로 쓰면 더 좋아요." />
           </Grid>
         </Block>
 
-        <Block id="images" no={2} title="제품 이미지" desc="첫 번째 이미지가 대표 이미지로 제품 시트에 들어갑니다. 최대 3장 · 올릴 때 자동으로 크기를 줄입니다.">
+        <Block id="images" no={2} title="제품 사진" desc="첫 번째 사진이 대표 사진이 돼요. 3장까지 올릴 수 있고, 크기는 자동으로 줄여 줘요.">
           {productId ? (
             <ProductImages productId={productId} initial={images} onCount={setImageCount} readOnly={readOnly} />
           ) : (
@@ -134,26 +134,26 @@ export function ProductForm({
           )}
         </Block>
 
-        <Block id="functions" no={3} title="핵심 기능" desc="한 줄에 하나씩">
-          <Area label="핵심 기능 *" value={product.keyFunctions} onChange={set("keyFunctions")} hint="일본어 제안서에 그대로 들어가므로 일본어 입력 권장" />
+        <Block id="functions" no={3} title="핵심 기능" desc="제품이 무엇에 좋은지 한 줄에 하나씩 적어요.">
+          <Area label="핵심 기능 *" value={product.keyFunctions} onChange={set("keyFunctions")} hint="일본어 제안서에 그대로 들어가요. 일본어로 쓰면 더 좋아요." />
         </Block>
 
-        <Block id="ingredients" no={4} title="성분·효능 *" desc="성분마다 함량과 효능을 적습니다. 효능은 일본어 입력 권장 — 제안서·시트에 그대로 들어갑니다.">
+        <Block id="ingredients" no={4} title="성분·효능 *" desc="바이어가 가장 먼저 보는 부분이에요. 성분마다 함량과 효과를 적어요. 효과는 일본어로 쓰면 더 좋아요.">
           <IngredientRows rows={product.ingredients} onChange={(ingredients) => patch({ ingredients })} />
         </Block>
 
-        <Block id="evidence" no={5} title="시험·인증 (선택)" desc="근거 자료가 있는 것만 적어 주세요. 제안서·시트에 그대로 인용됩니다.">
+        <Block id="evidence" no={5} title="시험·인증 (선택)" desc="증명할 자료가 있는 것만 적어 주세요. 제안서와 제품 시트에 그대로 들어가요.">
           <TestRows rows={product.tests} onChange={(tests) => patch({ tests })} />
           <div className="flex flex-col gap-2 text-sm">
-            <span className="font-medium">인증·입점</span>
+            <span className="font-medium">받은 인증·입점한 곳</span>
             <ChipSet options={CERTIFICATIONS} value={product.certifications} onChange={(certifications) => patch({ certifications })} />
           </div>
         </Block>
 
-        <Block id="target" no={6} title="타겟·사용 환경">
+        <Block id="target" no={6} title="누구에게 맞나요? (고객·사용 환경)" desc="어떤 고객에게 맞는지 적으면 팔릴 가능성 점수가 올라가요.">
           <Grid>
             <TargetFields age={product.targetAge} gender={product.targetGender} onAge={set("targetAge")} onGender={set("targetGender")} />
-            <Field label="타겟 니즈" value={product.targetNeeds} onChange={set("targetNeeds")} hint="예: 肌荒れ・ゆらぎ肌ケア" />
+            <Field label="고객의 고민" value={product.targetNeeds} onChange={set("targetNeeds")} hint="예: 肌荒れ・ゆらぎ肌ケア" />
           </Grid>
           <div className="flex flex-col gap-2 text-sm">
             <span className="font-medium">사용 환경</span>
@@ -165,7 +165,7 @@ export function ProductForm({
           id="story"
           no={7}
           title="브랜드 스토리 (선택)"
-          desc="제안서 맨 아래에 항목당 한 줄로 들어갑니다. 장황한 연혁·미사여구 대신 실제 개발 배경·성분 선택 이유·특징만 짧게 적어 주세요. 느낌표·장식 기호는 제안서에서 자동으로 빠집니다."
+          desc="제안서 맨 아래에 한 줄씩 들어가요. 왜 만들었는지, 왜 이 성분을 골랐는지처럼 사실만 짧게 적어 주세요. 느낌표나 꾸밈 기호는 자동으로 빠져요."
         >
           <BrandStoryFields values={product} onChange={(key, value) => set(key)(value)} />
         </Block>
@@ -173,10 +173,10 @@ export function ProductForm({
         <ErrorList errors={errors} />
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" disabled={saving || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} className={primaryBtnCls}>
-            {saving ? "저장 중..." : productId ? "제품 정보 저장" : "제품 등록 → 시장성 검증"}
+            {saving ? "저장 중..." : productId ? "제품 정보 저장" : "등록하고 팔릴지 확인하기 →"}
           </button>
           <ReadOnlyHint />
-        {productId && <span className="text-xs text-zinc-500">이미 만든 평가·초안은 그대로이며, 다음 평가·초안부터 반영됩니다.</span>}
+        {productId && <span className="text-xs text-zinc-500">이미 만든 결과와 제안서는 그대로예요. 다음에 확인할 때부터 바뀐 정보가 들어가요.</span>}
         </div>
       </form>
 
