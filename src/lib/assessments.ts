@@ -8,6 +8,7 @@ import type { OutreachRow } from "@/components/outreach-summary-table";
 import { fmtDate } from "@/components/ui";
 import { summarizeCompliance } from "@/lib/domain/compliance";
 import { CERT_KEYS, ENV_KEYS, readIngredients, readTests } from "@/lib/domain/catalog";
+import { DEFAULT_SEGMENTS } from "@/lib/domain/default-segments";
 import { assessmentScope, buyerScope, outreachScope, productScope, quoteScope, segmentScope } from "@/lib/org-scope";
 
 // 모든 조회는 첫 인자 orgId(로그인한 회사)로 범위를 제한한다. 단건 조회는 다른 회사 id면 null.
@@ -67,10 +68,32 @@ export function listBuyerSegments(orgId: string, filter: { channel?: ChannelType
       buyers: {
         where: buyerScope(orgId),
         orderBy: { companyName: "asc" },
-        include: { _count: { select: { outreaches: true } } },
+        include: { _count: { select: { outreaches: true, leadLinks: true } } },
       },
     },
   });
+}
+
+/** 세그먼트가 하나도 없는 회사(기본 세그먼트 도입 전 가입)에 기본 세그먼트를 채운다. 데모 회사는 건드리지 않는다 */
+export async function ensureDefaultSegments(orgId: string, isDemo: boolean) {
+  if (isDemo) return;
+  if ((await prisma.buyerSegment.count({ where: segmentScope(orgId) })) > 0) return;
+  await prisma.buyerSegment.createMany({
+    data: DEFAULT_SEGMENTS.map((s) => ({ ...s, organizationId: orgId })),
+    skipDuplicates: true,
+  });
+}
+
+/** 소개 대기 안내용: 이 회사 제품 카테고리에 관심을 보인, 아직 연결 안 된 바이어 접수 수 (숫자만) */
+export async function poolSource(orgId: string) {
+  const products = await prisma.product.findMany({ where: productScope(orgId), select: { category: true } });
+  const categories = [...new Set(products.map((p) => p.category))];
+  const poolCount = categories.length
+    ? await prisma.buyerLead.count({
+        where: { status: { not: "CLOSED" }, categories: { hasSome: categories }, links: { none: { organizationId: orgId } } },
+      })
+    : 0;
+  return { productCount: products.length, poolCount };
 }
 
 export function listBuyers(orgId: string) {
@@ -322,18 +345,16 @@ export async function nextDraftVersion(assessmentId: string, language: "KO" | "J
   return (latest?.version ?? 0) + 1;
 }
 
-/** 홈 단계 카드용 원자료: 제품(검증·제안 여부), 바이어 제안 수, 세그먼트 수, 견적 상태 */
+/** 홈 단계 카드용 원자료: 제품(검증·제안 여부), 바이어 제안 수·소개 여부, 견적 상태 */
 export async function stageSource(orgId: string) {
-  const [products, buyers, segmentCount, quotes] = await Promise.all([
+  const [products, buyers, quotes] = await Promise.all([
     listProductsWithLatest(orgId),
-    prisma.buyer.findMany({ where: buyerScope(orgId), select: { _count: { select: { outreaches: true } } } }),
-    prisma.buyerSegment.count({ where: segmentScope(orgId) }),
+    prisma.buyer.findMany({ where: buyerScope(orgId), select: { _count: { select: { outreaches: true, leadLinks: true } } } }),
     prisma.quote.findMany({ where: quoteScope(orgId), select: { status: true, validUntil: true } }),
   ]);
   return {
     products: products.map((p) => ({ assessed: p.latest !== null, outreachCount: p.outreachCount })),
-    buyers: buyers.map((b) => ({ outreachCount: b._count.outreaches })),
-    segmentCount,
+    buyers: buyers.map((b) => ({ outreachCount: b._count.outreaches, introduced: b._count.leadLinks > 0 })),
     quotes: quotes.map((q) => ({ status: q.status, validUntil: dateOnly(q.validUntil) })),
   };
 }

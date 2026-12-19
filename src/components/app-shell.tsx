@@ -20,7 +20,6 @@ import {
   Repeat,
   SearchCheck,
   Send,
-  Tags,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -44,13 +43,8 @@ const NAV: NavEntry[] = [
     step: 2,
     label: "바이어",
     items: [
-      { href: "/buyers/segments", label: "세그먼트", icon: Tags, match: (p) => p.startsWith("/buyers/segments") },
-      {
-        href: "/buyers",
-        label: "바이어 등록",
-        icon: Users,
-        match: (p) => p.startsWith("/buyers") && !p.startsWith("/buyers/segments") && !p.startsWith("/buyers/match"),
-      },
+      // 세그먼트 관리(고급)·직접 등록은 내 바이어 화면 안에서 들어간다
+      { href: "/buyers", label: "내 바이어", icon: Users, match: (p) => p.startsWith("/buyers") && !p.startsWith("/buyers/match") },
       { href: "/buyers/match", label: "바이어 매칭", icon: Handshake, match: (p) => p.startsWith("/buyers/match") },
     ],
   },

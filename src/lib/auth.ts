@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { DEFAULT_SEGMENTS } from "@/lib/domain/default-segments";
 import { createSupabaseServerClient, isAuthConfigured } from "@/lib/supabase/server";
 import { NOT_FOUND_MESSAGE, inviteConfigFromEnv, isDemoEmail, planMembership, writeBlockReason, type SessionContext, type SignupMeta } from "@/lib/domain/access";
 
@@ -48,7 +49,8 @@ export async function ensureMembership(user: AuthUser): Promise<"ready" | "onboa
 /** 판매자 회사 + 소유자 소속을 한 번에 만든다 (가입 확인 · 온보딩 공용) */
 export async function createSellerOrganization(userId: string, name: string, sellerKind: "MANUFACTURER" | "BRAND") {
   await prisma.organization.create({
-    data: { name, type: "SELLER", sellerKind, members: { create: { userId, role: "OWNER" } } },
+    // 기본 세그먼트(바이어 유형)를 함께 만들어, 처음부터 직접 등록이 막히지 않게 한다
+    data: { name, type: "SELLER", sellerKind, members: { create: { userId, role: "OWNER" } }, segments: { create: [...DEFAULT_SEGMENTS] } },
   });
 }
 

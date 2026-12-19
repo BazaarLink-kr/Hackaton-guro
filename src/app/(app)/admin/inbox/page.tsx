@@ -7,7 +7,7 @@ import { CopyButton } from "@/components/copy-button";
 import { DbNotice, LoadingText, PageTitle, fmtDate } from "@/components/ui";
 import { getSessionContext } from "@/lib/auth";
 import { SELLER_KIND_LABEL } from "@/lib/domain/access";
-import { INVITE_STATUSES, INVITE_STATUS_LABEL, LEAD_STATUSES, LEAD_STATUS_LABEL } from "@/lib/domain/leads";
+import { INVITE_STATUSES, INVITE_STATUS_LABEL, LEAD_STATUSES, LEAD_STATUS_LABEL, suitableSellers, type SuitableSeller } from "@/lib/domain/leads";
 import { CHANNEL_LABEL } from "@/lib/domain/outreach";
 import { CATEGORY_OPTIONS } from "@/lib/domain/types";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
@@ -94,7 +94,16 @@ function Contact({ name, email, phone }: { name: string; email: string; phone: s
   );
 }
 
-const rowCls = "grid gap-4 rounded-xl border border-zinc-200 bg-white p-4 md:grid-cols-[1.2fr_1.4fr_1fr] dark:border-zinc-800 dark:bg-zinc-900";
+/** 바이어 관심 카테고리와 맞는 판매자 (검증된 제품 수 표시) — 운영자가 연결 대상을 빨리 고르도록 */
+function SuitableSellers({ list }: { list: SuitableSeller[] }) {
+  return (
+    <span className="text-xs text-zinc-600 dark:text-zinc-400">
+      적합 판매자: {list.length ? list.map((s) => `${s.name}(${s.verifiedCount ? `검증 ${s.verifiedCount}` : "등록만"})`).join(" · ") : "카테고리가 맞는 판매자 없음"}
+    </span>
+  );
+}
+
+const rowCls ="grid gap-4 rounded-xl border border-zinc-200 bg-white p-4 md:grid-cols-[1.2fr_1.4fr_1fr] dark:border-zinc-800 dark:bg-zinc-900";
 
 async function InviteList({ status }: { status?: string }) {
   const rows = await prisma.inviteRequest.findMany({
@@ -129,11 +138,24 @@ async function LeadList({ status }: { status?: string }) {
     prisma.buyerLead.findMany({
       where: status ? { status: status as (typeof LEAD_STATUSES)[number] } : {},
       orderBy: { createdAt: "desc" },
-      include: { links: { select: { organization: { select: { name: true } } }, orderBy: { createdAt: "asc" } } },
+      include: { links: { select: { organizationId: true, organization: { select: { name: true } } }, orderBy: { createdAt: "asc" } } },
     }),
-    prisma.organization.findMany({ where: { type: "SELLER", isDemo: false }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.organization.findMany({
+      where: { type: "SELLER", isDemo: false },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, products: { select: { category: true, _count: { select: { assessments: true } } } } },
+    }),
   ]);
   if (rows.length === 0) return <Empty />;
+  // 적합 판매자 판정용: 제품 카테고리 + 시장성 검증 여부
+  const sellerProducts = sellers.map((s) => ({
+    id: s.id,
+    name: s.name,
+    products: s.products.map((p) => ({ category: p.category, verified: p._count.assessments > 0 })),
+  }));
+  const sellerOptions = sellers.map(({ id, name }) => ({ id, name }));
+  const suitableFor = (r: (typeof rows)[number]) =>
+    suitableSellers({ categories: r.categories, linkedOrgIds: r.links.map((l) => l.organizationId) }, sellerProducts);
   return (
     <ul className="flex flex-col gap-3">
       {rows.map((r) => (
@@ -156,7 +178,8 @@ async function LeadList({ status }: { status?: string }) {
               <span className="text-xs text-zinc-500">
                 연결된 판매자: {r.links.length ? r.links.map((l) => l.organization.name).join(", ") : "없음"}
               </span>
-              <ConnectControl leadId={r.id} sellers={sellers} />
+              <SuitableSellers list={suitableFor(r)} />
+              <ConnectControl leadId={r.id} sellers={sellerOptions} suitable={suitableFor(r)} />
             </div>
           </div>
           <div className="flex flex-col gap-2">

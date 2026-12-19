@@ -13,8 +13,7 @@ const STAGES = {
   buyer: {
     label: "2단계 바이어",
     steps: [
-      { key: "segments", label: "세그먼트", href: "/buyers/segments" },
-      { key: "register", label: "바이어 등록", href: "/buyers" },
+      { key: "list", label: "내 바이어", href: "/buyers" },
       { key: "match", label: "바이어 매칭", href: "/buyers/match" },
     ],
   },

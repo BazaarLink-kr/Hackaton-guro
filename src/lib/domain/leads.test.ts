@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyerLeadSchema, inviteRequestSchema, inviteFieldErrorKo, isRecentDuplicate, leadFieldErrorJa, planConnection, BUYER_STEPS, INVITE_STEPS, firstStepWithField } from "./leads";
+import { buyerLeadSchema, inviteRequestSchema, inviteFieldErrorKo, isRecentDuplicate, leadFieldErrorJa, planConnection, BUYER_STEPS, INVITE_STEPS, firstStepWithField, suitableSellers } from "./leads";
 
 describe("inviteRequestSchema", () => {
   const ok = { companyName: " A사 ", contactName: "홍길동", email: "a@b.co", sellerKind: "BRAND", consent: "on" };
@@ -86,5 +86,32 @@ describe("wizard steps", () => {
     expect(BUYER_STEPS.flatMap((s) => s.fields).sort()).toEqual(
       ["categories", "channelType", "companyName", "conditionNote", "consentMail", "consentShare", "contactName", "email", "phone"]);
     expect(INVITE_STEPS.flatMap((s) => s.fields).sort()).toEqual(["companyName", "consent", "contactName", "email", "message", "phone", "sellerKind"]);
+  });
+});
+
+describe("suitableSellers", () => {
+  const sellers = [
+    { id: "o1", name: "나사", products: [{ category: "skincare", verified: false }] },
+    { id: "o2", name: "가사", products: [{ category: "skincare", verified: true }, { category: "cleansing", verified: true }, { category: "makeup", verified: true }] },
+    { id: "o3", name: "다사", products: [{ category: "makeup", verified: true }] },
+    { id: "o4", name: "라사", products: [{ category: "cleansing", verified: true }] },
+    { id: "o5", name: "마사", products: [] },
+  ];
+
+  it("관심 카테고리와 겹치는 판매자만, 이미 연결된 회사는 빼고, 검증 수 많은 순", () => {
+    const r = suitableSellers({ categories: ["skincare", "cleansing"], linkedOrgIds: ["o4"] }, sellers);
+    expect(r).toEqual([
+      { id: "o2", name: "가사", matchedCategories: ["skincare", "cleansing"], verifiedCount: 2 },
+      { id: "o1", name: "나사", matchedCategories: ["skincare"], verifiedCount: 0 },
+    ]);
+  });
+
+  it("검증 수가 같으면 이름순, 겹치는 판매자가 없으면 빈 배열", () => {
+    const two = [
+      { id: "b", name: "하사", products: [{ category: "skincare", verified: true }] },
+      { id: "a", name: "가사", products: [{ category: "skincare", verified: true }] },
+    ];
+    expect(suitableSellers({ categories: ["skincare"], linkedOrgIds: [] }, two).map((s) => s.id)).toEqual(["a", "b"]);
+    expect(suitableSellers({ categories: ["mask_special"], linkedOrgIds: [] }, sellers)).toEqual([]);
   });
 });

@@ -85,20 +85,40 @@ export function NoteField({ kind, id, value }: { kind: "invite" | "lead"; id: st
 }
 
 /** 바이어 접수 → 판매자 회사 연결 */
-export function ConnectControl({ leadId, sellers }: { leadId: string; sellers: { id: string; name: string }[] }) {
+/** suitable: 관심 카테고리가 맞는 판매자(정렬된 순서) — 선택 목록 위쪽에 따로 묶는다 */
+export function ConnectControl({
+  leadId,
+  sellers,
+  suitable = [],
+}: {
+  leadId: string;
+  sellers: { id: string; name: string }[];
+  suitable?: { id: string; name: string }[];
+}) {
   const { pending, result, run } = useAction();
   const [orgId, setOrgId] = useState("");
   if (sellers.length === 0) return <p className="text-xs text-zinc-500">연결할 판매자 회사가 없습니다.</p>;
+  const suitableIds = new Set(suitable.map((s) => s.id));
+  const others = sellers.filter((s) => !suitableIds.has(s.id));
+  const options = (list: { id: string; name: string }[]) =>
+    list.map((s) => (
+      <option key={s.id} value={s.id}>
+        {s.name}
+      </option>
+    ));
   return (
     <div className="flex flex-col gap-1">
       <div className="flex gap-2">
         <select aria-label="연결할 판매자" value={orgId} onChange={(e) => setOrgId(e.target.value)} className={`${inputCls} w-auto`}>
           <option value="">판매자 선택</option>
-          {sellers.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
+          {suitable.length > 0 ? (
+            <>
+              <optgroup label="카테고리가 맞는 판매자">{options(suitable)}</optgroup>
+              {others.length > 0 && <optgroup label="그 외 판매자">{options(others)}</optgroup>}
+            </>
+          ) : (
+            options(sellers)
+          )}
         </select>
         <button
           type="button"

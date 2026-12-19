@@ -6,7 +6,6 @@ const base: StageSource = {
   kpi: computeKpi([], []),
   products: [],
   buyers: [],
-  segmentCount: 0,
   quotes: [],
   payments: [],
   reorderDue: 0,
@@ -17,7 +16,8 @@ describe("buildStageSummaries", () => {
   it("데이터가 없으면 첫 등록부터 안내", () => {
     const [p, b, d, i] = buildStageSummaries(base);
     expect(p.todos.map((t) => t.href)).toEqual(["/products/new"]);
-    expect(b.todos.map((t) => t.href)).toEqual(["/buyers/segments", "/buyers/new"]);
+    expect(b.href).toBe("/buyers");
+    expect(b.todos).toEqual([{ label: "바이어 소개 안내 보기", href: "/buyers" }]);
     expect(d.todos).toEqual([]);
     expect(i.metrics.find((m) => m.key === "replied")?.hint).toBe("회신율 —");
   });
@@ -30,8 +30,7 @@ describe("buildStageSummaries", () => {
         { assessed: true, outreachCount: 0 },
         { assessed: true, outreachCount: 2 },
       ],
-      buyers: [{ outreachCount: 0 }, { outreachCount: 1 }],
-      segmentCount: 2,
+      buyers: [{ outreachCount: 0, introduced: true }, { outreachCount: 1, introduced: false }],
       quotes: [
         { status: "SENT", validUntil: "2026-12-01" },
         { status: "SENT", validUntil: "2026-12-31" },
@@ -43,6 +42,8 @@ describe("buildStageSummaries", () => {
     expect(p.todos.map((t) => t.label)).toEqual(["미검증 제품 1개 시장성 검증", "아직 제안 안 한 제품 1개"]);
     expect(p.metrics[0]).toMatchObject({ value: 3, hint: "미검증 1" });
     expect(b.todos.map((t) => t.label)).toEqual(["미제안 바이어 1곳 매칭"]);
+    expect(b.metrics.find((m) => m.key === "introduced")).toMatchObject({ label: "BazaarLink 소개", value: 1 });
+    expect(b.metrics.some((m) => m.key === "segments")).toBe(false);
     expect(d.metrics.map((m) => [m.value, m.hint])).toEqual([
       [2, "기한 지남 1"],
       [3, "미회수 2"],

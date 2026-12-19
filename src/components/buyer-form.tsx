@@ -6,9 +6,10 @@ import Link from "next/link";
 import { saveBuyer } from "@/app/(app)/buyers/actions";
 import { inputCls } from "@/components/input-styles";
 import { AddSegmentLink } from "@/components/segment-links";
-import { CHANNEL_LABEL, type BuyerFormInput, type ChannelType } from "@/lib/domain/outreach";
+import type { BuyerFormInput, ChannelType, Priority } from "@/lib/domain/outreach";
+import { groupSegmentsByChannel } from "@/lib/domain/buyer-flow";
 
-type Segment = { id: string; name: string; channelType: ChannelType; priority: string };
+type Segment = { id: string; name: string; channelType: ChannelType; priority: Priority };
 type Values = Required<{ [K in keyof BuyerFormInput]: string }>;
 
 const FIELDS: { key: keyof Values; label: string; hint?: string }[] = [
@@ -60,16 +61,23 @@ export function BuyerForm({
       }}
     >
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">세그먼트 *</span>
+        <span className="font-medium">바이어 유형 *</span>
         <select className={inputCls} value={v.segmentId} onChange={set("segmentId")}>
           <option value="">선택</option>
-          {segments.map((s) => (
-            <option key={s.id} value={s.id}>
-              [{s.priority}] {s.name} ({CHANNEL_LABEL[s.channelType]})
-            </option>
+          {groupSegmentsByChannel(segments).map((g) => (
+            <optgroup key={g.channel} label={g.label}>
+              {g.segments.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
-        {id === null && <AddSegmentLink from="new" />}
+        <span className="flex flex-wrap items-center gap-x-3 text-xs text-zinc-500">
+          가장 가까운 유형을 고르세요. 나중에 바꿀 수 있어요.
+          {id === null && <AddSegmentLink from="new" />}
+        </span>
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map((f) => (

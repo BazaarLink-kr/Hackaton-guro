@@ -13,7 +13,7 @@ type Props = PageProps<"/buyers/[id]/edit">;
 export default function EditBuyerPage({ params }: Props) {
   return (
     <>
-      <StageSteps stage="buyer" current="register" />
+      <StageSteps stage="buyer" current="list" />
       <h1 className="text-[28px] font-bold tracking-tight">바이어 수정</h1>
       <Suspense fallback={<LoadingText />}>
         <Loader params={params} />

@@ -8,19 +8,20 @@ import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { getSessionContext } from "@/lib/auth";
 import { segmentScope } from "@/lib/org-scope";
 import { segmentReturnPath } from "@/lib/domain/buyer-flow";
+import { ensureDefaultSegments } from "@/lib/assessments";
 
 type Props = PageProps<"/buyers/segments">;
 
 export default function SegmentsPage({ searchParams }: Props) {
   return (
     <>
-      <StageSteps stage="buyer" current="segments" />
+      <StageSteps stage="buyer" current="list" />
       <PageTitle
-        title="세그먼트"
-        desc="세그먼트는 이후 '어떤 세그먼트에 어떤 수요 근거가 통했는지'를 검증하는 기준입니다. 타겟 적합도 메모는 추천 바이어 매칭에도 쓰입니다."
+        title="세그먼트 관리(고급)"
+        desc="처음에는 기본 유형을 그대로 쓰면 됩니다. 바이어가 늘면 우선순위·선호를 조정해 추천 순서와 성과 비교를 다듬으세요. 세그먼트 이름은 바이어에게 보이지 않습니다."
         actions={
           <Link href="/buyers" className={pillSecondary}>
-            바이어 등록 →
+            내 바이어 →
           </Link>
         }
       />
@@ -34,7 +35,8 @@ export default function SegmentsPage({ searchParams }: Props) {
 async function Loader({ searchParams }: Pick<Props, "searchParams">) {
   await connection();
   if (!isDatabaseConfigured) return <DbNotice />;
-  const { orgId } = await getSessionContext();
+  const { orgId, isDemo } = await getSessionContext();
+  await ensureDefaultSegments(orgId, isDemo);
   const back = segmentReturnPath((await searchParams).from);
   const segments = await prisma.buyerSegment.findMany({
     where: segmentScope(orgId),

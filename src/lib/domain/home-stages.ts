@@ -5,8 +5,8 @@ import type { PaymentStatus, QuoteStatus } from "./deal";
 export type StageSource = {
   kpi: DashboardKpi;
   products: { assessed: boolean; outreachCount: number }[];
-  buyers: { outreachCount: number }[];
-  segmentCount: number;
+  /** introduced: BazaarLink가 소개(관리자 연결)한 바이어 */
+  buyers: { outreachCount: number; introduced: boolean }[];
   quotes: { status: QuoteStatus; validUntil: string | null }[];
   payments: PaymentStatus[];
   reorderDue: number;
@@ -62,15 +62,14 @@ export function buildStageSummaries(s: StageSource): StageSummary[] {
     {
       step: 2,
       label: "바이어",
-      href: "/buyers/segments",
+      href: "/buyers",
       metrics: [
-        { key: "buyers", label: "등록 바이어", value: s.buyers.length },
-        { key: "segments", label: "세그먼트", value: s.segmentCount },
+        { key: "buyers", label: "내 바이어", value: s.buyers.length },
+        { key: "introduced", label: "BazaarLink 소개", value: s.buyers.filter((b) => b.introduced).length },
         { key: "unproposed", label: "미제안 바이어", value: unproposedBuyers },
       ],
       todos: [
-        ...todo(s.segmentCount === 0, "세그먼트 만들기", "/buyers/segments"),
-        ...todo(s.buyers.length === 0, "첫 바이어 등록하기", "/buyers/new"),
+        ...todo(s.buyers.length === 0, "바이어 소개 안내 보기", "/buyers"),
         ...todo(unproposedBuyers > 0, `미제안 바이어 ${unproposedBuyers}곳 매칭`, "/buyers/match"),
       ],
       idle: { label: "바이어 매칭", href: "/buyers/match" },

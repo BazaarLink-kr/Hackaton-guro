@@ -23,7 +23,7 @@ export function NoSegmentsNotice({ from }: { from: SegmentFrom }) {
 export function AddSegmentLink({ from }: { from: SegmentFrom }) {
   return (
     <Link href={segmentsHref(from)} className="text-xs text-zinc-500 underline-offset-2 hover:text-violet-700 hover:underline dark:hover:text-violet-300">
-      원하는 세그먼트가 없나요? 세그먼트 추가
+      유형 추가·관리
     </Link>
   );
 }

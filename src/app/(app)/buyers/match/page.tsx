@@ -4,7 +4,9 @@ import { connection } from "next/server";
 import { inputCls } from "@/components/input-styles";
 import { StageSteps } from "@/components/stage-steps";
 import { Card, DbNotice, LoadingText, PageTitle, pillSecondary } from "@/components/ui";
-import { getAssessment, listBuyers, listProductsWithLatest, proposedBuyerIds } from "@/lib/assessments";
+import { PoolNoticeCard } from "@/components/pool-notice";
+import { getAssessment, listBuyers, listProductsWithLatest, poolSource, proposedBuyerIds } from "@/lib/assessments";
+import { poolNotice } from "@/lib/domain/buyer-flow";
 import { getSessionContext } from "@/lib/auth";
 import { matchBuyersForProduct } from "@/lib/domain/segment-match";
 import { categoryKo, toCategory } from "@/lib/domain/types";
@@ -24,10 +26,10 @@ export default function BuyerMatchPage({ searchParams }: Props) {
       <StageSteps stage="buyer" current="match" />
       <PageTitle
         title="바이어 매칭"
-        desc="시장성 검증을 마친 제품마다, 세그먼트 우선순위·카테고리 선호·적합도 메모와 제품의 수요 근거를 맞대어 제안할 바이어 순서를 추천합니다."
+        desc="시장성 검증을 마친 제품마다, 바이어 유형의 우선순위·선호와 제품의 수요 근거를 맞대어 제안할 바이어 순서를 추천합니다."
         actions={
-          <Link href="/buyers/segments" className={pillSecondary}>
-            세그먼트 기준 수정
+          <Link href="/buyers" className={pillSecondary}>
+            내 바이어
           </Link>
         }
       />
@@ -46,27 +48,19 @@ async function Matches({ searchParams }: Pick<Props, "searchParams">) {
 
   const [items, buyers] = await Promise.all([listProductsWithLatest(orgId), listBuyers(orgId)]);
   const verified = items.filter((i) => i.latest);
-  if (verified.length === 0 || buyers.length === 0) {
+  // 바이어가 아직 없으면(소개 대기) 바이어 풀 상태를 안내한다
+  if (buyers.length === 0) {
+    return <PoolNoticeCard large notice={poolNotice(await poolSource(orgId))} footer="연결되면 여기서 제품과 맞는 순서로 보여 드립니다." />;
+  }
+  if (verified.length === 0) {
     return (
       <Card>
         <p className="py-6 text-center text-sm text-zinc-500">
-          {verified.length === 0 ? (
-            <>
-              매칭할 제품이 없습니다. 먼저{" "}
-              <Link href="/market" className="underline">
-                시장성 검증
-              </Link>
-              을 마치세요.
-            </>
-          ) : (
-            <>
-              등록된 바이어가 없습니다. 먼저{" "}
-              <Link href="/buyers/new" className="underline">
-                바이어를 등록
-              </Link>
-              하세요.
-            </>
-          )}
+          매칭할 제품이 없습니다. 먼저{" "}
+          <Link href="/market" className="underline">
+            시장성 검증
+          </Link>
+          을 마치세요.
         </p>
       </Card>
     );

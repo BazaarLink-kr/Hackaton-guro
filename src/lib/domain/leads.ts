@@ -143,3 +143,24 @@ export const INVITE_STEPS: readonly WizardStep[] = [
 export function firstStepWithField(steps: readonly WizardStep[], fields: readonly string[]): number {
   return steps.findIndex((s) => s.fields.some((f) => fields.includes(f)));
 }
+
+export type SellerForLead = { id: string; name: string; products: { category: string; verified: boolean }[] };
+export type SuitableSeller = { id: string; name: string; matchedCategories: string[]; verifiedCount: number };
+
+/** 관리자 접수함: 바이어 관심 카테고리와 겹치는 제품이 있는 판매자 (이미 연결된 회사 제외, 검증 제품 많은 순 → 이름순) */
+export function suitableSellers(lead: { categories: string[]; linkedOrgIds: string[] }, sellers: SellerForLead[]): SuitableSeller[] {
+  const linked = new Set(lead.linkedOrgIds);
+  return sellers
+    .filter((s) => !linked.has(s.id))
+    .map((s) => {
+      const matched = s.products.filter((p) => lead.categories.includes(p.category));
+      return {
+        id: s.id,
+        name: s.name,
+        matchedCategories: lead.categories.filter((c) => matched.some((p) => p.category === c)),
+        verifiedCount: matched.filter((p) => p.verified).length,
+      };
+    })
+    .filter((s) => s.matchedCategories.length > 0)
+    .sort((a, b) => b.verifiedCount - a.verifiedCount || a.name.localeCompare(b.name));
+}
