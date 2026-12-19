@@ -38,7 +38,7 @@ export function ProposalForm({
 
   function submit() {
     setErrors([]);
-    if (!assessmentId) return setErrors(["제안할 제품을 골라 주세요."]);
+    if (!assessmentId) return setErrors(["제안할 제품을 선택하세요."]);
     startTransition(async () => {
       const res = await createProposal({ assessmentId, sender, buyerId: buyerId || null, parentOutreachId });
       if (res && !res.ok) setErrors(res.errors);
@@ -53,7 +53,7 @@ export function ProposalForm({
         submit();
       }}
     >
-      <Section title="1. 어떤 제품을, 누구에게?" desc="팔릴지 확인을 마친 제품만 고를 수 있어요. 가장 최근 확인 결과로 제안서를 만들어요.">
+      <Section title="1. 제품 · 대상 바이어" desc="시장성 검증을 마친 제품만 고를 수 있습니다. 최신 검증 결과로 초안을 만듭니다.">
         <Grid>
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-medium">제품 *</span>
@@ -67,21 +67,21 @@ export function ProposalForm({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">보낼 바이어</span>
+            <span className="font-medium">대상 바이어</span>
             <select className={inputCls} value={buyerId} onChange={(e) => setBuyerId(e.target.value)} disabled={!!parentOutreachId}>
-              <option value="">나중에 고르기 (제안서만 만들기)</option>
+              <option value="">선택 안 함 (초안만 생성)</option>
               {buyers.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.label}
                 </option>
               ))}
             </select>
-            <span className="text-xs text-zinc-500">바이어를 고르면 그 바이어에게 보낼 준비가 함께 돼요.</span>
+            <span className="text-xs text-zinc-500">고르면 이 바이어 대상 제안 기록(초안 준비)이 함께 만들어집니다.</span>
           </label>
         </Grid>
       </Section>
 
-      <Section title="2. 보내는 사람 (우리 회사) 정보" desc="지난번에 쓴 값을 불러왔어요. 비워 두면 일본어 제안서에 【会社名】처럼 빈칸 표시가 들어가요.">
+      <Section title="2. 발신자 정보" desc="비워 두면 일본어 제안서에 【会社名】 등 플레이스홀더로 표시됩니다. 직전에 쓴 값을 불러왔습니다.">
         <Grid cols={3}>
           <Field label="회사명" value={sender.company} onChange={setS("company")} />
           <Field label="담당자명" value={sender.name} onChange={setS("name")} />
@@ -95,7 +95,7 @@ export function ProposalForm({
       <ErrorList errors={errors} />
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending || products.length === 0 || readOnly} title={readOnly ? READ_ONLY_TITLE : undefined} className={primaryBtnCls}>
-          {pending ? "만드는 중..." : "제안서 만들기"}
+          {pending ? "생성 중..." : "제안서 초안 생성"}
         </button>
         <ReadOnlyHint />
       </div>

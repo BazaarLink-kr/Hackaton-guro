@@ -26,6 +26,17 @@ import {
   type ResponseType,
 } from "@/lib/domain/outreach";
 import { COMPLIANCE_LABEL, type ComplianceStatus } from "@/lib/domain/compliance";
+import { FOLLOW_UP_HINT, REPLY_HINT, SEND_HINT, legendHint } from "@/lib/domain/hints";
+import { InfoTip } from "@/components/ui";
+
+const SEND_LEGEND = legendHint(SEND_STATUSES, SEND_LABEL, SEND_HINT);
+const REPLY_LEGEND = legendHint(REPLY_STATUSES, REPLY_LABEL, REPLY_HINT);
+const FOLLOW_UP_LEGEND = legendHint(FOLLOW_UP_STATUSES, FOLLOW_UP_LABEL, FOLLOW_UP_HINT);
+const HeadTip = ({ label, tip }: { label: string; tip: string }) => (
+  <span className="inline-flex items-center gap-1">
+    {label} <InfoTip text={tip} />
+  </span>
+);
 
 const COMPLIANCE_TEXT: Record<ComplianceStatus, string> = {
   PENDING: "text-zinc-500",
@@ -182,10 +193,10 @@ export function OutreachSummaryTable({
             <tr>
               <th className="py-2">대상 바이어</th>
               <th className="py-2">제안 (초안 제목 · 버전)</th>
-              <th className="py-2">발송 상태</th>
-              <th className="py-2">회신</th>
-              <th className="py-2">반응 · 다음 액션</th>
-              <th className="py-2">신규 제안</th>
+              <th className="py-2"><HeadTip label="발송 상태" tip={SEND_LEGEND} /></th>
+              <th className="py-2"><HeadTip label="회신" tip={REPLY_LEGEND} /></th>
+              <th className="py-2"><HeadTip label="반응 · 다음 액션" tip="바이어 회신 내용(관심·샘플 요청·거절)과 다음에 할 일·기한을 적습니다." /></th>
+              <th className="py-2"><HeadTip label="신규 제안" tip={FOLLOW_UP_LEGEND} /></th>
               <th className="py-2" />
             </tr>
           </thead>

@@ -10,7 +10,7 @@ export default function InsightsPage() {
     <>
       <StageSteps stage="insights" current="overview" />
       <PageTitle
-        title="전체 진행 결과"
+        title="전체 퍼널"
         desc="발송한 제안이 회신·관심·견적·발주·재발주로 얼마나 이어졌는지 단계별로 봅니다. 발송 기록된 제안만 분모로 셉니다."
       />
       <Suspense fallback={<LoadingText />}>
@@ -38,7 +38,7 @@ async function Overview() {
   return (
     <>
       <SampleNote sent={f.sent} />
-      <Card title="제안부터 다시 주문까지" subtitle="막대 = 발송 대비 비율 · 오른쪽 = 직전 단계 대비 전환율">
+      <Card title="제안 → 재발주 퍼널" subtitle="막대 = 발송 대비 비율 · 오른쪽 = 직전 단계 대비 전환율">
         <ol className="flex flex-col gap-3">
           {STEPS.map((s, i) => {
             const n = f[s.key] as number;
@@ -68,8 +68,8 @@ async function Overview() {
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <DrillLink href="/insights/segments" title="바이어 유형별 결과 →" desc="채널 유형·우선순위별로 어느 바이어 세그먼트가 반응·발주로 이어졌는지" />
-        <DrillLink href="/insights/evidence" title="어떤 근거가 통했나 →" desc="근거 조합·뉴스 한 줄·제안 시점 점수대별로 어떤 근거가 설득력이 있었는지" />
+        <DrillLink href="/insights/segments" title="세그먼트 성과 →" desc="채널 유형·우선순위별로 어느 바이어 세그먼트가 반응·발주로 이어졌는지" />
+        <DrillLink href="/insights/evidence" title="수요 근거 성과 →" desc="근거 조합·뉴스 한 줄·제안 시점 점수대별로 어떤 근거가 설득력이 있었는지" />
       </div>
     </>
   );

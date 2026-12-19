@@ -6,6 +6,7 @@ import { saveQuote } from "@/app/(app)/deals/actions";
 import { inputCls } from "@/components/input-styles";
 import { QUOTE_TONE as STATUS_TONE } from "@/components/deal-tones";
 import { CURRENCIES, QUOTE_LABEL, QUOTE_STATUSES, formatMoney, type Currency, type QuoteStatus } from "@/lib/domain/deal";
+import { QUOTE_HINT } from "@/lib/domain/hints";
 
 export type QuoteView = {
   id: string;
@@ -38,7 +39,9 @@ export function QuoteEditor({ outreachId, quotes }: { outreachId: string; quotes
           <div key={q.id} className="rounded-xl border border-zinc-200 p-3 text-sm dark:border-zinc-800">
             <div className="flex items-start justify-between gap-2">
               <p className="flex items-center gap-2">
-                <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_TONE[q.status]}`}>{QUOTE_LABEL[q.status]}</span>
+                <span title={QUOTE_HINT[q.status]} className={`cursor-help rounded px-1.5 py-0.5 text-xs font-medium ${STATUS_TONE[q.status]}`}>
+                  {QUOTE_LABEL[q.status]}
+                </span>
                 <b>{q.unitPrice !== null ? formatMoney(q.unitPrice, q.currency) : missing}</b>
                 <span className="text-xs text-zinc-500">/ 개</span>
               </p>

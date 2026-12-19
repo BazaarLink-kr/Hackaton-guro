@@ -211,7 +211,7 @@ export function scoreAssessment(input: AssessmentInput): ScoreResult {
 }
 
 export function scoreGrade(total: number): { label: string; tone: "high" | "mid" | "low" } {
-  if (total >= 70) return { label: "바로 제안해도 좋아요", tone: "high" };
-  if (total >= 40) return { label: "조금 더 채우면 좋아요", tone: "mid" };
-  return { label: "근거를 더 모아 봐요", tone: "low" };
+  if (total >= 70) return { label: "제안 우선", tone: "high" };
+  if (total >= 40) return { label: "보완 후 제안", tone: "mid" };
+  return { label: "근거 부족", tone: "low" };
 }

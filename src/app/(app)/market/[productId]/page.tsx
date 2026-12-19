@@ -41,13 +41,13 @@ async function Loader({ params }: Pick<Props, "params">) {
   return (
     <>
       <div>
-        <h1 className="text-[28px] font-bold tracking-tight">팔릴지 확인{latest && <span className="ml-2 text-base font-normal text-zinc-500">{latest.version + 1}번째 확인</span>}</h1>
-        <p className="text-sm text-zinc-500">아는 숫자만 넣어 주세요. 모르는 칸은 비워 두면 돼요. 넣는 대로 점수가 바로 바뀌어요.</p>
+        <h1 className="text-[28px] font-bold tracking-tight">시장성 검증{latest && <span className="ml-2 text-base font-normal text-zinc-500">재검증 (v{latest.version + 1})</span>}</h1>
+        <p className="text-sm text-zinc-500">수치 입력 → 수요 스코어링. 검증되지 않은 수치는 입력하지 마세요.</p>
       </div>
 
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-zinc-200 bg-panel p-4 text-sm dark:border-zinc-800">
         <div className="min-w-0">
-          <p className="text-xs text-zinc-500">확인할 제품</p>
+          <p className="text-xs text-zinc-500">검증 대상 제품</p>
           <p className="font-semibold">
             {product.name}
             {product.nameJa && <span className="ml-2 font-normal text-zinc-500">{product.nameJa}</span>}

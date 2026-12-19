@@ -25,8 +25,8 @@ export default function BuyerMatchPage({ searchParams }: Props) {
     <>
       <StageSteps stage="buyer" current="match" />
       <PageTitle
-        title="어울리는 바이어 찾기"
-        desc="팔릴지 확인을 마친 제품마다, 어떤 바이어에게 먼저 제안하면 좋을지 순서를 추천해 드려요."
+        title="바이어 매칭"
+        desc="시장성 검증을 마친 제품마다, 바이어 유형의 우선순위·선호와 제품의 수요 근거를 맞대어 제안할 바이어 순서를 추천합니다."
         actions={
           <Link href="/buyers" className={pillSecondary}>
             내 바이어
@@ -58,7 +58,7 @@ async function Matches({ searchParams }: Pick<Props, "searchParams">) {
         <p className="py-6 text-center text-sm text-zinc-500">
           매칭할 제품이 없습니다. 먼저{" "}
           <Link href="/market" className="underline">
-            팔릴지 확인
+            시장성 검증
           </Link>
           을 마치세요.
         </p>
@@ -101,7 +101,7 @@ async function Matches({ searchParams }: Pick<Props, "searchParams">) {
           <b>{selected.product.name}</b> <span className="text-zinc-500">{categoryKo(selected.product.category)}</span>
         </span>
         <Link href={`/assessments/${selected.latest!.id}`} className="hover:underline">
-          팔릴 가능성 점수 <b>{selected.latest!.score}점</b> ({selected.latest!.version}번째 확인)
+          수요 스코어 <b>{selected.latest!.score}점</b> (v{selected.latest!.version})
         </Link>
         <span className="text-zinc-500">
           한국 실적 {hasKoreaRecord ? "있음" : "미입력"} · 화제성·뉴스 {hasTrendSignal ? "있음" : "미입력"}

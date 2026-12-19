@@ -5,6 +5,7 @@ import { READ_ONLY_TITLE, ReadOnlyHint, useReadOnly } from "@/components/read-on
 import { addReceipt, deleteReceipt, saveOrder } from "@/app/(app)/deals/actions";
 import { inputCls } from "@/components/input-styles";
 import { CURRENCIES, PAYMENT_LABEL, derivePayment, formatMoney, type Currency, type PaymentStatus } from "@/lib/domain/deal";
+import { PAYMENT_HINT } from "@/lib/domain/hints";
 
 export type ReceiptView = { id: string; amount: number; receivedAt: string; note: string | null };
 export type OrderView = {
@@ -32,7 +33,11 @@ export const PAYMENT_TONE: Record<PaymentStatus, string> = {
 };
 
 export function PaymentBadge({ status }: { status: PaymentStatus }) {
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${PAYMENT_TONE[status]}`}>{PAYMENT_LABEL[status]}</span>;
+  return (
+    <span title={PAYMENT_HINT[status]} className={`cursor-help rounded px-1.5 py-0.5 text-xs font-medium ${PAYMENT_TONE[status]}`}>
+      {PAYMENT_LABEL[status]}
+    </span>
+  );
 }
 
 const dash = <span className="text-zinc-400">미입력</span>;

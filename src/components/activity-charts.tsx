@@ -95,11 +95,11 @@ export function ActivityCharts({
         <div className="flex flex-col gap-4">
           <section className="rounded-2xl border border-zinc-200 bg-panel p-6 dark:border-zinc-800">
             <h3 className="flex items-center gap-1.5 text-base font-semibold">
-              점수 높은 제품 <InfoTip text="가장 최근 확인한 팔릴 가능성 점수가 높은 제품" />
+              상위 SKU <InfoTip text="최근 평가 기준 수요 스코어가 높은 제품" />
             </h3>
-            <p className="mt-0.5 text-sm text-zinc-500">팔릴 가능성 점수 기준</p>
+            <p className="mt-0.5 text-sm text-zinc-500">수요 스코어 기준</p>
             {topSkus.length === 0 ? (
-              <p className="mt-5 text-sm text-zinc-500">아직 확인한 제품이 없어요.</p>
+              <p className="mt-5 text-sm text-zinc-500">평가된 SKU가 없습니다.</p>
             ) : (
               <ol className="mt-4 flex flex-col gap-3">
                 {topSkus.map((s) => (

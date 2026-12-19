@@ -3,9 +3,9 @@ import { ClipboardList, Gauge, Send } from "lucide-react";
 import { pillPrimary } from "@/components/ui";
 
 const STEPS = [
-  { icon: ClipboardList, title: "제품 정보 넣기", desc: "제품 이름, 성분, 사진을 넣어요. 제품 페이지 주소를 넣으면 자동으로 채워 줘요." },
-  { icon: Gauge, title: "일본에서 팔릴지 점수 보기", desc: "한국에서 팔린 숫자와 일본 검색 수를 넣으면 팔릴 가능성 점수가 나와요." },
-  { icon: Send, title: "바이어에게 보낼 제안서 받기", desc: "점수와 근거를 담은 일본어 제안서가 자동으로 만들어져요." },
+  { icon: ClipboardList, title: "제품등록", desc: "제품명·성분·사진을 입력합니다. 제품 페이지 URL로 자동 입력도 됩니다." },
+  { icon: Gauge, title: "시장성 검증", desc: "한국 판매 실적과 일본 검색량을 넣으면 수요 스코어가 나옵니다." },
+  { icon: Send, title: "제안", desc: "점수와 근거를 담은 일본어 제안서 초안이 만들어집니다." },
 ] as const;
 
 /** 홈: 아직 제품이 없는 처음 사용자에게 대시보드 대신 보여 주는 시작 안내 */
@@ -13,8 +13,8 @@ export function HomeStart() {
   return (
     <section className="flex flex-col gap-6 rounded-2xl border border-zinc-200 bg-panel p-6 sm:p-8 dark:border-zinc-800">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">3단계로 일본 수출을 준비해요</h2>
-        <p className="mt-1 text-sm text-zinc-500">수출이 처음이어도 괜찮아요. 순서대로 따라오면 돼요.</p>
+        <h2 className="text-2xl font-bold tracking-tight">3단계로 일본 수출 준비를 시작합니다</h2>
+        <p className="mt-1 text-sm text-zinc-500">여기까지는 무료입니다. 순서대로 진행하면 됩니다.</p>
       </div>
       <ol className="grid gap-3 sm:grid-cols-3">
         {STEPS.map((s, i) => (
@@ -30,9 +30,9 @@ export function HomeStart() {
       </ol>
       <div className="flex flex-col items-start gap-2">
         <Link href="/products/new" className={`${pillPrimary} px-6 py-3 text-base`}>
-          제품 등록하기 →
+          제품등록 시작 →
         </Link>
-        <p className="text-xs text-zinc-500">바이어는 BazaarLink가 찾아서 연결해 드려요.</p>
+        <p className="text-xs text-zinc-500">바이어는 BazaarLink가 찾아 소개합니다.</p>
       </div>
     </section>
   );

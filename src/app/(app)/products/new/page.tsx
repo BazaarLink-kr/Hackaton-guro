@@ -8,7 +8,7 @@ export default function NewProductPage() {
   return (
     <>
       <StageSteps stage="product" current="register" />
-      <PageTitle title="제품 등록" desc="제품 정보를 넣어 주세요. 등록하면 바로 팔릴지 확인 화면으로 넘어가요." />
+      <PageTitle title="제품등록" desc="제품 기본 정보를 입력합니다. 등록하면 바로 시장성 검증 화면으로 이어집니다." />
       {!isDatabaseConfigured && <DbNotice />}
       <ProductForm initial={toProductState(null)} />
     </>

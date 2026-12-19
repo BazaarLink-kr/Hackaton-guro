@@ -23,6 +23,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { STEP_HINT, navHint } from "@/lib/domain/hints";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; match: (p: string) => boolean };
 /** 수출 단계: 하위 메뉴가 여러 개면 그룹, 하나면 번호 붙은 단일 링크 */
@@ -34,9 +35,9 @@ const NAV: NavEntry[] = [
     step: 1,
     label: "제품",
     items: [
-      { href: "/products", label: "제품 등록", icon: PackagePlus, match: (p) => p.startsWith("/products") },
-      { href: "/market", label: "팔릴지 확인", icon: SearchCheck, match: (p) => p.startsWith("/market") || p.startsWith("/assessments/") },
-      { href: "/proposals", label: "제안서 만들기", icon: Send, match: (p) => p.startsWith("/proposals") || p.startsWith("/outreach/") },
+      { href: "/products", label: "제품등록", icon: PackagePlus, match: (p) => p.startsWith("/products") },
+      { href: "/market", label: "시장성 검증", icon: SearchCheck, match: (p) => p.startsWith("/market") || p.startsWith("/assessments/") },
+      { href: "/proposals", label: "제안", icon: Send, match: (p) => p.startsWith("/proposals") || p.startsWith("/outreach/") },
     ],
   },
   {
@@ -45,30 +46,30 @@ const NAV: NavEntry[] = [
     items: [
       // 세그먼트 관리(고급)·직접 등록은 내 바이어 화면 안에서 들어간다
       { href: "/buyers", label: "내 바이어", icon: Users, match: (p) => p.startsWith("/buyers") && !p.startsWith("/buyers/match") },
-      { href: "/buyers/match", label: "어울리는 바이어 찾기", icon: Handshake, match: (p) => p.startsWith("/buyers/match") },
+      { href: "/buyers/match", label: "바이어 매칭", icon: Handshake, match: (p) => p.startsWith("/buyers/match") },
     ],
   },
   {
     step: 3,
-    label: "주문·대금",
+    label: "수주·회수",
     items: [
-      { href: "/orders/quotes", label: "가격 제안(견적)", icon: FileText, match: (p) => p.startsWith("/orders/quotes") },
+      { href: "/orders/quotes", label: "견적", icon: FileText, match: (p) => p.startsWith("/orders/quotes") },
       {
         href: "/orders",
-        label: "주문·입금 확인",
+        label: "발주·회수",
         icon: ReceiptText,
         match: (p) => p.startsWith("/orders") && !p.startsWith("/orders/quotes") && !p.startsWith("/orders/reorder"),
       },
-      { href: "/orders/reorder", label: "다시 주문", icon: Repeat, match: (p) => p.startsWith("/orders/reorder") },
+      { href: "/orders/reorder", label: "재발주", icon: Repeat, match: (p) => p.startsWith("/orders/reorder") },
     ],
   },
   {
     step: 4,
-    label: "결과 보기",
+    label: "성과 검증",
     items: [
-      { href: "/insights", label: "전체 진행 결과", icon: Funnel, match: (p) => p === "/insights" },
-      { href: "/insights/segments", label: "바이어 유형별 결과", icon: ChartColumn, match: (p) => p.startsWith("/insights/segments") },
-      { href: "/insights/evidence", label: "어떤 근거가 통했나", icon: Lightbulb, match: (p) => p.startsWith("/insights/evidence") },
+      { href: "/insights", label: "전체 퍼널", icon: Funnel, match: (p) => p === "/insights" },
+      { href: "/insights/segments", label: "세그먼트 성과", icon: ChartColumn, match: (p) => p.startsWith("/insights/segments") },
+      { href: "/insights/evidence", label: "수요 근거 성과", icon: Lightbulb, match: (p) => p.startsWith("/insights/evidence") },
     ],
   },
 ];
@@ -218,7 +219,7 @@ function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         aria-label={compact ? (opts.step ? `${opts.step}단계 ${label}` : label) : undefined}
-        title={compact ? label : undefined}
+        title={compact ? `${label} — ${navHint(href)}` : navHint(href) || undefined}
         className={`flex items-center gap-2.5 rounded-lg ${compact ? "p-2.5" : `py-2 pr-3 ${opts.indent ? "pl-8" : "pl-3"}`} text-[15px] transition-colors ${
           active
             ? "border border-zinc-200 bg-white font-semibold text-zinc-950 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
@@ -250,6 +251,7 @@ function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact
         // 아이콘 레일: 접힌 그룹은 단계 버튼만 보이고, 현재 화면이 그 안에 있으면 단계 버튼을 활성으로 표시한다.
         const shown = !folded ? entry.items : compact ? [] : entry.items.filter((item) => item.match(pathname));
         const listId = `${uid}-group-${entry.step ?? i}`;
+        const stepHint = entry.step ? STEP_HINT[entry.step as 1 | 2 | 3 | 4] : "";
         return (
           <li key={entry.label} className={`${divider} ${compact ? "flex flex-col items-center gap-1" : ""}`}>
             {compact ? (
@@ -259,7 +261,7 @@ function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact
                 aria-expanded={!folded}
                 aria-controls={listId}
                 aria-label={`${groupLabel} ${folded ? "펼치기" : "접기"}`}
-                title={`${entry.label} · ${folded ? "펼치기" : "접기"}`}
+                title={`${entry.label} — ${stepHint} (${folded ? "펼치기" : "접기"})`}
                 className={`flex items-center justify-center rounded-lg p-2.5 transition-colors ${
                   folded && hasActive
                     ? "border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
@@ -274,7 +276,7 @@ function NavLinks({ pathname, compact, onNavigate }: { pathname: string; compact
                 onClick={() => entry.step !== null && toggleCollapsed(entry.step)}
                 aria-expanded={!folded}
                 aria-controls={listId}
-                title={folded ? "펼치기" : "접기"}
+                title={`${stepHint} (${folded ? "펼치기" : "접기"})`}
                 className="flex w-full items-center gap-2.5 rounded-lg px-3 pt-2 pb-1 text-left text-[15px] font-semibold text-zinc-800 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white"
               >
                 {entry.step && <StepBadge step={entry.step} />}

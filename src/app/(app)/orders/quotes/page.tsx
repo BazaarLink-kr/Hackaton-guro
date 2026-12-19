@@ -8,6 +8,7 @@ import { dateOnly, kstDate } from "@/lib/assessments";
 import { getSessionContext } from "@/lib/auth";
 import { listQuotes } from "@/lib/deals";
 import { QUOTE_LABEL, QUOTE_STATUSES, formatMoney, type QuoteStatus } from "@/lib/domain/deal";
+import { QUOTE_HINT } from "@/lib/domain/hints";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
 type Props = PageProps<"/orders/quotes">;
@@ -17,7 +18,7 @@ export default function QuotesPage({ searchParams }: Props) {
     <>
       <StageSteps stage="deal" current="quotes" />
       <PageTitle
-        title="가격 제안(견적)"
+        title="견적"
         desc="바이어에게 제시한 공급 단가·MOQ·리드타임·거래 조건을 한눈에 봅니다. 견적 추가·수정은 제안 기록 상세(바이어명 클릭)에서 합니다."
       />
       <Suspense fallback={<LoadingText />}>
@@ -119,7 +120,9 @@ async function Quotes({ searchParams }: Pick<Props, "searchParams">) {
                     {expired && <span className="block text-xs font-normal">기한 지남</span>}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${QUOTE_TONE[q.status]}`}>{QUOTE_LABEL[q.status]}</span>
+                    <span title={QUOTE_HINT[q.status]} className={`cursor-help rounded px-1.5 py-0.5 text-xs font-medium ${QUOTE_TONE[q.status]}`}>
+                      {QUOTE_LABEL[q.status]}
+                    </span>
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">
                     {q._count.orders ? (

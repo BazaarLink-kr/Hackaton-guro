@@ -7,7 +7,7 @@ export default function InsightSegmentsPage() {
   return (
     <>
       <StageSteps stage="insights" current="segments" />
-      <PageTitle title="바이어 유형별 결과" desc="어떤 바이어 세그먼트(채널 유형·우선순위)가 회신·검토·발주·재발주로 이어졌는지 봅니다. 발송 기록된 제안만 분모로 셉니다." />
+      <PageTitle title="세그먼트 성과" desc="어떤 바이어 세그먼트(채널 유형·우선순위)가 회신·검토·발주·재발주로 이어졌는지 봅니다. 발송 기록된 제안만 분모로 셉니다." />
       <Suspense fallback={<LoadingText />}>
         <Segments />
       </Suspense>
